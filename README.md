@@ -29,7 +29,9 @@ raku S32-num/sign.raku --seed=42
 ```
 
 Nothing has to be installed. The checker, [Test::Laws](lib/Test/Laws.rakumod),
-is one file kept in `lib/`; the same file is published as a module.
+is one file kept in `lib/`; the same file is the
+[Test::Laws module](https://github.com/ash/raku-modules/tree/main/Test-Laws),
+for writing laws about code of your own.
 
 ## What a law file holds
 
