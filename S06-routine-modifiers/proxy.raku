@@ -1,0 +1,63 @@
+# Laws behind roast/S06-routine-modifiers/proxy.t (and the proxies of lvalue-subroutines.t)
+use lib $*PROGRAM.parent(2).add('lib').Str;
+use Test::Laws;
+
+my @ints = flat small-ints(:max(9)), ints(:n(40));
+my @two  = pairs-of(@ints, @ints, :n(100));
+
+law 'reading a Proxy is FETCH, assigning is STORE', @two, -> $a, $b {
+    my $v = $a;
+    my sub plus-hundred is rw { Proxy.new(FETCH => method () { 100 + $v }, STORE => method ($new) { $v = $new - 100 }) }
+    my $before = plus-hundred() + 0;
+    my $assigned = (plus-hundred() = $b) + 0;
+    ('fetch' => equal($before, $a + 100), 'store' => equal($v, $b - 100), 'value of the assignment' => equal($assigned, $b), 'fetch again' => equal(plus-hundred() + 0, $b)) };
+law 'the value of an assignment is what FETCH gives then, not what was stored', @two, -> $a, $b {
+    my $v = $a;
+    my sub p is rw { Proxy.new(FETCH => -> $ { $v * 2 }, STORE => -> $, $new { $v = $new + 1 }) }
+    equal((p() = $b) + 0, 2 * ($b + 1)) };
+law 'a bound Proxy is a variable: op=, ++ and is rw go through it', @two, -> $a, $b {
+    my $v = $a;
+    my @log;
+    my $p := Proxy.new(FETCH => -> $ { $v }, STORE => -> $, $new { @log.push($new); $v = $new });
+    $p += $b;
+    $p++;
+    (-> $x is rw { $x = $x * 2 })($p);
+    equal($v, ($a + $b + 1) * 2) && alike(@log, [$a + $b, $a + $b + 1, ($a + $b + 1) * 2]) };
+law 'a copy of a Proxy is its value', @ints, -> $a {
+    my $v = $a;
+    my $p := Proxy.new(FETCH => -> $ { $v }, STORE => -> $, $new { $v = $new });
+    my $copy = $p;
+    my @in = $p, $p;
+    $v = 'later';
+    $copy = $copy;
+    $copy === $a && @in[0] === $a && same-str($p, 'later') };
+law 'a STORE that dies leaves everything as it was', @two, -> $a, $b {
+    my $v = $a;
+    my $p := Proxy.new(FETCH => -> $ { $v }, STORE => -> $, $new { die 'not positive' unless $new > 0; $v = $new });
+    my $e = exception-of({ $p = $b });
+    $b > 0 ?? !$e.defined && $v === $b !! $e.defined && same-str($e.message, 'not positive') && $v === $a };
+law 'a sub that is not rw gives the value of its Proxy', @two, -> $a, $b {
+    my $stored = 0;
+    my sub f { Proxy.new(FETCH => -> $ { $a }, STORE => -> $, $new { $stored++ }) }
+    equal(f() + 0, $a) && throws-a({ f() = $b }) && equal($stored, 0) };
+law 'one Proxy each call, each with its own closure', int-lists(:n(40)), -> @l {
+    my @store = 0 xx @l;
+    my sub at($i) is rw { Proxy.new(FETCH => -> $ { @store[$i] }, STORE => -> $, $new { @store[$i] = -$new }) }
+    at($_) = @l[$_] for ^@l;
+    alike(@store, [@l.map(-*)]) };
+law 'a Proxy as the value of a method is an attribute with a check', @two, -> $a, $b {
+    my class Clamped { has $!v = 0; method v is rw { Proxy.new(FETCH => -> $ { $!v }, STORE => -> $, $new { $!v = ($new min 100) max 0 }) } }
+    my $o = Clamped.new;
+    $o.v = $a;
+    equal($o.v + 0, ($a min 100) max 0) && equal(($o.v = $b) + 0, ($b min 100) max 0) };
+law 'a subclass of Proxy may remember: the values assigned over, in order', int-lists(:n(60)), -> @l {
+    my class History is Proxy { has @.history }
+    my sub historize($value is copy) is raw {
+        my $proxy := History.new(FETCH => -> $ { $value }, STORE => -> $, \new { $proxy.VAR.history.push($value); $value = new })
+    }
+    my $h := historize('first');
+    $h = $_ for @l;
+    my @all = 'first', |@l;
+    ('value' => $h === @all.tail, 'history' => alike([|$h.VAR.history], @all.head(+@l).Array)) };
+
+done-laws;

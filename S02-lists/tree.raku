@@ -1,0 +1,29 @@
+# Laws behind roast/S02-lists/tree.t
+use lib $*PROGRAM.parent(2).add('lib').Str;
+use Test::Laws;
+
+# Lists of lists of small integers, and lists nested up to three deep.
+my @flat   = int-lists(:n(60));
+my @rows   = (^100).map({ (^(1 + rnd(4))).map({ (^(1 + rnd(4))).map({ rnd(10) }).List }).List.item }).list;
+sub nested(Int $d) { (^(1 + rnd(3))).map({ $d > 0 && rnd(2) ?? nested($d - 1) !! rnd(10) }).List }
+my @deep   = (^100).map({ nested(3).item }).list;
+my @scalars = flat ints(:n(30)), strings(:n(30)), 1.5, 2e0, True, 'x' => 1;
+
+law '.tree keeps the elements and their nesting',     @deep, -> $l { same-str($l.tree.gist, $l.gist) && equal($l.tree.elems, $l.elems) };
+law '.tree and .tree(*) are the same',                @deep, -> $l { alike($l.tree(*), $l.tree) };
+law '.tree(0) is the list itself',                    @deep, -> $l { my @a = $l.list; @a.tree(0) === @a };
+law '.tree(1) keeps the first level',                 @deep, -> $l { equal($l.tree(1).elems, $l.elems) && $l.tree(1).join('|') eq $l.join('|') };
+law '.tree(n) reaches n levels down and no element is lost', pairs-of(@deep, (1 .. 4).list, :n(150)), -> $l, $n {
+    $l.tree($n).flat.join(' ') eq $l.flat.join(' ') };
+law '.tree on something that is not a list is the thing itself', @scalars, -> $x {
+    ('tree' => $x.tree === $x, '(0)' => $x.tree(0) === $x, '(1)' => $x.tree(1) === $x, '(*)' => $x.tree(*) === $x, '([&f])' => $x.tree([{;}]) === $x) };
+law '.tree on a type object is the type object',      (List, Array, Int, Str, Any), -> \T { T.tree === T };
+law '.tree(&f) is f of the list',                     @rows, -> $l { $l.tree(*.elems) == $l.elems && $l.tree(*.flat.join('|')) eq $l.flat.join('|') };
+law '.tree(&outer, &inner) applies inner to each row, then outer to the results', @rows, -> $l {
+    same-str($l.tree(*.join(' '), *.join('|')), $l.map(*.join('|')).join(' ')) };
+law '.tree with a third closure for the third level', pairs-of(@rows, @rows, :n(100)), -> $a, $b { my $l = ($a, $b);
+    same-str($l.tree(*.join('-'), *.join('+'), *.join('|')), $l.map({ .map(*.join('|')).join('+') }).join('-')) };
+law '.tree([&first]) calls first with the list and gives its result', @flat, -> $l { my @a = $l.list; my $seen;
+    @a.tree([{ $seen := $^arg; 42 }]) == 42 && $seen === @a };
+
+done-laws;

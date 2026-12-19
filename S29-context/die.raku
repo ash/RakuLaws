@@ -1,0 +1,38 @@
+# Laws behind roast/S29-context/die.t, exit.t, exit-in-if.t and sleep.t
+use lib $*PROGRAM.parent(2).add('lib').Str;
+use Test::Laws;
+
+my @texts = strings(:n(80));
+law 'die with a text throws an X::AdHoc with that message, left in $!', @texts, -> $s { my $after = False; try { die $s; $after = True }; my $e = $!;
+    ('class' => $e.WHAT === X::AdHoc, 'message' => same-str($e.message, $s), 'string' => same-str("$e", $s), 'payload' => $e.payload === $s, 'cut off' => !$after) };
+law 'die with several arguments joins them',       pairs-of(@texts, @texts, :n(50)), -> $a, $b { try die $a, 5, $b; same-str($!.message, $a ~ '5' ~ $b) };
+law 'any value can be thrown, and is the payload', (5, 1.5, (1, 2), [3], Date.new(2026, 12, 19), { a => 1 }), -> $v { try die $v; $!.WHAT === X::AdHoc && $!.payload eqv $v };
+class Mine is Exception { has $.n; method message { "mine $!n" } }
+law 'an exception object is thrown itself',        (1 .. 20), -> $n { my $x = Mine.new(:$n); try die $x; my $e = $!; $e === $x && same-str(~$e, "mine $n") };
+law 'a try that ends well leaves $! undefined and gives its value', (1 .. 20), -> $n { my $v = try { $n }; $v === $n && !$!.defined };
+law 'a try that dies gives Nil',                   @texts.head(30), -> $s { my $v = try { die $s; 1 }; $v === Nil || !$v.defined };
+law 'an assignment whose right side dies does not happen', @texts.head(30), -> $s { my $x = $s; try { $x = die 'no' }; same-str($x, $s) };
+law 'die without arguments throws what is in $!',  @texts.grep(*.chars).head(30).List, -> $s { my $m; { try { die $s }; my $outer = $!; try { $! = $outer; die }; $m = ~$! }; same-str($m, $s) };
+law 'die goes through any depth of calls',         (0 .. 30), -> $n { my sub down($k) { $k ?? down($k - 1) !! die "at $n" }; try down($n); same-str(~$!, "at $n") };
+# What runs code for many values stops at the first that dies.
+my @runners = ('map', -> &f, @l { eager map(&f, @l) }), ('grep', -> &f, @l { eager grep(&f, @l) }), ('sort', -> &f, @l { eager @l.sort({ f($_) }) }), ('first', -> &f, @l { @l.first({ f($_); False }) }),
+    ('for', -> &f, @l { for @l { f($_) }; 1 }), ('reduce', -> &f, @l { @l.reduce(-> $a, $b { f($b) }) }), ('gather', -> &f, @l { eager gather for @l { take f($_) } }), ('while', -> &f, @l { my $i = 0; while $i < @l { f(@l[$i++]) }; 1 });
+law 'die inside map, grep, sort, for and the others comes out, after that many calls', pairs-of(@runners, (2 .. 9), :n(60)), -> $r, $k { my $calls = 0; my $e = exception-of({ $r[1](-> $x { $calls++; die "at $x" if $x == $k; True }, (1 .. 10).List) });
+    ('thrown' => $e.defined && same-str(~$e, "at $k"), 'calls' => equal($calls, $r[0] eq 'reduce' ?? $k - 1 !! $k)) };
+
+# Whole programs.
+sub ran($text) { my $p = run $*EXECUTABLE, '-e', $text, :out, :err; my $out = $p.out.slurp(:close); my $err = $p.err.slurp(:close); ($out, $err, $p.exitcode) }
+law 'a program that dies keeps its output, says why on standard error and exits with 1', ('say "hello"; die "why\n"', 'say "hello"; sub f { die "why" }; f', 'say "hello"; (1, 2).map({ die "why" }).eager'), -> $t { my ($out, $err, $exit) = |ran($t); same-str($out, "hello\n") && $err.contains('why') && equal($exit, 1) };
+law 'exit n ends the program there with n modulo 256, through try, blocks and subs, and runs END', ((0, 'exit 0'), (5, 'exit 5'), (44, 'try { exit 300 }'), (255, 'if 1 { exit 255 }'), (7, 'sub f { for ^3 { exit 7 } }; f'), (0, 'exit')), -> $n, $t {
+    alike(ran("say 3; END say 'end'; $t; say 5").List, ("3\nend\n", '', $n)) };
+law 'an exit in END sets the code',                (3,), -> $n { equal(ran("END exit $n; say 1")[2], $n) };
+
+# sleep: never shorter than asked; how much longer is up to the machine.
+my @short = 0, 0.001, 0.005, 0.01, 1e-3, 0.02;
+law 'sleep returns Nil and not before the time is up', @short, -> $s { my $t = now; my \r = sleep $s; r === Nil && now - $t >= $s - 0.001 };
+law 'sleep does not wait for a negative time, and returns Nil', (-1, -0.5, -1000), -> $s { sleep($s) === Nil };
+law 'sleep-timer returns the Duration that is left, 0 after sleeping', (|@short, -1, -1000, '0.001'), -> $s { my $d = sleep-timer($s); $d ~~ Duration && $d == 0 };
+law 'sleep-until waits for a time to come and says so', @short.grep(* > 0.004).List, -> $s { my $t = now + $s; my $r = sleep-until($t); $r === True && now >= $t - 0.001 };
+law 'and does not wait for one that is past',      (1, 5, 1000), -> $s { sleep-until(now - $s) === False && sleep-until(DateTime.now.earlier(:seconds($s))) === False };
+
+done-laws;
