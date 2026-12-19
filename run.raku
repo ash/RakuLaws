@@ -17,10 +17,24 @@ sub run-file(Str $engine, IO::Path $file, Int $seed, Bool $tables) {
     my %env = %*ENV;
     %env<LAWS_SEED> = ~$seed;
     if $tables { %env<LAWS_TABLE> = '1' } else { %env<LAWS_TABLE>:delete }
-    my $proc = run $engine, $file.Str, :out, :err, :%env;
-    my @lines = $proc.out.slurp(:close).lines;
-    $proc.err.slurp(:close);
-    %( lines => @lines, finished => ?@lines.first({ $_ ~~ /^ '# ' \d+ ' checks' / }) )
+    # Both streams come down one pipe, so a file that warns a lot cannot fill the other and
+    # stall; and line by line, so one line of bytes that are not UTF-8 spoils only itself.
+    # Standard input is empty, so a law about reading it cannot wait for the keyboard.
+    my $proc = run $engine, $file.Str, :in, :out, :merge, :bin, :%env;
+    my $closed = $proc.in.close;        # kept: a discarded Proc throws when its program failed
+    my @lines = $proc.out.slurp(:close, :bin).decode('latin-1').split("\n")
+        .map({ (try .encode('latin-1').decode('utf8')) // $_ });
+    # A law about printing may leave text without a line end, and the next result then
+    # follows it on the same line. Results are numbered, so the next one can be found there.
+    my $next = 1;
+    for @lines -> $line is rw {
+        next unless $line.contains("ok $next - ");
+        $line = ~$0 if $line ~~ / (['not ']? "ok $next - " .*) $/;
+        $next++;
+    }
+    my $plan = @lines.first({ $_ ~~ /^ '1..' \d+ $/ });
+    %( lines => @lines, finished => ?@lines.first({ $_ ~~ /^ '# ' \d+ ' checks' / }),
+       lost => $plan ?? $plan.substr(3).Int - ($next - 1) !! 0 )
 }
 
 sub MAIN(*@what, Str :$engine = $*EXECUTABLE.Str, Str :$reference, Int :$seed = (^4294967296).pick, Str :$only, Bool :$v) {
@@ -34,7 +48,7 @@ sub MAIN(*@what, Str :$engine = $*EXECUTABLE.Str, Str :$reference, Int :$seed = 
         for @want -> $w { note "nothing matches $w" unless @files.first({ ($_.parent.basename ~ '/' ~ $_.basename).starts-with($w) }) }
         exit 2 unless @files;
     }
-    my ($broken, $held, $died, $differing, $rows) = 0 xx 5;
+    my ($broken, $held, $died, $lost, $differing, $rows) = 0 xx 6;
     say "# seed $seed";
 
     for @files -> $file {
@@ -44,7 +58,9 @@ sub MAIN(*@what, Str :$engine = $*EXECUTABLE.Str, Str :$reference, Int :$seed = 
         $held   += %ours<lines>.grep(*.starts-with('ok')).elems;
         $broken += @bad.elems;
         $died++ unless %ours<finished>;
-        say "$name: " ~ (%ours<finished> ?? '' !! 'DID NOT FINISH, ') ~ (@bad ?? "{+@bad} broken" !! 'all laws hold');
+        $lost += %ours<lost>;
+        say "$name: " ~ (%ours<finished> ?? '' !! 'DID NOT FINISH, ') ~ (@bad ?? "{+@bad} broken" !! 'all laws hold')
+            ~ (%ours<lost> ?? ", {%ours<lost>} RESULTS LOST" !! '');
         if $v || @bad {
             for %ours<lines>.kv -> $i, $line {
                 next unless $line.starts-with('not ok') || ($v && $line.starts-with('ok'));
@@ -83,6 +99,7 @@ sub MAIN(*@what, Str :$engine = $*EXECUTABLE.Str, Str :$reference, Int :$seed = 
     }
 
     say "# $held laws hold, $broken broken" ~ ($died ?? ", $died files did not finish" !! '')
+        ~ ($lost ?? ", $lost results lost" !! '')
         ~ ($reference ?? ", $differing of $rows table rows differ from the reference" !! '') ~ ", seed $seed";
-    exit ($broken || $died) ?? 1 !! 0;
+    exit ($broken || $died || $lost) ?? 1 !! 0;
 }
