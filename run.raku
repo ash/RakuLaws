@@ -1,0 +1,88 @@
+# Runs the law files: raku run.raku [S32-num ...] [--engine=/path/to/raku] [--reference=/path/to/another] [--seed=N] [-v]
+#
+# Name sections (S32-num) or files (S32-num/sign) to run only those; with none, everything runs.
+# The seed is new on every run unless --seed gives one; it is printed first, to replay the run.
+# A gate should always give one.
+# -v prints every law, not only the broken ones, what a broken law got and what it expected,
+# and up to 20 differing rows of a table.
+#
+# A law file states properties of the numbers ("abs(-x) == abs(x)") and tries each
+# on a few hundred generated values. With --reference, the files also print tables
+# of plain results, and the two implementations' tables are compared row by row:
+# that finds the differences no law was written for.
+
+my %*SUB-MAIN-OPTS = :named-anywhere;
+
+sub run-file(Str $engine, IO::Path $file, Int $seed, Bool $tables) {
+    my %env = %*ENV;
+    %env<LAWS_SEED> = ~$seed;
+    if $tables { %env<LAWS_TABLE> = '1' } else { %env<LAWS_TABLE>:delete }
+    my $proc = run $engine, $file.Str, :out, :err, :%env;
+    my @lines = $proc.out.slurp(:close).lines;
+    $proc.err.slurp(:close);
+    %( lines => @lines, finished => ?@lines.first({ $_ ~~ /^ '# ' \d+ ' checks' / }) )
+}
+
+sub MAIN(*@what, Str :$engine = $*EXECUTABLE.Str, Str :$reference, Int :$seed = (^4294967296).pick, Str :$only, Bool :$v) {
+    my @files = $*PROGRAM.parent.dir.grep({ .d && .basename ~~ /^ S \d\d / }).sort.map({ .dir(test => /'.raku' $/).sort.Slip });
+    @files .= grep(*.Str.contains($only)) if $only;
+    if @what {
+        my @want = @what.map({ .subst(/ '/' $/, '').subst(/ '.raku' $/, '') });
+        my $known = @files.elems;
+        @files .= grep(-> $f { my $name = $f.parent.basename ~ '/' ~ $f.basename.subst('.raku', '');
+            ?@want.first({ $name eq $_ || $name.starts-with("$_/") }) });
+        for @want -> $w { note "nothing matches $w" unless @files.first({ ($_.parent.basename ~ '/' ~ $_.basename).starts-with($w) }) }
+        exit 2 unless @files;
+    }
+    my ($broken, $held, $died, $differing, $rows) = 0 xx 5;
+    say "# seed $seed";
+
+    for @files -> $file {
+        my $name = $file.parent.basename ~ '/' ~ $file.basename.subst('.raku', '');
+        my %ours = run-file($engine, $file, $seed, ?$reference);
+        my @bad = %ours<lines>.grep(*.starts-with('not ok'));
+        $held   += %ours<lines>.grep(*.starts-with('ok')).elems;
+        $broken += @bad.elems;
+        $died++ unless %ours<finished>;
+        say "$name: " ~ (%ours<finished> ?? '' !! 'DID NOT FINISH, ') ~ (@bad ?? "{+@bad} broken" !! 'all laws hold');
+        if $v || @bad {
+            for %ours<lines>.kv -> $i, $line {
+                next unless $line.starts-with('not ok') || ($v && $line.starts-with('ok'));
+                say "  $line";
+                for %ours<lines>[$i + 1 .. *] {
+                    last unless .starts-with('    ');
+                    say "  $_" if $v || !.starts-with('        ');
+                }
+            }
+        }
+
+        next unless $reference;
+        my %theirs = run-file($reference, $file, $seed, True);
+        my @a = %ours<lines>.grep(*.starts-with("T\t"));
+        my @b = %theirs<lines>.grep(*.starts-with("T\t"));
+        $rows += +@a;
+        if +@a != +@b {
+            say "  tables: {+@a} rows here, {+@b} on the reference; not compared";
+            $differing++;
+            next;
+        }
+        my %diffs;
+        for @a Z @b -> ($x, $y) {
+            next if $x eq $y;
+            my ($, $table, $input, $ours)   = $x.split("\t", 4);
+            my ($, $,      $input2, $theirs) = $y.split("\t", 4);
+            %diffs{$table}.push: $input eq $input2
+                ?? "$input\n        here:      $ours\n        reference: $theirs"
+                !! "the inputs differ: $input | $input2";
+        }
+        for %diffs.sort -> (:key($table), :value(@d)) {
+            $differing += +@d;
+            say "  table $table: {+@d} rows differ";
+            say "      $_" for @d.head($v ?? 20 !! 2);
+        }
+    }
+
+    say "# $held laws hold, $broken broken" ~ ($died ?? ", $died files did not finish" !! '')
+        ~ ($reference ?? ", $differing of $rows table rows differ from the reference" !! '') ~ ", seed $seed";
+    exit ($broken || $died) ?? 1 !! 0;
+}
