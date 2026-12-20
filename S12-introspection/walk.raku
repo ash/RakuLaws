@@ -38,4 +38,9 @@ law 'the methods of a walk are called one at a time, as their results are asked 
     for 1 ..^ $n -> $i { my \k = Metamodel::ClassHOW.new_type(name => "W$i-$n"); k.^add_parent($top); k.^add_method('foo', method { @called.push($i); $i }); k.^compose; $top := k }
     my $steps = 0; my $right = True; for $top.new.WALK('foo')() -> $r { $steps++; $right &&= @called.elems == $steps && $r == $n - $steps }; $right && equal($steps, $n) && alike(@called.List, (^$n).reverse.List) };
 
+class MA { }; class MB { method mix(|c) { 'B' ~ c.raku } }; class MC is MA is MB { }; class MD is MA { submethod mix(|c) { 'D' ~ c.raku } }; class ME is MC is MD { }
+law 'invoke and the direct call give the result of every method, or of every submethod, in the order of the mro, and reversed', @classes, -> \t { my $o = t.new; my @m = t.^mro.map(*.^name).grep(@classes.map(*.^name).any); my @s = @m.grep(* ne 'D').map(*.lc);
+    ('methods' => alike($o.WALK(:name<m>).invoke.List, @m.List) && alike($o.WALK(:name<m>)().List, @m.List), 'submethods' => alike($o.WALK(:name<s>).invoke.List, @s.List) && alike($o.WALK(:name<s>)().List, @s.List), 'reverse' => alike($o.WALK(:name<s>).reverse.invoke.List, @s.reverse.List) && alike($o.WALK(:name<m>).reverse.invoke.List, @m.reverse.List), 'the list' => $o.WALK(:name<m>).^name eq 'WalkList') };
+law 'a walk over a method of one class and a submethod of another gives the arguments to both', (\(42, 'the answer'), \(), \(1, :named), \('x', 2.5)), -> $c { my $want = $c.raku; alike(ME.new.WALK('mix')(|$c).List, ("D$want", "B$want")) && alike(MD.new.WALK('mix')(|$c).List, ("D$want",)) && alike(MC.new.WALK('mix')(|$c).List, ("B$want",)) };
+
 done-laws;

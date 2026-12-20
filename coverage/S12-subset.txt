@@ -1,0 +1,72 @@
+S12-subset/multi-dispatch.t
+  13,14,20,21: S12-subset/cases.raku#7 S02-types/subset.raku#6
+  24,25: S12-subset/cases.raku#6
+  34: S12-subset/cases.raku#8
+
+S12-subset/subtypes.t
+  21,23,24,33,35,36,43: S12-subset/cases.raku#7
+  50,55: S12-subset/where.raku#8
+  59: S12-subset/cases.raku#14
+  63,64,68,74: S12-subset/where.raku#8
+  75: S12-subset/cases.raku#14
+  77: S12-subset/where.raku#8
+  78: S12-subset/cases.raku#16
+  88,89,91,92,93,94,98: S12-subset/cases.raku#9
+  104: S12-subset/where.raku#10
+  115,116: S12-subset/cases.raku#1,#20
+  124,125,126,127,128: S12-subset/cases.raku#3
+  136,137: S12-subset/cases.raku#17
+  145,146,147,148: S12-subset/cases.raku#10
+  158,159,160: S12-subset/subtypes.raku#3
+  168,169: S12-subset/subtypes.raku#11
+  175,177: S12-subset/cases.raku#13
+  181,182,183,184,185: S12-subset/where.raku#9
+  193,194,198,199: S12-subset/cases.raku#18
+  208: S12-subset/cases.raku#11
+  222,223,224,227,228,229,232,233,234,237,238,239: S12-subset/cases.raku#12
+  246,247,249,250: S12-subset/cases.raku#13
+  257: S12-subset/cases.raku#14
+  263: S12-subset/where.raku#8
+  272: S12-subset/where.raku#13
+  280: S12-subset/cases.raku#18
+  287,288,289: S12-subset/cases.raku#14
+  295,300: S12-subset/cases.raku#20
+  307: S12-subset/cases.raku#2,#20
+  324,325,326: S12-subset/cases.raku#19
+  330,332,341: S12-subset/where.raku#11
+  347,348: S12-subset/cases.raku#15
+  355: S12-subset/where.raku#12
+  370,371,372,373,374,375,376: S12-subset/where.raku#4
+  377,378: S12-subset/where.raku#4,#5
+  379,380,382,383,385,386,387,389,390,392,393,394,395: S12-subset/where.raku#4
+  405,406,407,408,409,410,411,413,414,416,417,418,420,421,430,431,432,433,434: S12-subset/where.raku#5
+  435,436: S12-subset/where.raku#4,#5
+  438,439,441,442,443,445,446: S12-subset/where.raku#5
+  456,457: S12-subset/where.raku#6
+  458,459: S12-subset/where.raku#6,#7
+  464,465,466: S12-subset/where.raku#7
+  467,468: S12-subset/where.raku#6,#7
+  472,474,476: S12-subset/where.raku#7
+  478,480: S12-subset/where.raku#6,#7
+  485,494: S12-subset/where.raku#1,#2,#3,#14
+  499,500,501,502,506,507,508,509,513,514,515,516: S12-subset/where.raku#1
+  519: S12-subset/where.raku#1,#2,#3,#14
+  523: S12-subset/cases.raku#4 S12-subset/where.raku#1
+  524: S12-subset/where.raku#1
+  525: S12-subset/cases.raku#4 S12-subset/where.raku#1
+  527: S12-subset/where.raku#1
+  530: S12-subset/cases.raku#4 S12-subset/where.raku#1
+  531: S12-subset/where.raku#1
+  532: S12-subset/cases.raku#4 S12-subset/where.raku#1
+  534: S12-subset/where.raku#1
+  537: S12-subset/cases.raku#4 S12-subset/where.raku#1
+  538: S12-subset/where.raku#1
+  539: S12-subset/cases.raku#4 S12-subset/where.raku#1
+  541: S12-subset/where.raku#1
+  544: S12-subset/cases.raku#4 S12-subset/where.raku#1
+  575: S12-subset/cases.raku#5
+  618,623,625,629,630,634,635,636,640,645,647,652,653,657,658,659,663,668,670,675,676,680,681,683,687,690,693,698,701,706,709,714,724: S12-subset/where.raku#1,#2,#3,#14
+
+S12-subset/type-subset.t
+  10,13,16,23,26,29,36,39,42,49,52,55,62,65,68,75,78,81,89,90: S12-subset/cases.raku#1
+  96,99,107,111,115,119,127,132,136,144,148: S12-subset/cases.raku#20

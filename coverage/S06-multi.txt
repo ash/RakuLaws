@@ -1,0 +1,105 @@
+S06-multi/by-trait.t
+  14,15,18,19,20,21,23,24,25,26: S06-multi/multi-in-full.raku#2
+  40: S06-multi/multi-in-full.raku#4
+  47,48: S06-multi/multi-in-full.raku#3
+
+S06-multi/lexical-multis.t
+  9: S06-multi/multi-in-full.raku#6
+  11: S06-multi/multi-in-full.raku#5
+  23,24,27,28: S06-multi/multi-in-full.raku#6
+  31,32: S06-multi/multi-in-full.raku#5
+  41,43: S06-multi/candidates-in-full.raku#6
+  50,51,53,54: S06-multi/candidates-in-full.raku#7
+  58: S06-multi/multi-in-full.raku#8
+
+S06-multi/positional-vs-named.t
+  22,23,24,25,26,27,28,29,31,32,33,34,50,51,52,53,54,55,56,57,59,60,61,62: S06-multi/multi-in-full.raku#1
+  68,69,76: S06-multi/candidates-in-full.raku#1
+  84: S06-multi/candidates-in-full.raku#13
+  109,110,111: S06-multi/candidates-in-full.raku#14
+
+S06-multi/proto.t
+  11,12,13: S06-multi/candidates-in-full.raku#1
+  24: S06-multi/multi-in-full.raku#13
+  30: S06-multi/proto.raku#7
+  36: S06-multi/candidates-in-full.raku#1
+  44,46,47,48: S06-multi/multi-in-full.raku#12
+  56,61,66,77: S06-multi/multi-in-full.raku#5 S06-multi/candidates-in-full.raku#5
+  87: S06-multi/proto.raku#10
+  97,98,110,111,112,113: S06-multi/candidates-in-full.raku#1
+  120,121: S06-multi/proto.raku#3
+  126,129: S06-multi/multi-in-full.raku#7
+  136,142: S06-multi/multi-in-full.raku#5
+
+S06-multi/redispatch.t
+  14,15,23,24,32,33,41,42: S06-multi/candidates-in-full.raku#2
+  48: S06-multi/multi-in-full.raku#7 S06-multi/candidates-in-full.raku#1
+  54: S06-multi/redispatch.raku#9
+  69: S06-multi/candidates-in-full.raku#1
+  78: S06-multi/redispatch.raku#4
+
+S06-multi/subsignature.t
+  16,17,20,22,24,33,34,36,37: S06-multi/candidates-in-full.raku#1,#2,#3,#4,#5
+  60,61,62,63,64,65,66,67,69,70,71,72,86,87,88,89,90,91,92,93,95,96,97,98: S06-multi/multi-in-full.raku#1
+  104,105,112,115,122,130,142,143,144,155,161,167,170,179,188,198,199,211,212,213,214,221,222,227,238,240,249,251,260,262,271,273,279,294: S06-multi/candidates-in-full.raku#1,#2,#3,#4,#5
+  303: S06-multi/redispatch.raku#4
+  311,312,317,318,333,334,340,341,347,348,351,352,359,360,367,368,376,378,386,396,398,399,404,416,423: S06-multi/candidates-in-full.raku#1,#2,#3,#4,#5
+
+S06-multi/syntax.t
+  11,12,17,18,23,24,29,30: S06-multi/multi-in-full.raku#9 S06-multi/candidates-in-full.raku#1
+  45,46: S06-multi/candidates-in-full.raku#1,#2
+  49,50,51,52,53,54: S06-multi/named-and-arity.raku#13
+  55,57,59: S06-multi/candidates-in-full.raku#5
+  62: S06-multi/named-and-arity.raku#14 S06-multi/candidates-in-full.raku#1
+  63: S06-multi/multi-in-full.raku#8
+  69,70,76,77,80,81: S06-multi/candidates-in-full.raku#1
+  88,89: S06-multi/named-and-arity.raku#4
+  96,97: S06-multi/named-and-arity.raku#7
+  104,105: S06-multi/candidates-in-full.raku#11
+  113: S06-multi/named-and-arity.raku#14 S06-multi/candidates-in-full.raku#1
+  121: S06-multi/multi-in-full.raku#10
+  132,134,135: S06-multi/named-and-arity.raku#12
+  140: S06-multi/named-and-arity.raku#9
+  151,158: S06-multi/candidates-in-full.raku#1
+  166,167,168: S06-multi/named-and-arity.raku#8
+  174: S06-multi/candidates-in-full.raku#9
+
+S06-multi/type-based.t
+  22,24,25,28,29,30,31: S06-multi/candidates-in-full.raku#8
+  34,37: S06-multi/type-based.raku#3 S06-multi/candidates-in-full.raku#8
+  39,41,42: S06-multi/candidates-in-full.raku#8
+  49,50: S06-multi/named-and-arity.raku#11
+  58,59,60: S06-multi/multi-in-full.raku#11
+  68,69,70,71: S06-multi/type-based.raku#3 S06-multi/candidates-in-full.raku#8
+  85,86,87: S06-multi/type-based.raku#5
+  91: S06-multi/candidates-in-full.raku#16
+  96,97,98: S06-multi/multi-in-full.raku#16
+  108,109,110: S06-multi/type-based.raku#5
+  118,119: S06-multi/multi-in-full.raku#17
+  127,128,129,130: S06-multi/candidates-in-full.raku#12
+  136,137: S06-multi/multi-in-full.raku#18
+  157,158,159,161,162,163: S06-multi/multi-in-full.raku#19
+  175,176: S06-multi/candidates-in-full.raku#15
+  183: S06-multi/candidates-in-full.raku#5
+  196,197,198: S06-multi/multi-in-full.raku#14
+  204,205: S06-multi/type-based.raku#9
+  211,212: S06-multi/multi-in-full.raku#17
+  223,224,225: S06-multi/multi-in-full.raku#20
+  239,240,241,242: S06-multi/candidates-in-full.raku#20
+  248: S06-multi/multi-in-full.raku#7
+  255: S06-multi/candidates-in-full.raku#18
+  262: S06-multi/candidates-in-full.raku#17
+  274: S06-multi/multi-in-full.raku#15
+  281,282: S06-multi/multi-in-full.raku#21
+
+S06-multi/unpackability.t
+  17,18,19,20,21,26,27,28: S06-multi/candidates-in-full.raku#21
+  36,37: S06-multi/unpackability.raku#1
+  45,46: S06-multi/unpackability.raku#7
+  55: S06-multi/candidates-in-full.raku#22
+
+S06-multi/value-based.t
+  13,14,15: S06-multi/multi-in-full.raku#22
+  28,29,30,31,32: S06-multi/multi-in-full.raku#23
+  40,46: S06-multi/candidates-in-full.raku#10
+  54,55,56: S06-multi/candidates-in-full.raku#19

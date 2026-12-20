@@ -57,4 +57,13 @@ law 'count-only of a range of letters, or up to a numeric string, counts what is
     ('at first' => equal($c, $n), 'part way' => equal($it.count-only, $n - $k), 'nothing moved' => equal(drain($it).elems, $n - $k)) };
 law 'count-only of a range of fractions counts what is left', (|@halves.head(40), |@nums.head(40), (-1.5, 3.0, False, True), (-1.5e0, 3e0, True, False)).List, -> $a, $b, $xa, $xb { my $it = range($a, $b, $xa, $xb).iterator; my @m = model($a, $b, $xa, $xb); ('count' => equal($it.count-only, @m.elems), 'nothing moved' => alike(drain($it), @m.List)) };
 
+law 'the iterator of every kind of range does Iterator, and gives these values, then says that it has ended', (
+    (1 .. 5, (1, 2, 3, 4, 5), True), (-1.5.Num ..^ 3, (-1.5e0, -.5e0, .5e0, 1.5e0, 2.5e0), True), (-1.5 ..^ 3, (-1.5, -.5, .5, 1.5, 2.5), True), (-1.5.Num ^.. 3, (-.5e0, .5e0, 1.5e0, 2.5e0), True), (-1 .. *, (-1, 0, 1, 2, 3, 4, 5), False), (-1.5.Num .. *, (-1.5e0, -.5e0, .5e0, 1.5e0, 2.5e0, 3.5e0, 4.5e0), False),
+    (-1.5 .. *, (-1.5, -.5, .5, 1.5, 2.5, 3.5, 4.5), False), (42 .. *, (42, 43, 44, 45, 46, 47, 48), False), ('d' .. 'g', <d e f g>, True), ('d' .. *, <d e f g h i>, False), (0 .. '50', (0, 1, 2, 3, 4, 5, 6, 7), False)).map({ ($_[0].item, $_[1], $_[2]).item }).List, -> $range, $want, $ends { my $it = $range.iterator;
+    ('role' => $it ~~ Iterator, 'lazy' => same(?$it.is-lazy, $range.max === Inf), 'values' => alike(pull($it, $want.elems), $want), 'end' => !$ends || $it.pull-one =:= IterationEnd) };
+law 'the iterators of two endless ranges read in turns', pairs-of((-5 .. 5).list, (40 .. 45).list, :n(66)), -> $a, $b { my $x = ($a .. *).iterator; my $y = ($b .. *).iterator; my @got = (^7).map({ ($x.pull-one, $y.pull-one).Slip }); alike(@got.List, (^7).map({ ($a + $_, $b + $_).Slip }).List) };
+law 'skipping from 1 .. 5 and 1 .. 6: the values between, and what is said at the end', [1], -> $ { my $r = (1 .. 5).iterator; my $s = (1 .. 5).iterator; my $t = (1 .. 6).iterator;
+    ('skip-one' => ?$r.skip-one && same($r.pull-one, 2) && ?$r.skip-one && ?$r.skip-one && same($r.pull-one, 5) && !$r.skip-one, 'skip-at-least' => ?$s.skip-at-least(3) && same($s.pull-one, 4) && !$s.skip-at-least(10),
+     'skip-at-least-pull-one' => same($t.skip-at-least-pull-one(3), 4) && same($t.pull-one, 5) && $t.skip-at-least-pull-one(10) =:= IterationEnd) };
+
 done-laws;

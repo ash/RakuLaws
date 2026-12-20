@@ -1,0 +1,30 @@
+# Laws behind roast/S17-supply/batch.t, elems.t, unique.t, delayed.t, stable.t, throttle.t, zip.t and zip-latest.t:
+# the combinators that look at the clock, held against the clock as the law itself read it, so that a slow
+# machine cannot break them.
+# Not covered: the upper bounds on how long throttle takes.
+use lib $*PROGRAM.parent(2).add("lib").Str, $*PROGRAM.parent.Str;
+use Test::Laws;
+use Supplies;
+
+my &from = -> |c { Supply.from-list(|c) };
+
+# Every value with the whole second in which it was surely emitted, or Nil if a second ended meanwhile.
+sub stamped($s, $x) { my $a = time; $s.emit($x); my $b = time; $a == $b ?? $a !! Nil }
+sub next-second { my $t = time; await Promise.in(.02) while time == $t }
+law 'batch(:seconds) never puts together what was emitted in different seconds, nor cuts without need', [1], -> $ { my $s = Supplier.new; my (@plain, @seven, @at); $s.Supply.batch(:seconds(1)).tap: { @plain.push: $_ }; $s.Supply.batch(:seconds(1), :elems(7)).tap: { @seven.push: $_ };
+    for ^2 -> $k { next-second; @at.push: stamped($s, $k * 10 + $_) for ^10 }; $s.done; my $clear = so @at.map(*.defined).all && (@at.head(10).unique == 1) && (@at.tail(10).unique == 1);
+    (('plain', @plain, (10, 10)), (':elems(7)', @seven, (7, 3, 7, 3))).map(-> ($how, @got, $sizes) { |("values, $how" => alike(@got.map(*.Slip).List, (^20).List), "lists, $how" => so(@got.all ~~ List), "sizes, $how" => !$clear || alike(@got.map(*.elems).List, $sizes)) }).List };
+law 'batch over a period that does not end is cut by :elems only', pairs-of((^20), (Any, 1, 3, 7), :n(40)), -> $n, $elems { my @sizes = emitted(from(^$n).batch(:seconds(10 ** 9), |(:$elems with $elems))).map(*.elems); alike @sizes.List, ($elems ?? (^$n).batch($elems).map(*.elems) !! ($n || Empty,)).List };
+law 'elems(1) speaks at most once a second, of the count so far', [1], -> $ { my $s = Supplier.new; my @got; $s.Supply.elems(1).tap: { @got.push: $_ }; my @at; for 1, 3, 1 -> $k { next-second; @at.push: stamped($s, $_) for ^$k }; $s.done; my $clear = so(@at.map(*.defined).all) && @at[1 .. 3].unique == 1; ('increasing' => so([<] @got), 'seconds' => !$clear || alike(@got.head(3).List, (1, 2, 5))) };
+# unique(:expires) against a model that knows when each value was emitted.
+my %same = 'plain' => (\(), { $_ }), ':as' => (\(:as(*.lc)), { .lc }), ':with' => (\(:with({ $^a.lc eq $^b.lc })), { .lc }), ':as, :with' => (\(:as(*.substr(0, 1)), :with({ $^a.lc eq $^b.lc })), { .substr(0, 1).lc });
+law 'unique(:expires) lets a value through again once its time is over, and not before', (%same.keys.sort X (<a A b a>, <a AA bb B c bb>, <x x x>)).List, -> $how, @v { my ($args, &key) = %same{$how}; my $s = Supplier.new; my @got; $s.Supply.unique(|$args, :expires(.1)).tap: { @got.push: $_ }; my $start = now; $s.emit($_) for @v; my $fast = now - $start < .08; my @first = @got; my @want = @v.unique(:as(&key)); @got = (); await Promise.in(.12); my $again = now; $s.emit($_) for @v; $fast &&= now - $again < .08; $s.done;
+    ('first' => !$fast || alike(@first.List, @want.List), 'again' => !$fast || alike(@got.List, @want.List), 'all the same' => @got >= @want && alike(@first.unique(:as(&key)).List, @want.List)) };
+law 'unique(:expires) of a time that does not end is unique', (%same.keys.sort X (<a A b a>, <a AA bb B c bb>, <a A B b c C>, ())).List, -> $how, @v { my ($args, &key) = %same{$how}; alike emitted(from(@v).unique(|$args, :expires(10 ** 6))), [@v.unique(:as(&key))] };
+law 'delayed(t) gives each value, and done, no sooner than t after it was emitted', (.02, .05), -> $t { my &late = -> $s, &feed = { ; } { my @got; my $end = Promise.new; my $start = now; $s.delayed($t).tap: { @got.push: ($_, now) }, done => { $end.keep(now) }; feed(); in-time { await $end }; (@got.map(*[0]).List, so(@got.map(*[1] - $start >= $t - .002).all) && $end.result - $start >= $t - .002) }; my $live = Supplier.new; my @a := late('x'.Supply); my @b := late($live.Supply, { $live.emit('y'); await Promise.in($t / 2); $live.done }); ('on demand' => alike(@a[0], ('x',)), 'live' => alike(@b[0], ('y',)), 'not before' => @a[1], 'not before, live' => @b[1]) };
+law 'stable(t) gives only what no other value followed within t', (2, 3, 5), -> $n { my $s = Supplier.new; my $c = Channel.new; $s.Supply.stable(.1).tap: { $c.send: $_ }; my $start = now; $s.emit($_) for 1 .. $n; my $fast = now - $start < .08; my $got = in-time { $c.receive }; $s.emit('next'); my $next = in-time { $c.receive }; $s.done; ('the last' => !$fast || equal($got, $n), 'the next' => same-str(~$next, $fast ?? 'next' !! ~$next)) };
+law 'throttle(n, t) starts with n values and gives n more in each t, in order, and is done', ((1, .05), (2, .05), (4, .03)), -> $n, $t { my $at = []; my $end = Promise.new; my $start = now; (1 .. 8).Supply.throttle($n, $t, $t).tap: { $at.push: ($_, now - $start) }, done => { $end.keep }; in-time { await $end }; ('values' => alike($at.map(*[0]).List, (1 .. 8).List), 'not too early' => so($at.kv.map(-> $i, $p { $p[1] >= ($i div $n) * $t - .01 }).all)) };
+law 'throttle(0, t, :control) holds everything until it is told a limit', (1, 2, 5), -> $n { my $control = Supplier.new; my $lock = Lock.new; my @got; my $end = Promise.new; (1 .. 10).Supply.throttle(0, .02, :$control).tap: { $lock.protect: { @got.push: $_ } }, done => { $end.keep }; await Promise.in(.06); my $held = $lock.protect: { @got.elems }; $control.emit("limit:$n"); in-time { await $end }; ('held' => equal($held, 0), 'values' => alike(@got.List, (1 .. 10).List)) };
+law 'zip and zip-latest with an interval', (2, 3, 5), -> $n { my @zip; in-time { react { whenever Supply.zip(from(^$n), Supply.interval(.005)) { @zip.push: $_ } } }; my $s = supply { my @c; whenever Supply.interval(.005).zip-latest(Supply.interval(.003)) { @c.push: 'WHENEVER'; if @c == 2 * $n { emit @c; done } } }; ('zip ends with its shorter source' => alike(@zip.List, (^$n).map({ ($_, $_) }).List), 'zip-latest of two intervals' => alike(in-time({ await $s.Promise }).List, ('WHENEVER' xx 2 * $n).List)) };
+
+done-laws;

@@ -1,0 +1,25 @@
+S05-metachars/closure.t
+  20,21: S05-metachars/cases.raku#10
+  27,28: S05-capture/into-variables.raku#6
+  32,33: S05-metachars/cases.raku#10
+  38,39,40: S05-capture/into-variables.raku#6
+  44: S05-metachars/cases.raku#11
+  46: no law: [contradiction] make $($/): what was made is the match itself on both engines, the test wants its text
+  47: S05-metachars/cases.raku#11
+
+S05-metachars/line-anchors.t
+  21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38: S05-metachars/cases.raku#1,#2
+  39: S05-metachars/cases.raku#3
+  43,45,47,49: S05-metachars/anchors.raku#12
+  55: S05-metachars/anchors.raku#13
+
+S05-metachars/newline.t
+  14,16,17,18,19,20,21,23,25,27,28,29,30,31,33: S05-metachars/cases.raku#4
+
+S05-metachars/tilde.t
+  12,13,14,17: S05-metachars/cases.raku#5
+  24,25,26,27,28,29,30,31,32,39,40,41,42,43,44,45,46,47: S05-metachars/cases.raku#6
+  52,53,58,59: S05-metachars/cases.raku#7
+  64: S05-metachars/cases.raku#8
+  68,69: S05-metachars/cases.raku#9
+  72: S05-metachars/tilde.raku#11

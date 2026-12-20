@@ -91,7 +91,7 @@ law 'a Whatever keeps its place open in a multi with a proto of its own', @two, 
 law 'and in a multi without one', @two, -> $x, $y { same-str(&choose.assuming(*, $y)(~$x), "Str $x $y") };
 law 'assuming on an operator', @two, -> $x, $y {
     ('first' => equal(&infix:<->.assuming($x)($y), $x - $y), 'second' => equal(&infix:<->.assuming(*, $y)($x), $x - $y), 'all' => equal(&[+].assuming($x, $y)(), $x + $y)) };
-law 'assuming on atan2, by either argument', @two, -> $x, $y { near(&atan2.assuming($x)($y), atan2($x, $y)) && near(&atan2.assuming(*, $y)($x), atan2($x, $y)) };
+law 'assuming on atan2, by either argument', (|@two, (1, 2)), -> $x, $y { near(&atan2.assuming($x)($y), atan2($x, $y)) && near(&atan2.assuming(*, $y)($x), atan2($x, $y)) };
 law 'assuming on substr: the optional length stays optional', pairs-of(ascii-strings, (0 .. 5).list, :n(24)), -> $s, $n {
     my $from = $n min $s.chars;
     ('with a length' => same-str(&substr.assuming($s)($from, 2), $s.substr($from, 2)), 'without' => same-str(&substr.assuming($s)($from), $s.substr($from))) };

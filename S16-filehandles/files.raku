@@ -32,9 +32,10 @@ law 'a file exists, is a file, and is no directory', @texts, -> $s { $file.chmod
     ('e' => $file.e === True, 'f' => $file.f === True, 'd' => $file.d === False, 'l' => $file.l === False, 's' => same($file.s, $bytes), 'z' => same($file.z, $bytes == 0),
      '~~ :e' => ?($file ~~ :e), '~~ :f' => ?($file ~~ :f), '~~ :!d' => ?($file ~~ :!d), '~~ :z' => ?($file ~~ :z) == ($bytes == 0), '~~ :s' => ?($file ~~ :s) == ($bytes > 0)) };
 law 'a directory exists, is a directory, and is no file', (1 .. 5).list, -> $n { my $d = $dir.add("d$n"); $d.mkdir;
-    my @r = ('e' => $d.e === True, 'd' => $d.d === True, 'f' => $d.f === False, '~~ :d' => ?($d ~~ :d), '~~ :!f' => ?($d ~~ :!f), 'r' => $d.r, 'x' => $d.x, 'z' => $d.z === !$d.s); $d.rmdir; @r };
+    my @r = ('e' => $d.e === True, 'd' => $d.d === True, 'f' => $d.f === False, '~~ :d' => ?($d ~~ :d), '~~ :!f' => ?($d ~~ :!f), 'r' => $d.r, 'x' => $d.x, 'z' => $d.z === !$d.s,
+        'every test with ~~' => so((:e, :d, :r, :w, :x, :!f, :!l).map({ ?($d ~~ $_) }).all) && ($d ~~ :z) === !$d.s); $d.rmdir; @r };
 law 'a path to nothing matches no test, and its size and time are failures', <nothing nothing.t no/such/dir>, -> $name { my $p = $dir.add($name);
-    ('e' => $p.e === False, '~~' => so (:e, :d, :f, :r, :w, :x, :l, :s, :z).map({ !($p ~~ $_) }).all, '~~ :!e' => ?($p ~~ :!e),
+    ('e' => $p.e === False, '~~' => so (:e, :d, :f, :r, :w, :x, :l, :s, :z).map({ !($p ~~ $_) && $p !~~ $_ }).all, '~~ :!e' => ?($p ~~ :!e),
      'fail' => so <s z modified mode>.map({ throws-a({ $p."$_"() }, X::IO::DoesNotExist) }).all) };
 law 'a symbolic link is a link to what it names, also when that is gone', (1 .. 4).list, -> $n { my ($t, $l) = $dir.add("t$n"), $dir.add("l$n"); $t.spurt('x' x $n); $t.symlink($l);
     my @r = 'l' => $l.l === True, 'target is none' => $t.l === False, 'reads' => same-str($l.slurp, 'x' x $n), 'size' => equal($l.s, $n); $t.unlink;
@@ -54,10 +55,17 @@ law 'mkdir makes a directory and those above it, and rmdir takes away an empty o
     my $last = ?$top.rmdir;
     ('made' => ?$made, 'not empty' => !$full, 'kept' => $kept, 'empty ones' => so @gone.all, 'last' => $last && !$top.e) };
 law 'the subs mkdir, rmdir and unlink do it too', (1 .. 4).list, -> $n { my $d = $dir.add("e$n"); my $f = $d.add('f'); my $made = mkdir($d.Str); $f.spurt('x');
-    my @r = 'mkdir' => ?$made && $d.d, 'rmdir of a full one' => !rmdir($d.Str) && $d.d, 'unlink' => ?unlink($f.Str) && !$f.e, 'rmdir' => ?rmdir($d.Str) && !$d.e; @r };
+    my @r = 'mkdir' => ?$made && $d.d, 'rmdir of a full one' => !rmdir($d.Str) && $d.d, 'unlink' => ?unlink($f.Str) && !$f.e, 'rmdir' => ?rmdir($d.Str) && !$d.e;
+    my $root = $dir.add("r$n").Str; my $green = "$root/green"; my &there = { $_.IO ~~ :e && $_.IO ~~ :d }; my @steps;
+    @steps.push: $root.IO !~~ :e; @steps.push: ?mkdir($root) && there($root); @steps.push: ?mkdir($green) && there($green); @steps.push: !rmdir($root) && there($root) && there($green);
+    @steps.push: ?rmdir($green) && $green.IO !~~ :e && there($root); @steps.push: ?rmdir($root) && $root.IO !~~ :e;
+    @r.push: 'a directory in a directory' => alike(@steps.List, (True xx 6).List); @r };
 law 'dir lists what was made, and nothing else', (0 .. 6).list, -> $n { my $d = $dir.add('listed'); $d.mkdir; my @names = (^$n).map({ "f$_" }); $d.add($_).spurt('') for @names; my @got = $d.dir.map(*.basename).sort; wipe($d); alike(@got.List, @names.List) };
 law 'unlink takes a file away, and what it held cannot be read again', @texts.head(20), -> $s { $file.spurt($s); my $r = $file.unlink; ('true' => ?$r, 'gone' => !$file.e, 'read' => throws-a({ $file.slurp })) };
 law 'a file can be copied, and moved, with all it holds', @texts.head(30), -> $s { my ($c, $m) = $dir.add('copy'), $dir.add('moved'); $file.spurt($s); $file.copy($c); my @r = 'copy' => same-str($c.slurp, $s) && $file.e; $c.rename($m);
     @r.push: 'rename' => same-str($m.slurp, $s) && !$c.e; $m.unlink; $file.unlink; @r };
+
+law 'the times of a file are close to the clock of its making', @texts.head(15), -> $s { my $before = time - 2; $file.unlink if $file.e; $file.spurt($s); my $after = time + 2;
+    <modified accessed changed>.map({ my $t = $file."$_"(); $_ => $t ~~ Instant && $before < $t < $after }).List };
 
 done-laws;

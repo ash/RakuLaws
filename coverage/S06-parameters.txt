@@ -1,0 +1,15 @@
+S06-parameters/smiley.t
+  5,6,7,8,9,10,12,14: S06-parameters/smiley-in-full.raku#1
+  15: S06-parameters/smiley.raku#3
+  18,19,20,21,22,24,26,28: S06-parameters/smiley-in-full.raku#2
+  29: S06-parameters/smiley.raku#3
+  35,36: S06-parameters/smiley.raku#4
+  37,38: S06-parameters/smiley.raku#8
+  44,45: S06-parameters/smiley.raku#4
+  47,48: S06-parameters/smiley.raku#8
+  56,58: S06-parameters/smiley.raku#4
+  60,62: S06-parameters/smiley.raku#8
+  66: S06-parameters/smiley-in-full.raku#3
+  68: S06-parameters/smiley.raku#9
+  70,72,74: S06-parameters/smiley-in-full.raku#3
+  78,79,80,81: S06-parameters/smiley.raku#7

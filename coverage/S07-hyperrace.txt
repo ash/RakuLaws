@@ -1,0 +1,26 @@
+S07-hyperrace/basics.t
+  8,11,14,17: S07-hyperrace/basics.raku#32,#33
+  20,23: S07-hyperrace/basics.raku#32
+  39,47: S07-hyperrace/basics.raku#38
+  54: S07-hyperrace/basics.raku#26
+  62,64: S07-hyperrace/basics.raku#27,#28
+  66,68,70,72: S07-hyperrace/basics.raku#36
+  80,85: S07-hyperrace/basics.raku#32,#33
+  95: S07-hyperrace/basics.raku#32
+  105,110,112,114,116,121,124,127: S07-hyperrace/basics.raku#34
+  132: S07-hyperrace/basics.raku#32,#33
+  140: S07-hyperrace/basics.raku#29
+  148,150,155,157,162,164,169,171: S07-hyperrace/basics.raku#35
+  176: S07-hyperrace/basics.raku#32
+  187: S07-hyperrace/basics.raku#32,#30
+  192: S07-hyperrace/basics.raku#30
+  198,205: S07-hyperrace/basics.raku#27,#28
+  216,221: S07-hyperrace/basics.raku#39
+  284,285: S07-hyperrace/basics.raku#31
+
+S07-hyperrace/for.t
+  13,24,33,42: S07-hyperrace/for.raku#10
+  52,62: S07-hyperrace/for.raku#11
+
+S07-hyperrace/stress.t
+  9,10,13,14,21,22,25,26,33,36: S07-hyperrace/basics.raku#37

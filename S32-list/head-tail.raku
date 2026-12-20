@@ -80,7 +80,7 @@ law 'a count that is not whole is cut towards zero', pairs-of(@sources, (1/2, 0.
 law 'head, tail and skip with *-k and *+k, of any source, one value and a type object too', pairs-of((|@sources.grep({ .[0] !~~ Array }), (Any, (Any,)), (Str, (Str,))), (0, 1, 2, 10, 99999).list), -> $x, $k { my $item = $x[0]; my @e := $x[1];
     ('head *-k' => alike($item.head(*-$k).List, first-of(@e, @e - $k)), 'tail *-k' => alike($item.tail(*-$k).List, after(@e, $k)), 'skip *-k' => alike($item.skip(*-$k).List, after(@e, @e - $k)),
      'head *+k' => alike($item.head(*+$k).List, @e), 'tail *+k' => alike($item.tail(*+$k).List, @e), 'skip *+k' => alike($item.skip(*+$k).List, ())) };
-law 'skip reads on in a Seq nobody has read, and leaves a cached one whole', pairs-of(@lists, (Nil, 0, 1, 2, 3, 9).list), -> @a, $n { my &cut = -> $s { $n.defined ?? $s.skip($n) !! $s.skip }; my $k = $n // 1;
+law 'skip reads on in a Seq nobody has read, and leaves a cached one whole', (|(((1, 2, 3), Nil), ((1, 2, 3), 1), ((1, 2, 3), 2)), |pairs-of(@lists, (Nil, 0, 1, 2, 3, 9).list)).List, -> @a, $n { my &cut = -> $s { $n.defined ?? $s.skip($n) !! $s.skip }; my $k = $n // 1;
     my $new := @a.map(*.self); my $rest := cut($new); my $gone = $k == 0 || exception-of({ $new.List.elems }) ~~ X::Seq::Consumed; my $kept := @a.map(*.self); $kept.cache; my $after := cut($kept);
     ('rest' => alike($rest.List, after(@a, $k)), 'the first one is used up' => $gone, 'cached' => alike($kept.List, @a.List), 'rest of the cached one' => alike($after.List, after(@a, $k))) };
 

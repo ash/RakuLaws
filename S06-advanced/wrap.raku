@@ -115,4 +115,6 @@ law 'an exception goes out through every wrapper, and the wrappers stay', (0 .. 
     my $message = exception-of({ f() }).message;
     ('message' => same-str($message, 'inside'), 'every wrapper was left' => equal($left, $n), 'still wrapped' => do { $left = 0; try f(); equal($left, $n) }) };
 
+law 'a sub wrapped in a try block is wrapped after it, with temp before the wrap or without', <yyy x 5>, -> $w { my sub f { 'xxx' }; my sub g { 'xxx' }; my $was = f() ~ g(); try { &f.wrap({ $w }) }; try { temp &g.wrap({ $w }) }; ('before' => $was eq 'xxxxxx', 'wrap' => same-str(f(), $w), 'temp' => same-str(g(), $w)) };
+
 done-laws;

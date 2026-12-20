@@ -1,0 +1,112 @@
+S06-operator-overloading/circumfix.t
+  7,8,9: S06-operator-overloading/symbols-of-circumfix.raku#1
+  14,15,20,21: S06-operator-overloading/brackets-in-full.raku#1
+  26,29,31,34,36,39,41: S06-operator-overloading/symbols-of-circumfix.raku#1 S06-operator-overloading/redefined-and-refused.raku#2
+
+S06-operator-overloading/imported-subs.t
+  9,10,12,13,14,16,17,19,20,22,23,25,26,28,30,34,35,38,41: S06-operator-overloading/exported.raku#1
+  53: S06-operator-overloading/exported.raku#3
+
+S06-operator-overloading/infix.t
+  6,11,17,23: S06-operator-overloading/symbols-in-full.raku#1
+  29: S06-operator-overloading/symbols-of-infix.raku#1
+  43: S06-operator-overloading/operators-in-full.raku#2
+  54: S06-operator-overloading/operators-in-full.raku#3
+  59: S06-operator-overloading/infix.raku#3
+  62: S06-operator-overloading/operators-in-full.raku#3
+  64: S06-operator-overloading/operators-in-full.raku#4
+  71: no law: [unsettled] Roast itself writes XXX correct? beside $(3 ; 2) and both engines give 2, not the 5 it wants
+  92,93,94,95: S06-operator-overloading/candidates-in-full.raku#5
+  104: S06-operator-overloading/operators-in-full.raku#7
+  114,124,135,136: S06-operator-overloading/operators-in-full.raku#6
+  143: S06-traits/precedence.raku#2
+  144: S06-operator-overloading/associativity.raku#1 S06-operator-overloading/redefined-and-refused.raku#2
+  145: S06-traits/precedence.raku#2
+  153,154,155,156: S06-operator-overloading/candidates-in-full.raku#1
+  163: S06-operator-overloading/redefined-and-refused.raku#1
+  177: S06-operator-overloading/infix.raku#6
+  185: S06-operator-overloading/candidates-in-full.raku#2
+  190: S06-operator-overloading/candidates-in-full.raku#3
+  191: S06-operator-overloading/redefined-and-refused.raku#1
+  194: S06-operator-overloading/odd-names.raku#1
+  195: S06-operator-overloading/candidates-in-full.raku#2
+  196: S06-operator-overloading/candidates-in-full.raku#3
+  206,215,224: S06-operator-overloading/operators-in-full.raku#3
+  232: S06-operator-overloading/infix.raku#13
+  239,241: S06-operator-overloading/candidates-in-full.raku#4
+  247: S06-operator-overloading/infix.raku#2
+  250: S06-operator-overloading/infix.raku#3
+  251: S06-operator-overloading/operators-in-full.raku#4
+  256,257: S06-operator-overloading/infix.raku#12
+  258: S06-operator-overloading/operators-in-full.raku#5
+  277,278,280: S06-operator-overloading/associativity.raku#2
+  290: S06-operator-overloading/candidates-in-full.raku#7
+
+S06-operator-overloading/methods.t
+  16: no law: [old-form] a method named postcircumfix is asked by a subscript on neither engine; AT-POS and AT-KEY are, and have their laws
+  20: S06-operator-overloading/exported.raku#2
+  26: S06-operator-overloading/candidates-in-full.raku#9
+
+S06-operator-overloading/prefix.t
+  8,14,16,21,27,33: S06-operator-overloading/prefixes-in-full.raku#1
+  38,43: S06-operator-overloading/symbols-of-prefix-and-postfix.raku#1
+  49: S06-operator-overloading/prefix-postfix.raku#8
+
+S06-operator-overloading/semicolon.t
+  17,18,19: S06-operator-overloading/infix.raku#11
+
+S06-operator-overloading/sub.t
+  20,26: S06-operator-overloading/symbols-of-prefix-and-postfix.raku#1
+  34: S06-operator-overloading/operators-in-full.raku#1
+  42,43: S06-operator-overloading/prefix-postfix.raku#3
+  56: S06-operator-overloading/odd-names.raku#2
+  73,78,83,88: S06-operator-overloading/candidates-in-full.raku#8
+  110,112,117,129,130: S06-operator-overloading/candidates-in-full.raku#6
+  139: S06-operator-overloading/candidates-in-full.raku#9
+  140: S06-operator-overloading/symbols-of-prefix-and-postfix.raku#1
+  143: S06-operator-overloading/symbols-in-full.raku#1
+  148,151: S06-operator-overloading/symbols-of-circumfix.raku#1
+  156: S06-operator-overloading/candidates-in-full.raku#8
+  164: S06-operator-overloading/candidates-in-full.raku#9
+  167: S06-operator-overloading/symbols-in-full.raku#1
+  169,172: S06-operator-overloading/symbols-of-circumfix.raku#1
+  176,179: S06-operator-overloading/symbols-of-circumfix.raku#1 S06-operator-overloading/symbols-of-infix.raku#1
+  183: S06-operator-overloading/prefix-postfix.raku#13
+  186: S06-operator-overloading/candidates-in-full.raku#9
+
+S06-operator-overloading/term.t
+  7,9,10,16,17,19: S06-operator-overloading/redefined-and-refused.raku#3
+  25,26: S06-operator-overloading/prefix-postfix.raku#9
+  32,33: S06-operator-overloading/redefined-and-refused.raku#3
+
+S06-operator-overloading/workout.t
+  60,62,63,65,68,69,70: S06-operator-overloading/exported.raku#4
+  73,74,75,76,77: S06-operator-overloading/exported.raku#5
+  79,80,81: S06-operator-overloading/exported.raku#4,#5
+  89,90,91,92,93: S06-operator-overloading/exported.raku#5
+  94: S06-operator-overloading/vectors-by-two-names.raku#1
+  95: S06-operator-overloading/exported.raku#5
+  98,99,100,101,102,103: S06-operator-overloading/vectors-by-two-names.raku#1,#2,#3
+  104: S06-operator-overloading/vectors-by-two-names.raku#1
+  105: S06-operator-overloading/vectors-by-two-names.raku#1,#2,#3
+  111,117,123,129: S06-operator-overloading/exported.raku#5
+  135: S06-operator-overloading/vectors-by-two-names.raku#2
+  141: S06-operator-overloading/exported.raku#5
+  147,153,159,165: S06-operator-overloading/vectors-by-two-names.raku#1,#2,#3
+  171,177: S06-operator-overloading/vectors-by-two-names.raku#1
+  182: S06-operator-overloading/vectors-by-two-names.raku#3
+  183,184,185,186: S06-operator-overloading/exported.raku#5
+  187: S06-operator-overloading/vectors-by-two-names.raku#3
+  188: S06-operator-overloading/exported.raku#5
+  190,191,192,193,194,195,196: S06-operator-overloading/vectors-by-two-names.raku#1,#2,#3
+  212: S06-operator-overloading/exported.raku#6
+  213: S06-operator-overloading/vectors-by-two-names.raku#4
+  214: S06-operator-overloading/exported.raku#6
+  215: S06-operator-overloading/vectors-by-two-names.raku#4
+  217,218,219,221,222,223,225,227,229: S06-operator-overloading/vectors-by-two-names.raku#5
+  232: S06-operator-overloading/exported.raku#6
+  233: S06-operator-overloading/vectors-by-two-names.raku#5
+  234,236: S06-operator-overloading/exported.raku#6
+  237: S06-operator-overloading/vectors-by-two-names.raku#5
+  238,241: S06-operator-overloading/exported.raku#6
+  242,243,245,246,248,250,252,254: S06-operator-overloading/vectors-by-two-names.raku#5

@@ -8,7 +8,7 @@ use MONKEY-SEE-NO-EVAL;
 
 sub str-is($got, $want) { $got.WHAT === Str ?? same-str($got, $want) !! Mismatch.new(:$got, :$want, :how('a Str')) }
 my @ints  = ints(:n(50)).grep(*.abs < 2 ** 60).List;
-my @two   = pairs-of(@ints, @ints, :n(40)).grep({ .[0] != .[1] }).List;
+my @two   = (|((3, 5), (42, 43), (110, 112), (113, 114), (42, 23), (42, 666)), |pairs-of(@ints, @ints, :n(40)).grep({ .[0] != .[1] })).List;
 my @words = words-domain(:n(30));
 my $serial = 0;
 
@@ -60,14 +60,14 @@ law 'a $* parameter is a dynamic variable for what the sub calls: the value, a c
 
 # ---- chains ----
 my @packs = <DYNAMIC:: OUTER:: CALLER:: UNIT:: MY:: CORE:: LEXICAL:: OUTERS:: CALLERS:: SETTING:: OUR::>;
-law 'any chain of pseudo-packages is valid, and a name that is not there is undefined at its end', (|@packs.map({ $_ x 100 }), 'CORE::CALLERS::CORE::', 'CORE::UNIT::', |(^25).map({ (^(1 + rnd(30))).map({ one-of(@packs) }).join })).List, -> $chain { !EVAL('$' ~ $chain ~ 'True').defined };
+law 'any chain of pseudo-packages is valid, and a name that is not there is undefined at its end', ('DYNAMIC::', |@packs.map({ $_ x 100 }), 'CORE::CALLERS::CORE::', 'CORE::UNIT::', |(^25).map({ (^(1 + rnd(30))).map({ one-of(@packs) }).join })).List, -> $chain { !EVAL('$' ~ $chain ~ 'True').defined };
 
 # ---- pragmas ----
-law 'use dynamic-scope makes every declaration dynamic, or those it lists, up to the end of its block', @words.head(15).List, -> $w { my $v = "v$w"; my @in = 'my $V; $V.VAR.dynamic', 'my ($o, $V); $V.VAR.dynamic && $o.VAR.dynamic', 'my @V; @V.VAR.dynamic', 'my Int $V = 3; $V.VAR.dynamic';
-    my sub run($prag, $src) { EVAL("\{ $prag; {$src.subst('V;', "$v;").subst('V)', "$v)").subst(' $V', " \$$v").subst('V.', "$v.", :g).subst('; $V', "; \$$v").subst('$V =', "\$$v =")} \}") };
+law 'use dynamic-scope makes every declaration dynamic, or those it lists, up to the end of its block', ('V', |@words.head(15)).List, -> $w { my $v = "v$w"; my @in = 'my $V; $V.VAR.dynamic', 'my ($o, $V); $V.VAR.dynamic && $o.VAR.dynamic', 'my @V; @V.VAR.dynamic', 'my Int $V = 3; $V.VAR.dynamic';
+    my sub run($prag, $src) { EVAL("\{ $prag; {$src.subst(/(<[$@]>) V »/, { $0 ~ $v }, :g)} \}") };
     ('all' => so @in.map({ run('use dynamic-scope', $_) }).all, 'listed' => EVAL("use dynamic-scope <\$$v \$g>; my \$$v; my \$f; my (\$g, \$h); (\${$v}.VAR.dynamic, \$f.VAR.dynamic, \$g.VAR.dynamic, \$h.VAR.dynamic)") eqv (True, False, True, False),
      'outside' => EVAL("my \$a; \{ use dynamic-scope; my \$b \}; my \${$v}; (\$a.VAR.dynamic, \${$v}.VAR.dynamic)") eqv (False, False)) };
-law 'temp and let on an element of a hash that no strict made', pairs-of(@words, @two, :n(20)), -> $k, $xy { my ($x, $y) = $xy.list;
+law 'temp and let on an element of a hash that no strict made', (|(('a', (42, 8)), ('a', (42, 9))), |pairs-of(@words, @two, :n(20))).List, -> $k, $xy { my ($x, $y) = $xy.list;
     EVAL("my \@r; no strict; \%h\<$k> = $x; \{ temp \%h\<bb> = $y; temp \%h\<$k> = $y; \@r.push: \%h\<bb>, \%h\<$k> \}; \@r.push: \%h\<$k>, \%h\<bb>.defined; \{ let \%h\<cc> = $y; True \}; \@r.push: \%h\<cc>, \%h\<dd>\<ee>.defined, \%h\<nn>; \@r") eqv [$y, $y, $x, False, $y, False, Any] };
 
 # ---- names ----

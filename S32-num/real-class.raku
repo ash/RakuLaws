@@ -9,9 +9,9 @@ my @k = (0, 100, 101, 199, 300, 1000, -314, -100, -300, 1, |(^40).map({ rnd(4001
 my @nz = @k.grep(* != 0).List;
 # The same number in other types: what a Fixed2 may meet on the other side of an operator.
 sub others($k) { (fixed($k), $k / 100, ($k / 100).Num, ($k / 100).FatRat, |($k %% 100 ?? $k div 100 !! Empty)) }
-my @meet = (|pairs-of(@k, @k, :n(60)), |@k.map({ ($_, $_) }), (101, 110), (-314, -300)).map(-> ($j, $k) { |others($k).map({ ($j, $k, $_) }) }).List;
+my @meet = (|pairs-of(@k, @k, :n(60)), |@k.map({ ($_, $_) }), (101, 110), (-314, -300), (100, 0), (0, -100), (100, -100), (101, 100), (100, 101), (101, 200), (-314, -100), (-100, 101)).map(-> ($j, $k) { |others($k).map({ ($j, $k, $_) }) }).List;
 
-law 'it is compared by its value, with any Real, on either side', @meet, -> $j, $k, $y { my $x = fixed($j); my $o = $j <=> $k; my $back = $k <=> $j;
+law 'it is compared by its value, with any Real, on either side', (|@meet, (101, 100.1, 1.001), (101, 100.1, 1.001e0)).List, -> $j, $k, $y { my $x = fixed($j); my $o = $j <=> $k; my $back = $k <=> $j;
     ('<=>' => ($x <=> $y) === $o && ($y <=> $x) === $back, 'cmp' => ($x cmp $y) === $o && ($y cmp $x) === $back, '<' => ($x < $y) === ($j < $k) && ($y < $x) === ($k < $j), '<=' => ($x <= $y) === ($j <= $k) && ($y <= $x) === ($k <= $j),
      '>' => ($x > $y) === ($j > $k) && ($y > $x) === ($k > $j), '>=' => ($x >= $y) === ($j >= $k) && ($y >= $x) === ($k >= $j), '==' => ($x == $y) === ($j == $k) && ($y == $x) === ($j == $k), '!=' => ($x != $y) === ($j != $k) && ($y != $x) === ($j != $k),
      'before' => ($x before $y) === ($j < $k) && ($y before $x) === ($k < $j), 'after' => ($x after $y) === ($j > $k) && ($y after $x) === ($k > $j)) };
@@ -25,8 +25,8 @@ law 'it adds, subtracts, multiplies and divides as its value, with any Real, on 
     ('+' => near($x + $y, $a + $b) && near($y + $x, $a + $b), '-' => near($x - $y, $a - $b) && near($y - $x, $b - $a), '*' => near($x * $y, $a * $b) && near($y * $x, $a * $b), '/' => ($k == 0 || near($x / $y, $a / $b)) && ($j == 0 || near($y / $x, $b / $a))) };
 law '% gives the remainder of the value, up to a rounded turn', @meet.grep({ .[1] != 0 }).List, -> $j, $k, $y { my $r = fixed($j) % $y; my $want = ($j mod $k) / 100; near($r, $want, :tol(1e-9)) || near(($r - $want).abs, $k.abs / 100, :tol(1e-9)) };
 law 'the functions of one number take it as they take its Num, as sub and method', @nz.map(*.abs).List, -> $k { my $x = fixed($k); my $n = $k / 100e0;
-    ('log' => near($x.log, $n.log) && near(log($x), $n.log), 'cis' => near($x.cis, $n.cis) && near(cis($x), $n.cis), 'exp' => near($x.exp, $n.exp) && near(exp($x), $n.exp), 'sqrt' => near($x.sqrt, $n.sqrt),
-     'rounders' => $x.floor == $k div 100 == floor($x) && $x.ceiling == -(-$k div 100) && $x.round == ($k + 50) div 100 && $x.truncate == $k div 100, 'rand' => so((^5).map({ 0 <= $x.rand < $n }).all)) };
+    ('log' => near($x.log, $n.log) && near(log($x), $n.log), 'cis' => near($x.cis, $n.cis) && near(cis($x), $n.cis), 'exp' => near($x.exp, $n.exp) && near(exp($x), $n.exp) && near(fixed(-$k).exp, (-$n).exp), 'sqrt' => near($x.sqrt, $n.sqrt),
+     'rounders' => $x.floor == $k div 100 == floor($x) && $x.ceiling == -(-$k div 100) && $x.round == ($k + 50) div 100 && $x.truncate == $k div 100 == truncate($x) && ceiling($x) == -(-$k div 100) && round($x) == ($k + 50) div 100 && truncate(fixed(-$k)) == -($k div 100) == fixed(-$k).truncate, 'rand' => so((^5).map({ 0 <= $x.rand < $n }).all)) };
 law 'the functions of two numbers take it in either place', pairs-of(@nz.map(*.abs).List, @nz.grep({ .abs < 500 }).List), -> $j, $k { my ($x, $y) = fixed($j), fixed($k); my ($a, $b) = $j / 100e0, $k / 100e0;
     ('log' => $k < 0 || $k == 100 || near($x.log($y), $a.log / $b.log) && near(log($x, $y), $a.log / $b.log), 'log to a Complex' => near($x.log($y * 1i), $a.log / log($b * 1i)) && ($k < 0 || $k == 100 || near(($x * 1i).log($y), log($a * 1i) / log($b))),
      'unpolar' => near($x.unpolar($y), $a.unpolar($b)) && near(unpolar($x, $y), $a.unpolar($b)), '**' => near($x ** $y / exp($b * $a.log), 1, :tol(1e-7)) && near($x ** $b, $a ** $y, :tol(1e-7)), 'negative ** 1' => near(fixed(-$j) ** fixed(100), -$a),

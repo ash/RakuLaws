@@ -16,22 +16,22 @@ sub text(@lines) { @lines.map({ "$_\n" }).join }
 sub spellings(Int $w) { my $t = $w div 8; my $s = $w % 8; (' ' x $w, "\t" x $t ~ ' ' x $s, |(($t ?? (' ' x 8 ~ "\t" x ($t - 1) ~ ' ' x $s, "\t" x ($t - 1) ~ ' ' x 8 ~ ' ' x $s) !! ()))).unique.List }
 my @mixed = (^60).map({ my $body = one-of(@bodies); my @s = spellings(one-of((4, 8, 12, 16, 20, 24))); ($body, [ (^($body.elems + 1)).map({ one-of(@s) }) ].item) }).List;
 law 'spaces or tabs or both, the width of the terminator\'s indentation is taken from every line', @mixed, -> $b, $in { my @l = $b.list; str-is(EVAL(heredoc('qq:to/END/', @l, -> $i { $in[$i // * - 1] })), text(@l)) };
-law 'what a line has beyond the terminator\'s indentation stays, a tab as a tab', pairs-of(@bodies, (((4 .. 9) X ("\t", ' ', "\t\t", "\t  ", '   ')).map(*.List).List), :n(60)), -> $b, $how { my ($w, $extra) = $how.list; my @l = $b.list;
+law 'what a line has beyond the terminator\'s indentation stays, a tab as a tab', (|(|(4 .. 9).map({ (['line one', 'line two'], ($_, "\t")) })), |pairs-of(@bodies, (((4 .. 9) X ("\t", ' ', "\t\t", "\t  ", '   ')).map(*.List).List), :n(60))).List, -> $b, $how { my ($w, $extra) = $how.list; my @l = $b.list;
     my $in = ' ' x $w; my @want = @l.kv.map(-> $i, $x { $i % 2 ?? $extra ~ $x !! $x }); str-is(EVAL(heredoc('q:to/END/', @l, -> $i { $i.defined && $i % 2 ?? $in ~ $extra !! $in })), text(@want)) };
 law 'the same Makefile four ways', (("\t", "\t", "\t"), (' ' x 8, ' ' x 8, ' ' x 8), ("\t", "\t", ' ' x 8), (' ' x 8, "\t", "\t"), ("\t", ' ' x 8, ' ' x 8)).List, -> $head, $recipe, $end {
     str-is(EVAL("Q:to<MAKE>;\n{$head}foo: bar\n{$recipe}\techo 'AGAIN';\n{$end}MAKE\n"), "foo: bar\n\techo 'AGAIN';\n") };
 
 # ---- interpolation and escapes ----
-law 'a line may be made of interpolations only, at the start, in the middle or at the end', pairs-of(@bodies, words-domain(:n(30)), :n(30)), -> $b, $w { our ($one, $two) = $w, 'bar'; my @l = $b.list;
+law 'a line may be made of interpolations only, at the start, in the middle or at the end', (|((['stuff'], 'foo'),), |pairs-of(@bodies, words-domain(:n(30)), :n(30))).List, -> $b, $w { our ($one, $two) = $w, 'bar'; my @l = $b.list;
     my $decl = "my \$one = '$w'; my \$two = 'bar'; "; my sub run(@lines) { EVAL($decl ~ heredoc('qq:to/END/', @lines, { '    ' })) }
     ('start' => str-is(run(('{$one}{$two}', |@l)), text(($w ~ 'bar', |@l))), 'end' => str-is(run((|@l, '{$one}{$two}')), text((|@l, $w ~ 'bar'))), 'middle' => str-is(run((|@l, '$one', |@l)), text((|@l, $w, |@l))), 'alone' => str-is(run(('$one$two',)), $w ~ "bar\n")) };
-law 'line ends and tabs written as escapes take no part in the indentation, and there is no warning', pairs-of(@bodies, (('\n', "\n"), ('\r\n', "\r\n"), ('\t', "\t"), ('\n\t', "\n\t")).List, :n(40)), -> $b, $e { my ($esc, $is) = $e.list; my $said = 0; my $got;
+law 'line ends and tabs written as escapes take no part in the indentation, and there is no warning', (|(|(('\n', "\n"), ('\r\n', "\r\n"), ('\t', "\t")).map({ (['foo', 'bar'], $_) })), |pairs-of(@bodies, (('\n', "\n"), ('\r\n', "\r\n"), ('\t', "\t"), ('\n\t', "\n\t")).List, :n(40))).List, -> $b, $e { my ($esc, $is) = $e.list; my $said = 0; my $got;
     { $got = EVAL(heredoc('qq:to/END/', (|$b, "foo{$esc}bar", "{$esc}last"), { '        ' })); CONTROL { when CX::Warn { $said++; .resume } } }
     ('text' => str-is($got, text((|$b, "foo{$is}bar", "{$is}last"))), 'quiet' => $said == 0) };
 
 # ---- the opener ----
 law 'spaces before the adverbs and the terminator, quoted in any way', pairs-of(@bodies, ("q :to 'END'", 'q:to "END"', 'q :to<END>', 'q  :to  /END/', 'q :heredoc "END"', 'Q :to [END]', 'qq :to「END」').List, :n(40)), -> $b, $open { my @l = $b.list; str-is(EVAL(heredoc($open, @l, { '    ' })), text(@l)) };
-law 'an adverb after :heredoc or :to applies to the heredoc, with spaces or without', pairs-of(@bodies, (0 .. 30).list, :n(30)), -> $b, $n { my @l = |$b, "2+$n=\{2+$n\}"; my @c = |$b, "2+$n={ 2 + $n }";
+law 'an adverb after :heredoc or :to applies to the heredoc, with spaces or without', (|((['omg wtf bbq', 'amazing cat'], 3),), |pairs-of(@bodies, (0 .. 30).list, :n(30))).List, -> $b, $n { my @l = |$b, "2+$n=\{2+$n\}"; my @c = |$b, "2+$n={ 2 + $n }";
     ('closure' => str-is(EVAL(heredoc('q :heredoc :c "END"', @l, { '    ' })), text(@c)), 'glued' => str-is(EVAL(heredoc('q:to:c/END/', @l, { '    ' })), text(@c)), 'words' => alike(EVAL(heredoc('q :heredoc :w "END"', $b, { '    ' })).List, text($b).words.List), 'before' => str-is(EVAL(heredoc('q :c :to "END"', @l, { '    ' })), text(@c))) };
 law 'a constant may be a heredoc', @bodies, -> $b { my @l = $b.list; str-is(EVAL("constant TEXT = " ~ heredoc("q :to 'END'", @l, { '    ' }, 'TEXT')), text(@l)) };
 

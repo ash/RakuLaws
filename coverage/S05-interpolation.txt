@@ -1,0 +1,25 @@
+S05-interpolation/lexicals.t
+  6,7,9,10,12,14,15,17,19,20: S05-interpolation/cases.raku#1
+  26,27,29,30: S05-interpolation/variables.raku#12
+
+S05-interpolation/regex-in-variable.t
+  29,30,31,32,33,34,35,36,37,38,39,40,41: S05-interpolation/cases.raku#2,#4
+  48: S05-interpolation/variables.raku#1
+  52: S05-interpolation/cases.raku#8
+  56,59,61,63: S05-interpolation/variables.raku#16,#17
+  66: S05-interpolation/cases.raku#10
+  68: S05-interpolation/cases.raku#9
+  72,73,74: S05-interpolation/cases.raku#5
+  77,78,79: S05-interpolation/cases.raku#8
+  80,81,82: S05-interpolation/variables.raku#16
+  83,84,85,86,87: S05-interpolation/cases.raku#8
+  88: S05-interpolation/variables.raku#16
+  89: S05-interpolation/cases.raku#8
+  90: S05-interpolation/variables.raku#16
+  94,96,98,100: S05-interpolation/cases.raku#11
+  105,106,107,108,109,110,111,112,114,115,117,118,119,120: S05-interpolation/cases.raku#3
+  123,124,125,126: S05-interpolation/variables.raku#18
+  132: S05-interpolation/cases.raku#6
+  134: S05-interpolation/cases.raku#13
+  147,150,153: S05-interpolation/cases.raku#12
+  161: S05-interpolation/cases.raku#7

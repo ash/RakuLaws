@@ -13,7 +13,10 @@ law 'assigning to a call of an is rw sub assigns to what it ends with', @two, ->
     named() = $b;
     my $one = $v;
     $anon() = $a;
-    ('named' => $one === $b, 'anonymous' => $v === $a, 'read' => named() === $a) };
+    my $two = $v;
+    my sub outer is rw { named(); }
+    outer() = $b;
+    ('named' => $one === $b, 'anonymous' => $two === $a, 'read' => named() === $b, 'a named one that calls the named one' => $v === $b && outer() === $b) };
 law 'through any number of is rw subs', pairs-of((1 .. 10).list, @ints, :n(60)), -> $k, $x {
     my $v = 'old';
     my &f = sub () is rw { $v };
@@ -75,5 +78,24 @@ law 'a sub with the return type List gives any list, the empty one too', int-lis
     my List sub f($l) { return $l.List }
     my List sub none { return () }
     ('list' => alike(f(@l), @l.List), 'empty' => alike(none(), ()) && alike((none(), 'a'), ((), 'a')), 'another type' => throws-a({ my List sub g { return 5 }; g() })) };
+
+law 'native variables behind a typed sub, and untouched behind one that is not rw', (('int', '7', '42'), ('num', '1.5e0', '-2e0'), ('str', '"old"', '"new"')), -> $type, $old, $new {
+    my ($rw, $plain, $typed) = EVAL "
+        my $type \$a = $old; my sub f returns $type is rw \{ \$a \}; f() = $new;
+        my $type \$b = $old; my sub g \{ \$b \}; my \$died-g = !defined try \{ g() = $new; 1 \};
+        my $type \$c = $old; my sub h returns $type \{ \$c \}; my \$died-h = !defined try \{ h() = $new; 1 \};
+        ((\$a, f(), $new), (\$b, g(), \$died-g), (\$c, h(), \$died-h))";
+    my $was = EVAL "$old";
+    ('rw' => alike($rw[0], $rw[2]) && alike($rw[1], $rw[2]), 'not rw' => alike($plain, ($was, $was, True)), 'not rw, typed' => alike($typed, ($was, $was, True))) };
+law 'a typed sub without a block to hide it: its value, through every way to say the type', ('my Str sub f() { "foo" }; f()' => 'foo', 'class A { our Int sub f() { 77 } }; A::f()' => 77, 'my Array sub f() { [1, 2] }; f()' => [1, 2], 'sub f() returns Str { "foo" }; f()' => 'foo').map({ (.key, .value.item) }).List, -> $program, $want { alike((EVAL $program), $want<>) };
+law 'two types before a sub are refused when it is compiled', ('my Num List sub f() { return ("A",) }', 'my Int Str sub f() { 5 }'), -> $program { throws-a({ EVAL $program }, X::Comp::NYI) };
+
+{ our Str sub ourNamedStr() { return 'string' } }
+{ our Int sub ourNamedInt() { return 55 } }
+my %elsewhere = do { our &ourNamedStr; our &ourNamedInt; (Str => ourNamedStr(), Int => ourNamedInt()) };
+law 'a sub with a type in an inner block: my is not there outside, our is, through our &name in another block', (('Str', '"string"', 'string'), ('Int', '55', 55)), -> $type, $text, $value {
+    ('my, inside' => alike(EVAL("\{ my $type sub myNamed$type\() \{ return $text } ; myNamed$type\() }"), $value),
+     'my, outside' => throws-a({ EVAL "\{ my $type sub myNamed$type\() \{ return $text } }; myNamed$type\()" }, X::Undeclared::Symbols),
+     'our' => alike(%elsewhere{$type}, $value)) };
 
 done-laws;

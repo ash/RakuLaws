@@ -51,7 +51,7 @@ law '"use newline" sets the bytes of \n, both ways', (':lf' => (0x0A,), ':cr' =>
     ('encode' => alike($b, (0x61, |$p.value, 0x62)), 'decode' => $back) };
 
 # bom.t
-my @texts = strings(:n(60));
+my @texts = (|strings(:n(60)), '', 'pivo').list;
 law 'a byte order mark at the start of UTF-8 is taken off', @texts, -> $s { my $b = Buf.new(0xEF, 0xBB, 0xBF, |$s.encode.list); $file.spurt($b);
     ('decode' => same-str($b.decode('utf-8'), $s), 'chars' => equal($b.decode('utf-8').chars, $s.chars), 'slurp' => same-str($file.slurp, $s), 'lines' => alike($file.lines.List, $s.lines.List), 'get' => with-handle({ my $l = .get; $s ?? same-str($l, $s.lines[0] // '') !! !$l.defined }),
      'binary keeps it' => equal($file.slurp(:bin).elems, $b.elems)) };

@@ -33,7 +33,7 @@ law 'the two match the one letter when it is all there is', @ligatures, -> $one,
 
 # Letters with several codes.
 my @marks = "\x[300]", "\x[303]", "\x[323]", "\x[30C]", "\x[20DD]", "\x[36B]";
-my @built = pairs-of(('a', 'J', '"', 'x', '1', '['), (^20).map({ (^(1 + rnd(3))).map({ one-of(@marks) }).join }).eager, :n(80));
+my @built = (('X', "\x[36B]\x[20DD]"), ('x', "\x[36B]\x[20DD]"), |pairs-of(('a', 'J', '"', 'x', '1', '['), (^20).map({ (^(1 + rnd(3))).map({ one-of(@marks) }).join }).eager, :n(120))).List;
 law 'under :m a character with any marks is its first code', @built, -> $base, $marks { my $s = "$base$marks"; my $quoted = EVAL "rx/:m \"\\x[{ $base.ord.base(16) }]\" /"; my $escaped = EVAL "rx/ ^ :ignoremark { $base ~~ / \w / ?? $base !! "\\$base" } /";
     ('in a variable' => alike(text($s ~~ / :m $base /), $s), 'in quotes' => alike(text($s ~~ $quoted), $s), 'with a backslash' => alike(text($s ~~ $escaped), $s), ':i' => alike(text($s ~~ / :m:i $($base.lc) /), $s), 'another' => !($s ~~ / :m z /), 'without :m' => !($s ~~ / $base /),
      'alone it is another letter for :i' => !($s ~~ / :i $base /), 'with the letter after it' => alike(($s ~ $base ~~ / :i $base /).from, 1)) };

@@ -10,13 +10,13 @@ my @marked = pairs-of(@letters, @tails, :n(400));
 my @ligatures = (0xFB00 .. 0xFB06, 0xDF, 0x149, 0x1F0).map({ |$_ }).map(*.chr).list;
 my @s = (|strings(:n(80)), |@marked.head(150).map({ $_[0] ~ $_[1] })).list;
 
-law 'uc, lc, tc and fc change the letter and keep its marks', @marked, -> $l, $m { my $x = $l ~ $m;
+law 'uc, lc, tc and fc change the letter and keep its marks', (('y', "\x[334,30A,308]"), |@marked).List, -> $l, $m { my $x = $l ~ $m;
     ('uc' => same-str($x.uc, $l.uc ~ $m), 'lc' => same-str($x.lc, $l.lc ~ $m), 'tc' => same-str($x.tc, $l.tc ~ $m), 'fc' => same-str($x.fc, $l.fc ~ $m)) };
 law 'a marked letter is one character in either case', @marked, -> $l, $m { my $x = $l ~ $m;
     equal($x.chars, 1) && equal($x.uc.chars, 1) && equal($x.lc.chars, 1) && equal($x.tc.chars, 1) && equal($x.fc.chars, 1) };
-law 'marks keep their canonical order through a change of case', @marked, -> $l, $m { my $x = $l ~ $m;
+law 'marks keep their canonical order through a change of case', (('y', "\x[334,30A,308]"), |@marked).List, -> $l, $m { my $x = $l ~ $m;
     ('uc' => alike($x.uc.NFD.list.List, ($l.uc ~ $m).NFD.list.List), 'lc' => alike($x.lc.NFD.list.List, ($l.lc ~ $m).NFD.list.List)) };
-law 'uc, lc and fc are idempotent',          @s, -> $x {
+law 'uc, lc and fc are idempotent',          ("W\x[30A,309]", |@s).List, -> $x {
     ('uc' => same-str($x.uc.uc, $x.uc), 'lc' => same-str($x.lc.lc, $x.lc), 'fc' => same-str($x.fc.fc, $x.fc)) };
 law 'a letter that becomes several keeps its marks on the first', pairs-of(@ligatures, @tails), -> $l, $m { my $x = $l ~ $m;
     my sub put($t) { my @c = $t.NFD.list; my $i = 1; $i++ while $i < @c && @c[$i].uniprop ~~ /^M/; @c[^$i].chrs ~ $m ~ @c[$i .. *].chrs }

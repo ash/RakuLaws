@@ -3,7 +3,7 @@ use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 use MONKEY-SEE-NO-EVAL;
 
-my @ints = int-lists;
+my @ints = flat int-lists, [0, 1].item, [1, 2].item;   # the last two are Roast's
 my @strs = lists-of(strings(:n(40)), :n(80));
 my @mixed = lists-of((flat (-3 .. 3), 'a', 'b c', 1.5, -0.25, 2e0, True, False, Any, Int, 'x' => 1), :n(100));
 my @nested = pairs-of(@ints, @mixed, :n(100));

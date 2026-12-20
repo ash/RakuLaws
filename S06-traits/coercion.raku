@@ -6,7 +6,7 @@ my @rats  = rats(:n(100));
 my @ints  = ints(:n(60));
 my @mixed = (|@ints.head(20), |@rats.head(20), 2.5, '42', ' 7 ', '3.9', 1e2).map(*.item).eager.List;
 
-law 'Int() gives the parameter what .Int gives', @mixed, -> $v {
+law 'Int() gives the parameter what .Int gives', (4/3, |@mixed), -> $v {
     my sub f(Int() $x)   { $x }
     my sub g(Int(Any) $x) { $x }
     same(f($v), $v.Int) && same(g($v), $v.Int) };

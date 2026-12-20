@@ -30,4 +30,11 @@ law '`lazy for` runs no body until it is read, then as many as are read', pairs-
 law 'an exception in the body of `hyper for` comes out', (1 .. 12).list, -> $n {
     ('hyper' => throws-a({ hyper for ^$n { die 'x' if $_ == $n - 1 }; 1 }), 'race' => throws-a({ race for ^$n { die 'x' if $_ == 0 }; 1 })) };
 
+law 'a plain for over ten thousand elements of a hyper or a race stays on this thread, as a block and as a postfix', <hyper race>, -> $m { my $here = $*THREAD.id; my $block = 0; my $postfix = 0; my $n = 0;
+    for (^10000)."$m"().map(* + 1) { $n++; $block++ if $*THREAD.id != $here }; ($n++; $postfix++ if $*THREAD.id != $here) for (^10000)."$m"().map(* + 1);
+    ('elements' => equal($n, 20000), 'block' => equal($block, 0), 'postfix' => equal($postfix, 0)) };
+law '`hyper for` and `race for` over ten thousand elements use other threads', <hyper race>, -> $m { my $here = $*THREAD.id; my atomicint $elsewhere = 0; my atomicint $n = 0;
+    if $m eq 'hyper' { hyper for ^10000 { $n⚛++; $elsewhere⚛++ if $*THREAD.id != $here } } else { race for ^10000 { $n⚛++; $elsewhere⚛++ if $*THREAD.id != $here } };
+    ('elements' => equal($n, 10000), 'other threads' => $elsewhere > 0) };
+
 done-laws;

@@ -36,8 +36,8 @@ sub source(@h, @who) {
     @lines.join("\n") ~ "\n(" ~ (^@h).map({ "$H$_" }).join(', ') ~ ',)'
 }
 
-my @good; my @bad;
-while @good < 25 { my $h = hierarchy(2 + rnd(6)); my @l = linearize($h); if @l.grep({ !.defined }) { @bad.push($h) if @bad < 8 } else { @good.push: ($h, $h.map({ rnd(2) }).eager.List) } }
+my @good = (((), (), (0, 1), (), (), (), (2, 4, 0)), (1, 0, 1, 0, 1, 0, 0)), (((), (0,), (0,), (0,), (2, 1), (3,)), (1, 1, 0, 1, 0, 0)); my @bad;
+while @good < 27 { my $h = hierarchy(2 + rnd(6)); my @l = linearize($h); if @l.grep({ !.defined }) { @bad.push($h) if @bad < 8 } else { @good.push: ($h, $h.map({ rnd(2) }).eager.List) } }
 @bad.push(((), (0,), (0, 1)));                    # a class that lists a grandparent before the parent
 
 my %made;
@@ -78,4 +78,15 @@ law 'a child of Array or Hash is one, with its own methods', int-lists(:n(60)), 
     ('elems' => equal($s.elems, $l.elems), 'own' => same-str($s.summary, $l.join(', ')), 'type' => $s.WHAT === Stack && $s ~~ Array, 'top' => !$l || $s.top == $l[*-1], 'hash' => same-str($d.names, $l.map({ "k$_" }).unique.sort.join(' ')), 'new with values' => alike(@a.List, $l.List)) };
 
 table 'core-mro', (Int, Str, Num, Rat, Complex, Array, Hash, List, Map, Seq, Bool, Sub, Method, Block, Regex, Match, Set, SetHash, Bag, IntStr, Date, DateTime, Instant, Duration, Failure, Grammar, Pair, Range, Promise, Supply, IO::Path, Version, Signature), -> \t { t.^mro.map(*.^name).join(' ') };
+
+# The same on the classes themselves, with no object made.
+law 'a method called on the class comes from the first class of the mro that has it', @good, -> $case { my @c = classes($case); my @l = linearize($case[0]); my @who = $case[1].list;
+    ('shared' => alike((^@c).map({ (try @c[$_].who) // 'none' }).List, @l.map({ ($_.first({ @who[$_] }) // 'none').Str }).List), 'own' => so (^@c).map(-> $i { so @l[$i].map({ @c[$i]."own$_"() == $_ }).all }).all) };
+
+law '.^parents in every form, asked of the class and of an object, gives the classes themselves', @good, -> $case { my @c = classes($case); my @l = linearize($case[0]); my &are = -> @got, @want { @got == @want && so((^@want).map({ @got[$_].WHAT =:= @want[$_].WHAT }).all) }; my @wrong;
+    for @c.kv -> $i, \c { my @up = @l[$i][1 .. *].map({ @c[$_] }); my @own = $case[0][$i].map({ @c[$_] }); my @all = |@up, Any, Mu; for c, c.new -> \x { my $who = x.defined ?? 'object' !! 'class'; @wrong.push("$who :all") unless are(x.^parents(:all), @all); @wrong.push("$who :excl") unless are(x.^parents(:excl), @up); @wrong.push($who) unless are(x.^parents, @up); @wrong.push("$who :local") unless !@own || are(x.^parents(:local), @own) } }
+    ('class :all', 'object :all', 'class :excl', 'object :excl', 'class', 'object', 'class :local', 'object :local').map(-> $w { $w => !@wrong.first($w).defined }).List };
+my @chains = (1 => <Int Cool Any Mu>, 'x' => <Str Cool Any Mu>, 1.5 => <Rat Cool Any Mu>, 1e0 => <Num Cool Any Mu>, 1i => <Complex Cool Any Mu>, (True) => <Bool Int Cool Any Mu>, (1, 2) => <List Cool Any Mu>, [1, 2] => <Array List Cool Any Mu>, %(a => 1) => <Hash Map Cool Any Mu>, (1 .. 2) => <Range Cool Any Mu>, set(1) => <Set Any Mu>, v1.2 => <Version Any Mu>, X::AdHoc.new => <X::AdHoc Exception Any Mu>, sub { } => <Sub Routine Block Code Any Mu>, Date.new(2020, 1, 1) => <Date Any Mu>).map({ (.key, .value).item }).List;
+law 'the parents of the core types, asked of the value and of the type', @chains, -> $t { my ($v, $chain) = $t.list; my \T = $v.WHAT; my @up = $chain[1 .. *]; ('type' => alike(T.^mro.map(*.^name).List, $chain.List), 'parents of the value' => alike($v.^parents(:all).map(*.^name).List, @up.List), 'parents of the type' => alike(T.^parents(:all).map(*.^name).List, @up.List), 'the types themselves' => $v.^parents(:all)[*-1] =:= Mu && $v.^parents(:all)[*-2] =:= Any) };
+
 done-laws;

@@ -1,0 +1,32 @@
+S09-autovivification/autoincrement.t
+  10: S03-operators/autoincrement.raku#1
+  16,22,28,34,40,46: S09-autovivification/autovivification.raku#23
+
+S09-autovivification/autovivification.t
+  10: S09-autovivification/autovivification.raku#24,#25
+  17,18: S09-autovivification/autovivification.raku#26,#31
+  26,27: S09-autovivification/autovivification.raku#26
+  37,38,45: S09-autovivification/autovivification.raku#22
+  54,62: S09-autovivification/autovivification.raku#27
+  68: S09-autovivification/autovivification.raku#26
+  71: S09-autovivification/autovivification.raku#26,#31
+  73: no law: [old-form] the test calls .isa without its argument, which is no method of Raku; Roast skips it
+  78: S09-autovivification/autovivification.raku#26
+  83,85,88,90,91: S09-autovivification/autovivification.raku#24,#25
+  96: S09-autovivification/autovivification.raku#26
+  98: S09-autovivification/autovivification.raku#28
+  101: S09-autovivification/autovivification.raku#29
+  103: S09-autovivification/autovivification.raku#28
+  106: S09-autovivification/autovivification.raku#29
+  112: S09-autovivification/autovivification.raku#26
+  115,116: S09-autovivification/autovivification.raku#26,#31
+  121: S09-autovivification/autovivification.raku#26
+  126,128,131,133,134: S09-autovivification/autovivification.raku#24,#25
+  139: S09-autovivification/autovivification.raku#26
+  141: S09-autovivification/autovivification.raku#28
+  144: S09-autovivification/autovivification.raku#29
+  146: S09-autovivification/autovivification.raku#28
+  149: S09-autovivification/autovivification.raku#29
+  158,165: S09-autovivification/autovivification.raku#26,#31
+  169,174: S09-autovivification/autovivification.raku#30
+  182,189: S09-autovivification/autovivification.raku#31

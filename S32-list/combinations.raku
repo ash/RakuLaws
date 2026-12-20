@@ -84,14 +84,15 @@ law 'a cross of ranges, and of a lazy left side', pairs-of((0 .. 5).list, (0 .. 
 # ---- sizes of every kind, and the sub forms ----
 
 my &ranges = -> $a, $b { (($a .. $b) => { $a <= $_ <= $b }, ($a ^.. $b) => { $a < $_ <= $b }, ($a ..^ $b) => { $a <= $_ < $b }, ($a ^..^ $b) => { $a < $_ < $b }) };
-law 'a range of sizes is each size in turn, whatever its end points, and only those there can be', triples-of((0 .. 5).list, (-2 .. 6).list, (-2 .. 6).list, :n(150)), -> $n, $a, $b {
+law 'a range of sizes is each size in turn, whatever its end points, and only those there can be', (|(|((1, 2), (2, 3), (2, 4), (2, 5), (1, 3), (-1, 3), (1, 0), (0, 0), (-1, -2), (-2, -1)).map({ (3, |$_) })), |triples-of((0 .. 5).list, (-2 .. 6).list, (-2 .. 6).list, :n(150))).List, -> $n, $a, $b {
     my @bad = ranges($a, $b).grep(-> $p { my &in = $p.value; !((^$n).combinations($p.key).map(*.List).List eqv (0 .. $n).grep({ in($_) }).map({ |(^$n).combinations($_).map(*.List) }).List) });
     !@bad || Mismatch.new(got => @bad.map(*.key).List, want => ()) };
 # What the sub is asked for with whole numbers: all ways to leave out or take the last one.
 sub choices($n, $k) { $k == 0 ?? ((),) !! $k < 0 || $k > $n ?? () !! (|choices($n - 1, $k), |choices($n - 1, $k - 1).map({ (|$_, $n - 1) })).sort.List }
 law 'the sub form: none of a size below zero or from fewer than none', pairs-of((-3, -2, -1, 0, 1, 2, 5, -9999999999999999999).list, (-3 .. 4).list, :n(80)), -> $n, $k { alike(combinations($n, $k).map(*.List).List, choices($n, $k)) };
 my @forms = (*.Rat, *.Num, { $_ + 0i }, { val("{$_}.0") }, { val("{$_}e0") }, { $_ + 0.5 }, { $_ + 0.5e0 }, { val("{$_ + 0.5}") }, { $_ + 0.75 + 0i }, { -0.5 * ($_ +& 1) }, *.Int).List;
-law 'the sub form takes the whole part of each number', triples-of((0 .. 4).list, (0 .. 4).list, (@forms X @forms).List, :n(250)), -> $n, $k, $by { my $x = $by[0]($n); my $y = $by[1]($k); alike(combinations($x, $y).map(*.List).List, choices($x.Int, $y.Int)) };
+my &half = { $_ + 0.5 };   # as Roast writes 0.5, 2.5 and 3.5, and -0.5 and -2
+law 'the sub form takes the whole part of each number', (|((2, 0, (*.Int, &half)), (0, 2, (&half, *.Int)), (0, 0, (&half, &half)), (-2, -1, (*.Int, &half)), (-1, -2, (&half, *.Int)), (-1, -1, (&half, &half)), (3, 2, (*.Int, &half)), (3, 2, (&half, *.Int)), (3, 2, (&half, &half)), (3, 2, ({ $_ + 0.5e0 }, { $_ + 0.5e0 })), (3, 2, ({ val("{$_}.5") }, { val("{$_}e0") })), (3, 2, ({ $_ + 0.5 + 0i }, { $_ + 0.5 + 0i }))), |triples-of((0 .. 4).list, (0 .. 4).list, (@forms X @forms).List, :n(250))).List, -> $n, $k, $by { my $x = $by[0]($n); my $y = $by[1]($k); alike(combinations($x, $y).map(*.List).List, choices($x.Int, $y.Int)) };
 my @things = (<a b c>.Seq.cache, <a b c>, [<a b c>], (), [], 2 .. 6, 2 ^.. 6, 2 ..^ 6, 2 ^..^ 6, { :42foo, :70bar, :12ber }, Map.new((:42foo, :70bar, :12ber))).List;
 law 'combinations of anything with elements, sub or method, are those of its indices', pairs-of(@things, (0, 1, 2, 3, 1 .. 2, 1 ^.. 3, 1 ^..^ 3, 1 ..^ 3).list, :n(120)), -> $t, $k { my @x = $t<>.list; my $want = (^@x).combinations($k).map({ @x[$_].List }).List;
     ('sub' => alike(combinations($t<>, $k).map(*.List).List, $want), 'method' => alike($t<>.combinations($k).map(*.List).List, $want)) };

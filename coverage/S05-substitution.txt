@@ -1,0 +1,60 @@
+S05-substitution/67222.t
+  8: S05-substitution/cases.raku#5
+
+S05-substitution/match.t
+  9: S05-substitution/cases.raku#10
+  10: S05-substitution/subst.raku#24
+  11: S05-substitution/cases.raku#10
+  17: S05-substitution/subst.raku#24
+  26,27,28,29: S05-substitution/cases.raku#11
+  33,36,39,42,45: S05-substitution/subst.raku#25
+
+S05-substitution/subst.t
+  11,12,14,15: S05-substitution/cases.raku#1
+  18,19,20: S05-substitution/cases.raku#5
+  22: S05-substitution/cases.raku#1
+  27: S05-substitution/subst.raku#23
+  28,29: S05-substitution/cases.raku#5
+  34: S05-substitution/cases.raku#1
+  35: S05-substitution/subst.raku#22
+  37,38,40,41: S05-substitution/cases.raku#1,#8
+  44,45,48,49: S05-substitution/cases.raku#8
+  53,54,55,56,57,58,59,60,61,63,64,65,66,67,70,71,72,73,74,75,76,77,79,80,81,82,83,90,91,92,93,94,95,99,100,101,102,103,104: S05-substitution/cases.raku#2,#3
+  109,113,117,124,128,132,137,141,145,152,156,160,165,169,173,178,182,186: S05-substitution/cases.raku#1
+  197,198,200,201,203,204: S05-substitution/cases.raku#15
+  206,214: S05-substitution/cases.raku#16
+  218,219,224,226,230,231,235,236,240,242,245,246,252,253,258,260,263,264,269,270: S05-substitution/cases.raku#17
+  277,278,281,282: S05-substitution/cases.raku#12
+  286,288: S05-substitution/subst.raku#27
+  295,296,301,307,308,314,318,321,322: S05-substitution/cases.raku#12
+  328,334,335,338,339,342,343,346,347,350,351,354,355,362,366: S05-substitution/cases.raku#14,#13
+  374,380,381,385: S05-substitution/cases.raku#12
+  395,396: S05-substitution/cases.raku#19
+  405,406,407,410: S05-substitution/cases.raku#22
+  415,416,417,418,419,420: S05-substitution/cases.raku#1
+  423,424: S05-substitution/subst.raku#26
+  430: S05-substitution/cases.raku#7
+  434: S05-substitution/cases.raku#12
+  441: S05-substitution/cases.raku#1
+  446: S05-substitution/cases.raku#23
+  449: S05-substitution/cases.raku#25
+  456: S05-substitution/cases.raku#12
+  465: S05-substitution/cases.raku#16
+  472: S05-substitution/cases.raku#12
+  473: S05-substitution/cases.raku#23
+  481: S05-substitution/cases.raku#5
+  486,493: S05-substitution/cases.raku#12
+  499,500,506: S05-substitution/cases.raku#18
+  513: S05-substitution/cases.raku#12
+  516: S05-substitution/cases.raku#23
+  526: S05-substitution/cases.raku#26
+  532,537,540,543,546,549,552,555,558: S05-substitution/cases.raku#20
+  563: S05-substitution/cases.raku#24
+  570: S05-substitution/cases.raku#9
+  575: S05-substitution/cases.raku#20
+  579: S05-substitution/cases.raku#21
+  588,591,592,593,599,600,601,602,606,609,610,611,617,618,619,620,624,627,628,629,635,636,637,638: S05-substitution/subst.raku#20,#21
+  645,646,647,649,650,651: S05-substitution/cases.raku#1
+  658,660,661,662,663,665,667,668,669,670,673,675,676,677,678: S05-substitution/subst.raku#20,#21
+  688,692,696,700: S05-substitution/cases.raku#27
+  705: S05-substitution/cases.raku#28

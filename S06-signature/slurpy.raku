@@ -66,7 +66,7 @@ law 'slurpy and junctions: the junction is one argument', @lists.grep(*.elems).l
     equal(f(any(@l)), 1) && equal(g(any(@l)), 1) && equal($calls, 2) };
 law 'a slurpy given an endless list stays lazy', (0 .. 20).list, -> $n {
     my sub f(*@a) { @a }
-    f($n .. Inf).is-lazy && equal(f($n .. Inf)[$n], 2 * $n) };
+    f($n .. Inf).is-lazy && equal(f($n .. Inf)[$n], 2 * $n) && f($n … ∞).is-lazy === True && (-> *@a { @a.is-lazy })(1…∞) === True };
 law 'a slurpy hash cannot take positionals nor a slurpy array names', @lists.grep(*.elems).list, -> @l {
     my sub h(*%h) { 1 }
     my sub a(*@a) { 1 }
@@ -98,5 +98,17 @@ law 'a % parameter is the hash that was passed', @lists, -> @l {
     my sub change(%p) { %p<new> = 1; %p }
     my $same = change(%h) === %h;
     ('elems' => equal(+%h, @l + 1), 'same' => $same) };
+
+law 'arguments written one by one arrive one by one', ((1,), (1, 2, 5), (1, 2, 3), (7, 8), ('a', 'b', 'c', 'd')), -> *@args {
+    my sub f(*@a) { (@a.elems, @a.join('|'), ~@a[0]) }
+    my $text = @args.map(*.raku).join(', ');
+    alike(EVAL("f($text)"), (+@args, @args.join('|'), ~@args[0])) };
+
+law 'a sub and a multi with a slurpy array are called once for a junction', (3|4|5, 1|2, 1 & 2 & 3, 1 ^ 2, none(1, 2)).map({ [$_] }).List, -> $in {
+    my $calls = 0;
+    my sub f(*@a)   { $calls++ }
+    my multi g(*@a) { $calls++ }
+    f($in[0]); my $sub = $calls; g($in[0]);
+    equal($sub, 1) && equal($calls, 2) };
 
 done-laws;

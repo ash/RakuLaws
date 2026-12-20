@@ -27,4 +27,12 @@ law 'a CONTROL that rethrows a warning hands it to the CONTROL around it; one th
         for $l.list { warn $_; @after.push: $_ } } }
     ('resumed inside' => alike(@inner, [$l.grep(* eq $keep)]), 'handed on' => alike(@outer, [$l.grep(* ne $keep)]), 'the code goes on' => alike(@after, [$l.list])) };
 
+# Clauses with a parent, its children and a stranger, in every order.
+class X::LawBase is Exception { method message { 'base' } }; class X::LawBase::One is X::LawBase { }; class X::LawBase::Two is X::LawBase { }; class X::LawOther is Exception { method message { 'other' } }
+my @classes = <X::LawBase X::LawBase::One X::LawBase::Two X::LawOther>;
+my %handle = (|@classes.map({ ($_,).item }), |(@classes X @classes).grep({ $_[0] ne $_[1] }).map(*.List.item)).map(-> @c { @c.join(' ') => EVAL('-> $e { my $got = "none"; { $e.throw; $got = "lived"; CATCH { ' ~ @c.map({ "when $_ \{ \$got = '$_' \};" }).join(' ') ~ ' when * { $got = "any" } } }; $got }') });
+law 'the first clause whose class the exception is of takes it: a parent takes its children, a sibling does not, * takes the rest', (%handle.keys.sort X @classes).List, -> ($clauses, $thrown) { my \t = ::($thrown); same-str(%handle{$clauses}(t.new), $clauses.words.first(-> $c { t.^isa(::($c)) }) // 'any') };
+my @tops = ('default', 'when *', 'when X::AdHoc', 'when Exception', 'when /./') X ('sub foo { die }; foo', 'die "x"', 'my sub f { X::AdHoc.new(payload => "p").throw }; f()');
+law 'any clause at the top of a program takes what the program throws, and nothing runs after the throw', @tops.map(*.List.item).List, -> $t { my ($clause, $throw) = $t.list; my $proc = run $*EXECUTABLE, '-e', "$throw; print 'not here'; CATCH \{ $clause \{ print 'caught' \} \}", :out, :err; my $out = $proc.out.slurp(:close); $proc.err.slurp(:close); same-str($out, 'caught') };
+
 done-laws;

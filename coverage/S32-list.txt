@@ -1,0 +1,778 @@
+S32-list/are.t
+  5,6,7,8,9,10,11: S32-list/by-hand.raku#1,#2
+  12: S32-list/join.raku#35
+  13,14,15,16: S32-list/by-hand.raku#1,#2
+  17,20,24: S32-list/join.raku#35
+
+S32-list/batch.t
+  7,8,9: S32-list/by-hand.raku#3
+  12: S32-list/by-hand.raku#4
+
+S32-list/categorize-list.t
+  22: S32-list/by-hand.raku#7
+  23,24: S32-list/classify-list.raku#3,#4
+  25: S32-list/classify-list.raku#3
+  26,27: S32-list/classify-list.raku#3,#4
+  28: S32-list/classify-list.raku#3
+  29,30: S32-list/classify-list.raku#3,#4
+  31: S32-list/classify-list.raku#3
+  32,33: S32-list/classify-list.raku#3,#4
+  44: S32-list/classify-list.raku#3
+  45,46: S32-list/classify-list.raku#3,#4
+  47: S32-list/classify-list.raku#3
+  48,49: S32-list/classify-list.raku#3,#4
+  50: S32-list/classify-list.raku#3
+  51,52: S32-list/classify-list.raku#3,#4
+  53: S32-list/classify-list.raku#3
+  54,55: S32-list/classify-list.raku#3,#4
+  65: S32-list/by-hand.raku#7
+  66,67: S32-list/classify-list.raku#3,#4
+  68: S32-list/classify-list.raku#3
+  69,70: S32-list/classify-list.raku#3,#4
+  71: S32-list/classify-list.raku#3
+  72,73: S32-list/classify-list.raku#3,#4
+  74: S32-list/classify-list.raku#3
+  75,76: S32-list/classify-list.raku#3,#4
+  92: S32-list/classify-list.raku#3
+  93,94: S32-list/classify-list.raku#3,#4
+  95: S32-list/classify-list.raku#3
+  96,97: S32-list/classify-list.raku#3,#4
+  98: S32-list/classify-list.raku#3
+  99,100: S32-list/classify-list.raku#3,#4
+  101: S32-list/classify-list.raku#3
+  102,103: S32-list/classify-list.raku#3,#4
+  123,124,125,126,127,128,129,130,131,132,133,134,155,156,157,158,159,160,161,162,163,164,165,166: S32-list/classify-list.raku#4
+  180: S32-list/by-hand.raku#7
+  181,182: S32-list/classify-list.raku#3,#4
+  183: S32-list/classify-list.raku#3
+  184,185: S32-list/classify-list.raku#3,#4
+  186: S32-list/classify-list.raku#3
+  187,188: S32-list/classify-list.raku#3,#4
+  189: S32-list/classify-list.raku#3
+  190,191: S32-list/classify-list.raku#3,#4
+  202: S32-list/classify-list.raku#3
+  203,204: S32-list/classify-list.raku#3,#4
+  205: S32-list/classify-list.raku#3
+  206,207: S32-list/classify-list.raku#3,#4
+  208: S32-list/classify-list.raku#3
+  209,210: S32-list/classify-list.raku#3,#4
+  211: S32-list/classify-list.raku#3
+  212,213: S32-list/classify-list.raku#3,#4
+  223: S32-list/by-hand.raku#7
+  224,225: S32-list/classify-list.raku#3,#4
+  226: S32-list/classify-list.raku#3
+  227,228: S32-list/classify-list.raku#3,#4
+  229: S32-list/classify-list.raku#3
+  230,231: S32-list/classify-list.raku#3,#4
+  232: S32-list/classify-list.raku#3
+  233,234: S32-list/classify-list.raku#3,#4
+  249: S32-list/classify-list.raku#3
+  250,251: S32-list/classify-list.raku#3,#4
+  252: S32-list/classify-list.raku#3
+  253,254: S32-list/classify-list.raku#3,#4
+  255: S32-list/classify-list.raku#3
+  256,257: S32-list/classify-list.raku#3,#4
+  258: S32-list/classify-list.raku#3
+  259,260: S32-list/classify-list.raku#3,#4
+  280,281,282,283,284,285,286,287,288,289,290,291,312,313,314,315,316,317,318,319,320,321,322,323: S32-list/classify-list.raku#4
+  339,340,341,342,343,344,345,346,347,348,349,350: S32-list/classify-list.raku#7
+  364,365,366,367,368,369,370,371,372,373,374,375: S32-list/classify-list.raku#8
+  389: S32-list/by-hand.raku#7
+  390,391: S32-list/classify-list.raku#3,#4
+  392: S32-list/by-hand.raku#7
+  393,394: S32-list/classify-list.raku#3,#4
+  395: S32-list/by-hand.raku#7
+  396,397: S32-list/classify-list.raku#3,#4
+  398: S32-list/by-hand.raku#7
+  399,400: S32-list/classify-list.raku#3,#4
+  412,413,414,415,417,419,422,424,426,429,431,433: S32-list/classify-list.raku#9
+  448,450,452,454,456,458,461,463,465,467,469,471: S32-list/classify-list.raku#10
+  490,491,492,493,494,495,496,497,498,499,500,501,511,512,513,514,515,516,517,518,519,520,521,522,532,533,534,535,536,537,538,539,540,541,542,543,553,554,555,556,557,558,559,560,561,562,563,564,574,575,576,577,578,579,580,581,582,583,584,585,595,596,597,598,599,600,601,602,603,604,605,606: S32-list/classify-list.raku#5
+  623,624,625,626,627,628,629,631,633,635,637,639,654,655,656,657,658,659,661,663,665,667,669,671: S32-list/classify-list.raku#7,#5
+  684,686,688,690,692,694,697,699,701,703,705,707: S32-list/classify-list.raku#9
+  717,720,723,726,729,732: S32-list/classify-list.raku#11
+  739,740,741,742,743,744: S32-list/classify-list.raku#12
+
+S32-list/categorize.t
+  21,23: S32-list/by-hand.raku#5
+  27,30,34,37: S32-list/classify-list.raku#15
+  61,72,89: S32-list/by-hand.raku#5
+  93: S32-list/classify-list.raku#19
+
+S32-list/classify-list.t
+  22: S32-list/by-hand.raku#7
+  23,24: S32-list/classify-list.raku#1,#2
+  25: S32-list/classify-list.raku#1
+  26,27: S32-list/classify-list.raku#1,#2
+  28: S32-list/classify-list.raku#1
+  29,30: S32-list/classify-list.raku#1,#2
+  31: S32-list/classify-list.raku#1
+  32,33: S32-list/classify-list.raku#1,#2
+  44: S32-list/classify-list.raku#1
+  45,46: S32-list/classify-list.raku#1,#2
+  47: S32-list/classify-list.raku#1
+  48,49: S32-list/classify-list.raku#1,#2
+  50: S32-list/classify-list.raku#1
+  51,52: S32-list/classify-list.raku#1,#2
+  53: S32-list/classify-list.raku#1
+  54,55: S32-list/classify-list.raku#1,#2
+  65,66,67,68,69,70,71,72,73,74,75,76,87,88,89,90,91,92,93,94,95,96,97,98: S32-list/classify-list.raku#2
+  112: S32-list/by-hand.raku#7
+  113,114: S32-list/classify-list.raku#1,#2
+  115: S32-list/classify-list.raku#1
+  116,117: S32-list/classify-list.raku#1,#2
+  118: S32-list/classify-list.raku#1
+  119,120: S32-list/classify-list.raku#1,#2
+  121: S32-list/classify-list.raku#1
+  122,123: S32-list/classify-list.raku#1,#2
+  134: S32-list/classify-list.raku#1
+  135,136: S32-list/classify-list.raku#1,#2
+  137: S32-list/classify-list.raku#1
+  138,139: S32-list/classify-list.raku#1,#2
+  140: S32-list/classify-list.raku#1
+  141,142: S32-list/classify-list.raku#1,#2
+  143: S32-list/classify-list.raku#1
+  144,145: S32-list/classify-list.raku#1,#2
+  155,156,157,158,159,160,161,162,163,164,165,166,178,179,180,181,182,183,184,185,186,187,188,189: S32-list/classify-list.raku#2
+  205,206,207,208,209,210,211,212,213,214,215,216: S32-list/classify-list.raku#7
+  228,229,230,231,233,235,238,240,242,245,247,249: S32-list/classify-list.raku#9
+  263,265,267,269,271,273,276,278,280,282,284,286: S32-list/classify-list.raku#10
+  305: S32-list/by-hand.raku#7
+  306,307: S32-list/classify-list.raku#1,#2
+  308: S32-list/classify-list.raku#1
+  309,310: S32-list/classify-list.raku#1,#2
+  311: S32-list/classify-list.raku#1
+  312,313: S32-list/classify-list.raku#1,#2
+  314: S32-list/classify-list.raku#1
+  315,316: S32-list/classify-list.raku#1,#2
+  326: S32-list/by-hand.raku#7
+  327,328: S32-list/classify-list.raku#1,#2
+  329: S32-list/classify-list.raku#1
+  330,331: S32-list/classify-list.raku#1,#2
+  332: S32-list/classify-list.raku#1
+  333,334: S32-list/classify-list.raku#1,#2
+  335: S32-list/classify-list.raku#1
+  336,337: S32-list/classify-list.raku#1,#2
+  347,348,349,350,351,352,353,354,355,356,357,358: S32-list/classify-list.raku#5
+  375,376,377,378,379,380,381,383,385,387,389,391: S32-list/classify-list.raku#7
+  404,406,408,410,412,414,417,419,421,423,425,427: S32-list/classify-list.raku#9
+  437,440,443,446,449,452: S32-list/classify-list.raku#11
+  459,460,461,462,463,464: S32-list/classify-list.raku#12
+  474,475,476,477,478,479: S32-list/classify-list.raku#13
+
+S32-list/classify.t
+  17,19: S32-list/by-hand.raku#5
+  23,26,30,33: S32-list/classify-list.raku#15
+  39,40,41: S32-list/classify-list.raku#16
+  49,50,51: S32-list/by-hand-in-order.raku#36
+  56: S32-list/by-hand.raku#5
+  59,63,67: S32-list/classify-list.raku#15
+  73,74: S32-list/classify-list.raku#17
+  78: S32-list/by-hand.raku#8
+  109: S32-list/by-hand.raku#5
+  113: S32-list/classify-list.raku#14,#13
+  132,133,134: S32-list/classify-list.raku#20,#21
+
+S32-list/combinations.t
+  7,9,11: S32-list/by-hand.raku#9
+  14: S32-list/combinations.raku#33
+  16: S32-list/by-hand.raku#9
+  18: S32-list/combinations.raku#33
+  20,21: S32-list/by-hand.raku#9
+  24,26,30,32,34,36: S32-list/combinations.raku#33
+  38,39,42: S32-list/by-hand.raku#9
+  45,46,47,48,49,50,51,52: S32-list/combinations.raku#33
+  54: S32-list/combinations.raku#34
+  55: S32-list/by-hand.raku#9
+  59,61,63,65: S32-list/combinations.raku#34
+  73,74,75,77,78,79,81,83,85,88,90,92: S32-list/combinations.raku#35
+  105: S32-list/combinations.raku#36,#37,#38
+  108,109: S32-list/by-hand.raku#9
+  110,111: S32-list/combinations.raku#36,#37,#38
+
+S32-list/create.t
+  14,15,16,20,21,22,26,27,31,32: S32-list/cases.raku#1
+  38: S32-list/join.raku#34
+
+S32-list/cross.t
+  8,9,12: S32-list/cases.raku#1 S32-list/by-hand.raku#10
+
+S32-list/deepmap.t
+  12,13,14: S32-list/by-hand.raku#11
+  15: S32-list/map.raku#38,#39
+  18,19: S32-list/by-hand.raku#11
+  24: S32-list/map.raku#38,#39
+  29: S32-list/by-hand.raku#12
+  33,34: S32-list/map.raku#43
+  39: S32-list/map.raku#42
+  45,47: S32-list/map.raku#44
+  59: S32-list/map.raku#38,#39
+
+S32-list/duckmap.t
+  14,15: S32-list/by-hand.raku#11 S32-list/cases.raku#3
+  16: S32-list/map.raku#41
+  19: S32-list/by-hand.raku#11 S32-list/cases.raku#3
+  21: S32-list/map.raku#41
+  25,26: S32-list/map.raku#40
+  30: S32-list/map.raku#41
+
+S32-list/end.t
+  16,19,22,25,28,31,36,39,42,45,48,51: S32-list/by-hand.raku#13
+  54,58: S32-list/by-hand.raku#14 S32-list/cases.raku#4
+
+S32-list/first-end-k.t
+  11,12,17,18,24,25: S32-list/by-hand.raku#15 S32-list/cases.raku#2
+  31,32: S06-signature/block-arguments.raku#2
+  36,42: S32-list/by-hand.raku#15
+  43: S32-list/first.raku#24
+  47,48,53,54,55,60,61,62,66,69: S32-list/first.raku#19
+  75,76: S32-list/first.raku#23
+  77,78: S32-list/first.raku#19
+  83: S32-list/by-hand.raku#15
+
+S32-list/first-end-kv.t
+  9,11,13: S32-list/by-hand.raku#15 S32-list/cases.raku#2
+  15: S32-list/by-hand.raku#15
+  19: S32-list/by-hand.raku#15 S32-list/cases.raku#2
+  21: S32-list/first.raku#24
+  24,25,29,31,33,39,41,43,47,50: S32-list/first.raku#19
+  55,57: S32-list/first.raku#23
+  59,61: S32-list/first.raku#19
+  66: S32-list/first.raku#25
+
+S32-list/first-end-p.t
+  11,12,17,18,23,24: S32-list/by-hand.raku#15 S32-list/cases.raku#2
+  28,34: S32-list/by-hand.raku#15
+  36: S32-list/first.raku#24
+  41,43,49,50,51,56,58,60,65,68: S32-list/first.raku#19
+  74,75: S32-list/first.raku#23
+  76,78: S32-list/first.raku#19
+  84: S32-list/by-hand.raku#15
+
+S32-list/first-end-v.t
+  11,12,17,18,23,24: S32-list/by-hand.raku#15 S32-list/cases.raku#2
+  28,34: S32-list/by-hand.raku#15
+  36: S32-list/first.raku#24
+  41,43,49,50,51,56,58,60,65,68: S32-list/first.raku#19
+  74,75: S32-list/first.raku#23
+  76,78: S32-list/first.raku#19
+  84: S32-list/first.raku#25
+
+S32-list/first-end.t
+  11,12,17,18,23,24: S32-list/by-hand.raku#15 S32-list/cases.raku#2
+  28,34: S32-list/by-hand.raku#15
+  36: S32-list/by-hand.raku#17
+  41,43: S32-list/by-hand.raku#15
+  49,50,51,56,58,60,65,68: S32-list/first.raku#19
+  74,75: S32-list/first.raku#23
+  76,78: S32-list/first.raku#19
+  84: S32-list/by-hand.raku#15
+
+S32-list/first-k.t
+  11,12,17,18,24,25: S32-list/by-hand.raku#15 S32-list/cases.raku#2
+  31,32: S06-signature/block-arguments.raku#2
+  36,42: S32-list/by-hand.raku#15
+  43: S32-list/first.raku#24
+  47,48,53,54,55,60,61,62,66,69: S32-list/first.raku#19
+  75,76: S32-list/first.raku#23
+  77,78: S32-list/first.raku#19
+
+S32-list/first-kv.t
+  9,11,13: S32-list/by-hand.raku#15 S32-list/cases.raku#2
+  14: S32-list/by-hand.raku#15
+  19: S32-list/by-hand.raku#15 S32-list/cases.raku#2
+  21: S32-list/first.raku#24
+  24,25,29,31,33,39,41,43,47,50: S32-list/first.raku#19
+  55,57: S32-list/first.raku#23
+  59,61: S32-list/first.raku#19
+  66: S32-list/first.raku#25
+
+S32-list/first-p.t
+  11,12,17,18,23,24: S32-list/by-hand.raku#15 S32-list/cases.raku#2
+  28,34: S32-list/by-hand.raku#15
+  36: S32-list/first.raku#24
+  40,42,48,49,50,55,56,57,61,64: S32-list/first.raku#19
+  70,71: S32-list/first.raku#23
+  72,74: S32-list/first.raku#19
+  80: S32-list/by-hand.raku#15
+
+S32-list/first-v.t
+  11,12,17,18,23,24: S32-list/by-hand.raku#15 S32-list/cases.raku#2
+  28,34: S32-list/by-hand.raku#15
+  36: S32-list/first.raku#24
+  40,42,48,49,50,55,56,57,61,64: S32-list/first.raku#19
+  70,71: S32-list/first.raku#23
+  72,74: S32-list/first.raku#19
+  80: S32-list/first.raku#25
+
+S32-list/first.t
+  11,12,17,18,24,25: S32-list/by-hand.raku#15 S32-list/cases.raku#2
+  31,32: S06-signature/block-arguments.raku#2
+  36,42: S32-list/by-hand.raku#15
+  43: S32-list/by-hand.raku#17
+  47,48,53,54,55: S32-list/by-hand.raku#15
+  60,61,62: S32-list/first.raku#19
+  66,69,75,76: S32-list/by-hand.raku#15
+  81,82: S32-list/first.raku#23
+  83,84: S32-list/by-hand.raku#15
+  91: S32-list/first.raku#26
+  99,100: S32-list/by-hand.raku#15
+  101,102,103,104,108,109,110,111,112,113: S32-list/first.raku#19
+  120,121,122,123,124,125,127,128,129,130,131,132: S32-list/first.raku#21
+  140: S32-list/by-hand.raku#16
+  141,142,143: S32-list/first.raku#20
+  144,145,146: S32-list/first.raku#22
+  148,149,150,151: S32-list/first.raku#20
+  152,153,154: S32-list/first.raku#22
+
+S32-list/flat.t
+  21,25: S32-list/by-hand.raku#18
+  28,31,34,35: S32-list/map.raku#46,#47
+  39: S32-list/by-hand.raku#18
+  40,42,43,45,47,49: S32-list/map.raku#45
+  53: S32-list/by-hand.raku#18
+  54,55,57,59,61: S32-list/map.raku#45
+  68: S32-list/by-hand.raku#19
+
+S32-list/grep-k.t
+  9,10,12,17,18,19,20,21,22: S32-list/by-hand.raku#20
+  28,29,30,31,32,33: S06-signature/block-arguments.raku#2
+  39,40,41,42,43,44: S32-list/cases.raku#6
+  51,52,53,54,55,56: S06-signature/block-arguments.raku#3
+  60,61: S32-list/grep.raku#25
+  70,72: S32-list/grep.raku#26
+  78,80: S32-list/grep.raku#27,#28,#29
+  87,90,97: S32-list/grep.raku#24
+  103,104: S32-list/grep.raku#30
+  105,106: S32-list/grep.raku#24
+
+S32-list/grep-kv.t
+  9,11,13: S32-list/by-hand.raku#20
+  17,19: S32-list/grep.raku#25
+  29,31: S32-list/grep.raku#26
+  37,39: S32-list/grep.raku#27,#28,#29
+  46,49: S32-list/by-hand.raku#20
+  56: S32-list/grep.raku#24
+  62,63: S32-list/grep.raku#30
+  64,66: S32-list/grep.raku#24
+  72: S32-list/by-hand.raku#20
+
+S32-list/grep-p.t
+  9,12,14: S32-list/by-hand.raku#20
+  18,20: S32-list/grep.raku#25
+  30,32: S32-list/grep.raku#26
+  38,40: S32-list/grep.raku#27,#28,#29
+  47,50,57: S32-list/grep.raku#24
+  63,64: S32-list/grep.raku#30
+  65,67: S32-list/grep.raku#24
+  73: S32-list/by-hand.raku#20
+
+S32-list/grep-v.t
+  9,12,14: S32-list/by-hand.raku#20
+  18,20: S32-list/grep.raku#25
+  30,32: S32-list/grep.raku#26
+  38,40: S32-list/grep.raku#27,#28,#29
+  47,50,57: S32-list/grep.raku#24
+  63,64: S32-list/grep.raku#30
+  65,67: S32-list/grep.raku#24
+  73: S32-list/grep.raku#31
+
+S32-list/grep.t
+  17,18,19,20,21,22: S32-list/by-hand.raku#20
+  28,29,30,31,32,33: S06-signature/block-arguments.raku#2
+  39,40,41,42,43,44: S32-list/cases.raku#6
+  48,49: S32-list/by-hand.raku#20,#21,#22
+  58,60: S32-list/grep.raku#26,#36
+  66,68,71: S32-list/grep.raku#27,#28,#29
+  76,83: S32-list/cases.raku#3 S32-list/by-hand.raku#20
+  90,93: S32-list/by-hand.raku#20
+  105: S32-list/by-hand.raku#20,#21,#22
+  111: S32-list/by-hand.raku#20
+  120,121,122: S32-list/grep.raku#33
+  127: S32-list/grep.raku#4
+  134,135: S32-list/grep.raku#30
+  136,137: S32-list/by-hand.raku#20
+  144: S32-list/by-hand.raku#20,#21,#22
+  150,151: S32-list/grep.raku#37
+  156,161: S32-list/grep.raku#32
+  174,175,180,181: S32-list/grep.raku#38
+  186: S32-list/cases.raku#3 S32-list/by-hand.raku#20
+  191,193,195: S32-list/grep.raku#34
+  201: S32-list/grep.raku#35
+
+S32-list/head.t
+  13,16: S32-list/by-hand.raku#25
+  19,22,25: S32-list/head-tail.raku#24,#25
+  30: S32-list/by-hand.raku#23,#24
+  31: S32-list/head-tail.raku#24
+  32,35,36,39: S32-list/by-hand.raku#23,#24
+  40: S32-list/head-tail.raku#24,#25
+  43: S32-list/by-hand.raku#23,#24
+  44,45: S32-list/head-tail.raku#24
+  48: S32-list/by-hand.raku#27
+  49: S32-list/head-tail.raku#24
+  50: S32-list/head-tail.raku#24,#25
+  56,57,58,61,62,65: S32-list/by-hand.raku#23,#24
+  66: S32-list/head-tail.raku#24,#25
+  69: S32-list/by-hand.raku#23,#24
+  70,71: S32-list/head-tail.raku#24
+  77: S32-list/by-hand.raku#23,#24
+  78: S32-list/head-tail.raku#24
+  79,82,83,86: S32-list/by-hand.raku#23,#24
+  87,88: S32-list/head-tail.raku#24
+  93: S32-list/by-hand.raku#25
+  94: S32-list/by-hand.raku#23,#24
+  95: S32-list/head-tail.raku#24
+  96: S32-list/by-hand.raku#23,#24
+  99: S32-list/by-hand.raku#25
+  100,101: S32-list/by-hand.raku#23,#24
+  104: S32-list/head-tail.raku#24,#25
+  105: S32-list/by-hand.raku#23,#24
+  106,107: S32-list/head-tail.raku#24
+  111: S32-list/head-tail.raku#27
+  115,116: S32-list/head-tail.raku#28
+
+S32-list/iterator.t
+  24,26,28,30,32,34: S32-list/seq.raku#37
+  38,40,41,42,46,47,48: S32-list/seq.raku#39
+
+S32-list/join.t
+  8: S32-list/join.raku#33
+  9: S32-list/by-hand.raku#31
+  11,15,18,21: S32-list/by-hand.raku#30
+  24: S32-list/join.raku#33
+  27: S32-list/by-hand.raku#30
+  30: S32-list/by-hand.raku#31
+  36,38,41,44,47,52,55,58,61: S32-list/by-hand.raku#30
+  64,67: S32-list/join.raku#33
+  70,73,77,81,84,87: S32-list/by-hand.raku#30
+  90: S32-list/join.raku#33
+  93: S32-list/by-hand.raku#30
+  101,106: S32-list/join.raku#33
+  111,114,117: S32-list/by-hand.raku#30
+  119,120,121,152,153: S32-list/by-hand.raku#31
+
+S32-list/map.t
+  17,18: S32-list/map.raku#3,#6
+  24,25: S06-signature/block-arguments.raku#2
+  30,31: S32-list/map.raku#3,#6
+  37,38: S06-signature/block-arguments.raku#3
+  44,45: S32-list/map.raku#14 S32-list/by-hand.raku#32
+  56,57,63: S32-list/by-hand.raku#32
+  67,68: S32-list/by-hand.raku#36
+  75: S32-list/map.raku#10
+  77: S32-list/map.raku#11,#48
+  79,81: S32-list/map.raku#48
+  83: S32-list/map.raku#49
+  88,89: S32-list/by-hand.raku#34
+  109: S32-list/by-hand.raku#32,#33
+  116,119: S32-list/by-hand.raku#32
+  121: S32-list/map.raku#14 S32-list/by-hand.raku#32
+  129,131: S32-list/by-hand.raku#35
+  136,137: S32-list/by-hand.raku#32,#33
+  146,154,161,169: S32-list/by-hand.raku#32
+  176,184: S32-list/map.raku#50
+  191: S32-list/by-hand.raku#32
+  199,200,201,202: S32-list/map.raku#10
+  209,210,211: S32-list/by-hand.raku#32
+  216: S32-list/map.raku#51
+  217: S32-list/by-hand.raku#33 S32-list/cases.raku#3
+  218,220,221,222: S32-list/map.raku#51
+  226,228: S32-list/by-hand.raku#37
+  235,236: S32-list/by-hand.raku#34
+  243,248,250: S32-list/by-hand.raku#33 S32-list/cases.raku#3
+  258: S32-list/by-hand.raku#35
+  263: S32-list/by-hand.raku#33 S32-list/cases.raku#3
+  270,274: S32-list/map.raku#52
+  286: S32-list/by-hand.raku#33 S32-list/cases.raku#3
+
+S32-list/map_function_return_values.t
+  13,17: S32-list/cases.raku#3
+
+S32-list/minmax.t
+  18,19,21,25,28,31,33,36,38,42,43,45,48,50,53,55,57,59,63,64: S32-list/by-hand-in-order.raku#1,#2 S32-list/cases.raku#7
+  66,69,72,74: S32-list/sort.raku#57
+  76,78: S32-list/by-hand-in-order.raku#1,#2 S32-list/cases.raku#7
+  81: S32-list/sort.raku#57
+  84: S32-list/by-hand-in-order.raku#1,#2 S32-list/cases.raku#7
+  88,89,90,91: S32-list/sort.raku#51
+  94,95,96,97: S32-list/by-hand-in-order.raku#1,#2 S32-list/cases.raku#7
+  103,104,109,110: S32-list/by-hand-in-order.raku#1
+  115,116,117,118: S32-list/sort.raku#50
+  135,136: S32-list/sort.raku#56
+  138,139,141,142,150,151: S32-list/by-hand-in-order.raku#1,#2 S32-list/cases.raku#7
+  152: S32-list/sort.raku#50
+  154,155: S32-list/by-hand-in-order.raku#1,#2 S32-list/cases.raku#7
+  157: S32-list/sort.raku#50
+  163: S32-list/by-hand-in-order.raku#1,#2 S32-list/cases.raku#7
+  175,176,177,179,180,182,183,185,186,187,189,190,192,193,197,199,201,204,206,209,211: S32-list/by-hand-in-order.raku#3
+  218,219,220,222,223,225,226,228,229,230,232,233,235,236,240,242,244,247,249,252,254: S32-list/sort.raku#54,#55
+  261,263: S32-list/sort.raku#50
+  273,274,275,276,278: S32-list/sort.raku#52
+  284: S32-list/by-hand-in-order.raku#4
+  285: S32-list/sort.raku#52
+  286: S32-list/by-hand-in-order.raku#4
+  287,289: S32-list/sort.raku#52
+  298: S32-list/by-hand-in-order.raku#4
+  299: S32-list/sort.raku#52
+  307: S32-list/by-hand-in-order.raku#4
+  308,310: S32-list/sort.raku#52
+  319: S32-list/by-hand-in-order.raku#4
+  320: S32-list/sort.raku#52
+  321: S32-list/by-hand-in-order.raku#4
+  322,324: S32-list/sort.raku#52
+
+S32-list/permutations.t
+  7,9,12,13,14,15,17,18: S32-list/by-hand-in-order.raku#5
+  21: S32-list/combinations.raku#40
+  28: S32-list/combinations.raku#39
+  32,34: S32-list/combinations.raku#41
+
+S32-list/pick.t
+  18,19,23,24,26,27,29,30: S32-list/by-hand-in-order.raku#6
+  36: S32-list/by-hand-in-order.raku#9
+  42,43: S32-list/pick.raku#29
+  47,54,55,56,62,63,65,66,69,70,71,72,74,75: S32-list/by-hand-in-order.raku#6
+  80: S32-list/by-hand-in-order.raku#8
+  83: S32-list/pick.raku#30
+  90,91,97,98,104,105,109: S32-list/by-hand-in-order.raku#8
+  115,116,122,123,129,130,136,137,143,144,147,149: S32-list/pick.raku#32,#34
+  152: S32-list/by-hand-in-order.raku#11
+  156,157,158,159,160,162,163,164,165,166: S32-list/pick.raku#30
+  173: S32-list/by-hand-in-order.raku#10
+  181,184: S32-list/pick.raku#36
+  191,192,193: S32-list/pick.raku#37
+
+S32-list/produce.t
+  12,13,14,18,19,20,21,26,27: S32-list/by-hand-in-order.raku#13
+  28: S32-list/reduce.raku#29
+  29,44,45: S32-list/by-hand-in-order.raku#13
+  60,61: S32-list/reduce.raku#30
+  65,66: S32-list/reduce.raku#32
+  67: S32-list/by-hand-in-order.raku#14
+  77,78: S32-list/by-hand-in-order.raku#13
+  81: S32-list/by-hand-in-order.raku#14
+  83: S32-list/cases.raku#5
+  86,87,94: S32-list/by-hand-in-order.raku#13
+
+S32-list/reduce.t
+  23,31,41: S32-list/by-hand-in-order.raku#13
+  50,58: S32-list/reduce.raku#30
+  64,65,66: S32-list/by-hand-in-order.raku#14
+  76,77: S32-list/by-hand-in-order.raku#13
+  80,82: S32-list/by-hand-in-order.raku#14
+  84: S32-list/cases.raku#5
+  87,88,95: S32-list/by-hand-in-order.raku#13
+  99: S32-list/by-hand-in-order.raku#18
+  109: S32-list/reduce.raku#31
+  115,119,126,130: S32-list/by-hand-in-order.raku#16,#13
+  141: S32-list/by-hand-in-order.raku#17
+  146: S32-list/by-hand-in-order.raku#16,#13
+
+S32-list/repeated.t
+  13,15: S32-list/by-hand-in-order.raku#19
+  17,19,24: S32-list/unique.raku#25
+  33,35,39: S32-list/by-hand-in-order.raku#19
+  43,44: S32-list/unique.raku#26
+  50,51,56,62,68,71: S32-list/unique.raku#25
+  77,79: S32-list/by-hand-in-order.raku#19
+  81,83: S32-list/unique.raku#25
+  90,92: S32-list/by-hand-in-order.raku#19
+  94,96: S32-list/unique.raku#25
+  104,106: S32-list/by-hand-in-order.raku#19
+  108,110,117,119,121,123,132,134,136,138: S32-list/unique.raku#25
+  146: S32-list/by-hand-in-order.raku#19
+  150: S32-list/unique.raku#25
+
+S32-list/reverse.t
+  18,22,25,26,28: S32-list/by-hand-in-order.raku#21
+  63,65: S32-list/reverse.raku#18
+  66,67,68,70,77,78: S32-list/by-hand-in-order.raku#21
+  80: S32-list/reverse.raku#18
+  82,83,86,87: S32-list/by-hand-in-order.raku#21
+  92: S32-list/reverse.raku#17
+  98,104: S32-list/reverse.raku#19
+  107: S32-list/by-hand-in-order.raku#21
+  113: S32-list/by-hand-in-order.raku#22
+
+S32-list/roll.t
+  17,19,23,24,26,27: S32-list/by-hand-in-order.raku#6
+  29,30: S32-list/by-hand-in-order.raku#7
+  36: S32-list/by-hand-in-order.raku#9
+  40: S32-list/by-hand-in-order.raku#7
+  44: S32-list/pick.raku#29
+  48,55,56,57,59,60,62,63,66,67,68,70,71: S32-list/by-hand-in-order.raku#6
+  76: S32-list/by-hand-in-order.raku#8
+  79: S32-list/pick.raku#31
+  84,87,92,93,98,99,104,105,110,111: S32-list/by-hand-in-order.raku#8
+  116,117,121,122: S32-list/pick.raku#33,#34
+  129: S32-list/by-hand-in-order.raku#12
+  134,135,136,137,139,140,141,142: S32-list/pick.raku#31
+  147: S32-list/pick.raku#34
+  153,159: S32-list/pick.raku#35
+  167,170: S32-list/pick.raku#36
+
+S32-list/rotor.t
+  20,21,22,23,24: S32-list/by-hand-in-order.raku#23,#24,#25
+  25,26,27: S32-list/rotor.raku#24
+  29: S32-list/rotor.raku#26
+  33,39,40,41,42: S32-list/by-hand-in-order.raku#23,#25
+  46,47,51: S32-list/by-hand-in-order.raku#23,#24,#25
+  55: S32-list/rotor.raku#26
+  60: S32-list/rotor.raku#24
+  77,79: S32-list/rotor.raku#27
+  82,86: S32-list/by-hand-in-order.raku#23,#24,#25
+  91: S32-list/by-hand-in-order.raku#23,#25
+  96: S32-list/rotor.raku#24
+
+S32-list/seq.t
+  10,13,14,15,25,26,27: S32-list/by-hand-in-order.raku#30
+  33,37,41,45,49,53,57,61,65,69,74,79,83,87,95: S32-list/seq.raku#31,#32,#33,#34
+  101,102: S32-list/cases.raku#8
+  108,109: S32-list/seq.raku#35
+  113,114,118,119,121: S32-list/by-hand-in-order.raku#31
+  127: S32-list/by-hand-in-order.raku#32 S32-list/cases.raku#8
+  133,137: S32-list/by-hand-in-order.raku#32
+  150,151,152,153,154,155,156,157,158,162: S32-list/by-hand-in-order.raku#33
+  170: S32-list/cases.raku#8
+  178,179: S32-list/by-hand-in-order.raku#34
+  184: S32-list/seq.raku#36
+  192: S32-list/cases.raku#8
+  193: S32-list/seq.raku#36
+  199: S32-list/by-hand-in-order.raku#32
+  202: S32-list/by-hand-in-order.raku#32 S32-list/cases.raku#8
+  209,210: S32-list/cases.raku#8
+  214,216,218,225,226: S32-list/by-hand-in-order.raku#35
+  232,234,237,239: S32-list/cases.raku#8
+  244,246,247,248: S32-list/seq.raku#36
+  255: S32-list/cases.raku#8
+  261: S32-list/by-hand-in-order.raku#29
+
+S32-list/skip.t
+  18,21: S32-list/by-hand.raku#25
+  24,27,30: S32-list/head-tail.raku#24,#25
+  36: S32-list/by-hand.raku#23,#24
+  37: S32-list/head-tail.raku#24
+  38,41,42,45: S32-list/by-hand.raku#23,#24
+  46: S32-list/head-tail.raku#24,#25
+  49: S32-list/by-hand.raku#23,#24
+  50: S32-list/head-tail.raku#24
+  51: S32-list/head-tail.raku#24,#25
+  54: S32-list/by-hand.raku#27
+  55: S32-list/head-tail.raku#24
+  56: S32-list/head-tail.raku#24,#25
+  62: S32-list/by-hand.raku#23,#24
+  63: S32-list/head-tail.raku#24
+  64,67,68,71: S32-list/by-hand.raku#23,#24
+  72: S32-list/head-tail.raku#24,#25
+  75: S32-list/by-hand.raku#23,#24
+  76: S32-list/head-tail.raku#24
+  77: S32-list/head-tail.raku#24,#25
+  83: S32-list/by-hand.raku#23,#24
+  84: S32-list/head-tail.raku#24
+  85,88,89,92,97: S32-list/by-hand.raku#23,#24
+  98: S32-list/head-tail.raku#24
+  99,102,103,106: S32-list/by-hand.raku#23,#24
+  107,108: S32-list/head-tail.raku#24
+  144,148: S32-list/head-tail.raku#33
+  163,164,172,173,182,183,192,193: S32-list/head-tail.raku#30
+  200,201,202: S32-list/head-tail.raku#29
+
+S32-list/snip.t
+  9,13,17,21,25,29: S32-list/snip.raku#8
+
+S32-list/sort.t
+  14,22: S32-list/by-hand-in-order.raku#26
+  32: S32-list/sort.raku#44
+  40,48,56,64,72,80,88,96,104,112,120,128,136,144,150: S32-list/by-hand-in-order.raku#26
+  154,155: S32-list/sort.raku#48
+  160: S32-list/sort.raku#46
+  168,174: S32-list/by-hand-in-order.raku#26
+  180,181,182: S32-list/by-hand-in-order.raku#28,#26
+  194,196: S32-list/sort.raku#47
+  207: S32-list/cases.raku#7
+  215,216,220,223: S32-list/by-hand-in-order.raku#26
+  226: S32-list/cases.raku#7
+  233,234,235: S32-list/by-hand-in-order.raku#26
+  237,238,239: S32-list/by-hand-in-order.raku#28,#26
+  241,242,243,244: S32-list/by-hand-in-order.raku#26
+  247,249,251: S32-list/sort.raku#45
+  255,259: S32-list/by-hand-in-order.raku#26
+  265,270,275,280,285,290: S32-list/sort.raku#44
+  306,317,328,339,342,344,347,349,352,354: S32-list/by-hand-in-order.raku#29
+
+S32-list/squish.t
+  13,14: S32-list/by-hand-in-order.raku#19
+  15,16,19: S32-list/unique.raku#25
+  22,23: S32-list/unique.raku#26
+  28: S32-list/unique.raku#25
+  33,34: S32-list/unique.raku#27
+  42,43: S32-list/by-hand-in-order.raku#19
+  44,45,53,54,55,56: S32-list/unique.raku#25
+  62,64,69,72,81,82: S32-list/by-hand-in-order.raku#19
+  83,85: S32-list/unique.raku#25
+  93,94: S32-list/by-hand-in-order.raku#19
+  95,97: S32-list/unique.raku#25
+  106,108,109,113,115,121,122,123,127,128,137,138,139,144,145,146,150,152,154,162,163,165,166,169,170: S32-list/unique.raku#29,#30
+  179,180: S32-list/by-hand-in-order.raku#19
+  181,183,189,192,197: S32-list/unique.raku#25
+  203,204: S32-list/by-hand-in-order.raku#19
+
+S32-list/tail.t
+  13: S32-list/by-hand.raku#25
+  16,17: S32-list/by-hand.raku#23,#24
+  20,23: S32-list/head-tail.raku#25
+  25: S32-list/head-tail.raku#26
+  32: S32-list/by-hand.raku#23,#24
+  33: S32-list/head-tail.raku#24
+  34,37,38,41: S32-list/by-hand.raku#23,#24
+  42: S32-list/head-tail.raku#24
+  45: S32-list/by-hand.raku#23,#24
+  46,47: S32-list/head-tail.raku#24
+  49: S32-list/head-tail.raku#26
+  57,58,61,62,65: S32-list/by-hand.raku#23,#24
+  66: S32-list/head-tail.raku#24
+  69: S32-list/by-hand.raku#23,#24
+  70: S32-list/head-tail.raku#24
+  76: S32-list/by-hand.raku#23,#24
+  77: S32-list/head-tail.raku#24
+  78,81,82,85: S32-list/by-hand.raku#23,#24
+  86,87: S32-list/head-tail.raku#24
+  92: S32-list/by-hand.raku#25
+  93: S32-list/by-hand.raku#23,#24
+  94: S32-list/head-tail.raku#24
+  95: S32-list/by-hand.raku#23,#24
+  98: S32-list/by-hand.raku#25
+  99,100: S32-list/by-hand.raku#23,#24
+  103: S32-list/head-tail.raku#25
+  104: S32-list/by-hand.raku#23,#24
+  105,106: S32-list/head-tail.raku#24
+  128,129,132,138: S32-list/head-tail.raku#31,#32
+  142: S32-list/head-tail.raku#27,#29
+  145: S32-list/by-hand.raku#28
+  150,151,152,153: S32-list/head-tail.raku#27,#29
+  157: S32-list/head-tail.raku#31,#32
+
+S32-list/toggle.t
+  10,11,12,13,14,15,19,21: S32-list/by-hand.raku#29
+  28,29,32: S32-list/head-tail.raku#34,#35
+  41,42,43,44,45,46,52,53,54,55,56,57,58: S32-list/head-tail.raku#36
+
+S32-list/unique.t
+  13,15: S32-list/by-hand-in-order.raku#19
+  17,19,24: S32-list/unique.raku#25
+  33,35,39: S32-list/by-hand-in-order.raku#19
+  43,44: S32-list/unique.raku#26
+  51,52,58,65,72,75: S32-list/unique.raku#25
+  81,83: S32-list/by-hand-in-order.raku#19
+  85,87: S32-list/unique.raku#25
+  94,96: S32-list/by-hand-in-order.raku#19
+  98,100: S32-list/unique.raku#25
+  108,110: S32-list/by-hand-in-order.raku#19
+  112,114: S32-list/unique.raku#25
+  121,123: S32-list/by-hand-in-order.raku#19
+  125,127: S32-list/unique.raku#25
+  136,138: S32-list/by-hand-in-order.raku#19
+  140,142,151,155: S32-list/unique.raku#25
+  158: S32-list/by-hand-in-order.raku#20
+  162: S32-list/unique.raku#28

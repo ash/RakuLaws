@@ -1,0 +1,40 @@
+S04-blocks-and-statements/let.t
+  12,15,23,26,35,36,39,47,52,58,61: S04-blocks-and-statements/let.raku#11
+  71: S04-blocks-and-statements/let.raku#4
+  83: S04-blocks-and-statements/let.raku#10
+  90,95: S04-blocks-and-statements/let.raku#12
+
+S04-blocks-and-statements/pointy-rw.t
+  15,19,24,28,33,37: S04-blocks-and-statements/pointy.raku#12
+  42,46: S04-blocks-and-statements/pointy.raku#18
+  52,56: S04-blocks-and-statements/pointy.raku#13
+
+S04-blocks-and-statements/pointy.t
+  27,28,29: S04-blocks-and-statements/pointy.raku#17
+  40,44,48: S04-blocks-and-statements/pointy.raku#1
+  53,55,56,57: S04-blocks-and-statements/pointy.raku#6
+  67: S04-blocks-and-statements/pointy.raku#22
+  69: S04-statements/leave-in-full.raku#10
+  86,87: S04-blocks-and-statements/pointy.raku#7
+  98: S04-blocks-and-statements/pointy.raku#15
+  102: S04-blocks-and-statements/pointy.raku#20
+  118,119,121: S04-blocks-and-statements/pointy.raku#19
+  127: S04-blocks-and-statements/pointy.raku#21
+  133,134: S04-blocks-and-statements/pointy.raku#16
+
+S04-blocks-and-statements/temp.t
+  11,13: S04-blocks-and-statements/temp.raku#15,#16
+  17,19,24,26,35,36,38,46,53,55,63,66: S04-blocks-and-statements/temp.raku#15
+  74,76,83,85: S04-blocks-and-statements/temp.raku#7
+  92,93: S04-blocks-and-statements/temp.raku#8
+  110,112: S04-blocks-and-statements/temp.raku#13
+  130,131,132,133,136,137,138,139,153,154,155: S04-blocks-and-statements/temp-phaser.raku#1
+  172,173: S04-blocks-and-statements/temp.raku#19
+  177,180: S04-blocks-and-statements/temp-phaser.raku#2
+  191: S04-blocks-and-statements/temp.raku#16
+  200: S04-blocks-and-statements/temp.raku#14
+  218,220: S04-blocks-and-statements/temp.raku#15,#16
+  226: S04-blocks-and-statements/temp.raku#16
+  229: S04-blocks-and-statements/temp.raku#17
+  240: S04-blocks-and-statements/temp.raku#12
+  247,252: S04-blocks-and-statements/temp.raku#18

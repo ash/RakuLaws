@@ -34,7 +34,7 @@ law 'the six hyperbolic functions from exp, for a real and a Complex', (@angle[^
 
 # atan2 takes two, of any kinds.
 my @kinds = ('Num' => { .Num }, 'Rat' => { .Rat(1e-9) }, 'FatRat' => { .FatRat }, 'Str' => { .Str }, 'Real class' => { DifferentReal.new(value => $_) }, 'Cool class' => { NotComplex.new(value => $_) }).List;
-law 'atan2 with any two kinds, and with one, is the angle of the point', triples-of(@kinds, @kinds, pairs-of((-100, -10, -1, -0.1, 0.1, 1, 10, 100).list, (-100, -10, -1, -0.1, 0.1, 1, 10, 100).list)), -> $k, $l, $p { my ($y, $x) = ($k.value)($p[0]), ($l.value)($p[1]);
+law 'atan2 with any two kinds, and with one, is the angle of the point', (@kinds X @kinds X (|((-100, -10, -1, -0.1, 0.1, 1, 10, 100) X (-100, -10, -1, -0.1, 0.1, 1, 10, 100)), |((4, -4) X (4, -4)))).map({ (.[0], .[1], .[2]) }).List, -> $k, $l, $p { my ($y, $x) = ($k.value)($p[0]), ($l.value)($p[1]);
     my $angle = Complex.new($p[1].Num, $p[0].Num).log.im; ('sub' => near(atan2($y, $x), $angle), 'method' => near($y.atan2($x), $angle), 'one' => near(atan2($y), atan($p[0].Num)) && near($y.atan2, atan($p[0].Num))) };
 
 done-laws;

@@ -31,8 +31,8 @@ law 'a written smiley is stronger than the pragma', (<:_ :D :U> X <:_ :D :U> X (
 law 'use parameters wants exactly one known smiley', (('', 'X::Pragma::MustOneOf'), ('"bar"', 'X::Pragma::UnknownArg'), (':U, :D', 'X::Pragma::OnlyOne'), (':foo', 'X::InvalidTypeSmiley')), -> $arg, $error {
     my $e = exception-of({ EVAL "use parameters $arg; 1" });
     same-str($e.defined ?? $e.^name !! 'lives', $error) };
-law 'a smiley is in the .gist and the name of the type', (Int:D, Int:U, Str:D, Proc::Async:D, Proc::Async:U).map(*<>).eager.List, -> Mu $t {
-    same-str($t.gist, '(' ~ $t.^name.split('::').tail ~ ')') && ?($t.^name ~~ / ':' <[DU]> $/) };
+law 'a smiley is in the .gist and the name of the type', ((Int:D, '(Int:D)'), (Int:U, '(Int:U)'), (Str:D, '(Str:D)'), (Proc::Async:D, '(Async:D)'), (Proc::Async:U, '(Async:U)')), -> Mu $t, $text {
+    same-str($t.gist, $text) && same-str($t.gist, '(' ~ $t.^name.split('::').tail ~ ')') && ?($t.^name ~~ / ':' <[DU]> $/) };
 
 law 'use parameters is the smiley of every return type without one', (<:_ :D :U> X ('42', 'Int')).map(*.List).eager.List, -> $s, $v {
     my $e = exception-of({ EVAL "use parameters $s; sub f(--> Int) \{ $v \}; f()" });
@@ -40,5 +40,7 @@ law 'use parameters is the smiley of every return type without one', (<:_ :D :U>
 law 'no parameters is an error: the pragma cannot be taken back', (('parameters', 'no'), ('variables', 'no')), -> $name, $what {
     my $e = exception-of({ EVAL "$what $name; 1" });
     ($e ~~ X::Pragma::CannotWhat && $e.name eq $name && $e.what eq $what) || Mismatch.new(got => $e.^name, want => 'X::Pragma::CannotWhat') };
+
+law 'use parameters lets through what fits its smiley', ((':_', '42'), (':_', 'Int'), (':D', '42'), (':U', 'Int')), -> $s, $v { !exception-of({ EVAL "use parameters $s; sub f(Int \$x) \{ 1 \}; f($v)" }).defined };
 
 done-laws;

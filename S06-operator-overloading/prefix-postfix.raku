@@ -16,7 +16,7 @@ sub postfix:<°>($x)      { $x * 10 }
 law 'a prefix operator is its sub', @lists, -> @l {
     ('∑' => equal((∑ @l), @l.sum), 'by name' => equal(prefix:<∑>(@l), @l.sum) && equal(&prefix:<∑>(@l), @l.sum)) };
 law 'a word is a prefix operator too, and may be repeated', @ints, -> $x { equal((neg $x), -$x) && equal((neg neg $x), $x) };
-law 'a postfix operator dispatches on its operand', pairs-of((0 .. 20).list, @words, :n(60)), -> $n, $w {
+law 'a postfix operator dispatches on its operand', ((10, 'bumbershoot'), |pairs-of((0 .. 20).list, @words, :n(60))).List, -> $n, $w {
     ('Int' => equal($n!, [*] 1 .. $n), 'Str' => same-str($w!, $w.uc ~ '!'), 'n! is n * (n - 1)!' => $n == 0 || equal($n!, $n * ($n - 1)!), 'by name' => equal(postfix:<!>($n), $n!)) };
 law 'postfix operators apply from left to right, and before a prefix', (0 .. 6).list, -> $n {
     ('two' => equal($n!°, ([*] 1 .. $n) * 10), 'minus' => equal(-$n!, -([*] 1 .. $n)), 'in a sum' => equal(1 + $n° + $n°, 1 + 20 * $n), 'hyper' => alike(($n, 1)»°.List, ($n * 10, 10)), 'with a dot' => equal($n.°, $n * 10)) };
@@ -30,8 +30,8 @@ law 'a new candidate of a builtin prefix serves its class and no other', pairs-o
     my $o = Named.new(name => $w);
     ('class' => same-str(~$o, $w), 'hyper' => same-str((~« ($o, $o)).join(' '), "$w $w"), 'others' => same-str(~$x, $x.Str)) };
 law 'replacing a builtin prefix in a block', @words, -> $w {
-    my $in = do { my sub prefix:<->($x) { "minus $x" }; -$w };
-    same-str($in, "minus $w") && equal(-5, 0 - 5) };
+    my ($in, $literal) = do { my sub prefix:<->($x) { "minus $x" }; (-$w, -"fish") };
+    same-str($in, "minus $w") && same-str($literal, 'minus fish') && equal(-5, 0 - 5) };
 
 # Terms.
 my $count = 0;

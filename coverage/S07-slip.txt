@@ -1,0 +1,5 @@
+S07-slip/slip.t
+  5,6,7,9,10,11,13,14,15,17,18,19,21,22,23,25,26,27: S07-slip/slip.raku#18
+  32,35,38,41: S07-slip/slip.raku#19
+  46: S07-slip/slip.raku#17
+  55,57: S07-slip/slip.raku#11

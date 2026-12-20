@@ -62,59 +62,71 @@ always pass one. A file run by itself takes `--seed=N` too, or `LAWS_SEED`.
 
 ## What is covered
 
-| | | Directories | Law files | Laws | Tests of Roast behind laws | Not for laws |
+| | | Directories | Law files | Laws | Tests with a law | Without |
 |---|---|---|---|---|---|---|
-| `S02` | Literals, names, types | 9 | 75 | 1,899 | 6,719 | 612 |
-| `S03` | Operators | 8 | 63 | 1,364 | 5,901 | 540 |
-| `S04` | Blocks, statements, phasers, exceptions | 8 | 30 | 564 | 1,509 | 389 |
-| `S05` | Regexes and grammars | 12 | 43 | 609 | 5,287 | 362 |
-| `S06` | Routines and signatures | 9 | 50 | 562 | 2,192 | 202 |
-| `S07` | Iterators, slips, hyper and race | 4 | 5 | 89 | 228 | 4 |
-| `S09` | Typed and shaped arrays, hashes, subscripts | 5 | 11 | 237 | 1,663 | 49 |
-| `S10` | Packages | 1 | 1 | 26 | 78 | 101 |
-| `S11` | Modules | 3 | 4 | 34 | 112 | 207 |
-| `S12` | Classes, methods, enums, subsets | 10 | 22 | 430 | 1,931 | 382 |
-| `S13` | Overloading | 3 | 4 | 42 | 78 | 9 |
-| `S14` | Roles | 2 | 6 | 122 | 396 | 65 |
-| `S15` | Unicode | 5 | 13 | 195 | 666 | 69 |
-| `S16` | Files and standard handles | 3 | 11 | 142 | 583 | 32 |
-| `S17` | Concurrency | 6 | 34 | 445 | 1,015 | 124 |
-| `S19` | The command line | 2 | 3 | 34 | 27 | 1 |
-| `S22` | Module repositories | 1 | 1 | 9 | 18 | 4 |
-| `S24` | The Test module | 1 | 2 | 42 | 199 | 22 |
-| `S26` | Pod | 1 | 11 | 161 | 720 | 22 |
-| `S28` | Special variables | 1 | 1 | 14 | 7 | 1 |
-| `S29` | Built-in functions, EVAL, processes | 4 | 6 | 120 | 199 | 13 |
-| `S32` | The built-in types | 13 | 118 | 2,860 | 9,998 | 739 |
-| | **Total** | **111** | **514** | **10,000** | **39,526** | **3,949** |
+| `S02` | Literals, names, types | 9 | 101 | 2,400 | 7,300 | 31 |
+| `S03` | Operators | 8 | 90 | 1,673 | 6,405 | 36 |
+| `S04` | Blocks, statements, phasers, exceptions | 8 | 43 | 735 | 1,897 | 1 |
+| `S05` | Regexes and grammars | 12 | 65 | 942 | 5,598 | 51 |
+| `S06` | Routines and signatures | 9 | 71 | 796 | 2,364 | 30 |
+| `S07` | Iterators, slips, hyper and race | 4 | 5 | 105 | 232 | 0 |
+| `S09` | Typed and shaped arrays, hashes, subscripts | 5 | 16 | 355 | 1,709 | 3 |
+| `S10` | Packages | 1 | 4 | 64 | 174 | 5 |
+| `S11` | Modules | 3 | 8 | 89 | 306 | 13 |
+| `S12` | Classes, methods, enums, subsets | 10 | 46 | 709 | 2,303 | 10 |
+| `S13` | Overloading | 3 | 6 | 59 | 87 | 0 |
+| `S14` | Roles | 2 | 10 | 165 | 461 | 0 |
+| `S15` | Unicode | 5 | 21 | 242 | 734 | 1 |
+| `S16` | Files and standard handles | 3 | 17 | 182 | 607 | 8 |
+| `S17` | Concurrency | 6 | 48 | 578 | 1,100 | 39 |
+| `S19` | The command line | 2 | 3 | 36 | 26 | 2 |
+| `S22` | Module repositories | 1 | 1 | 10 | 18 | 4 |
+| `S24` | The Test module | 1 | 3 | 49 | 221 | 0 |
+| `S26` | Pod | 1 | 15 | 214 | 742 | 0 |
+| `S28` | Special variables | 1 | 1 | 15 | 7 | 1 |
+| `S29` | Built-in functions, EVAL, processes | 4 | 6 | 143 | 209 | 3 |
+| `S32` | The built-in types | 13 | 145 | 3,432 | 10,675 | 62 |
+| | **Total** | **111** | **725** | **12,993** | **43,175** | **300** |
 
-Every hand-written test of Roast, 43,475 of them, was read and is counted once.
-A test is "behind a law" when a law would break if an implementation got that
-test wrong. The other 3,949 have no law, for one of these reasons:
+Every hand-written test of Roast, 43,475 of them, was read and is counted once:
+with the laws that state it, or with the reason why none does. The lists are in
+[coverage/](coverage/README.md), test by test, and `raku check-coverage.raku` checks
+them.
+
+A test has a law when an implementation that got this very test wrong would break
+the law. That was judged by reading, not proved. It was also tried on a
+sample: 84 deliberate faults in Rakudo that made tests of Roast fail. Where the
+laws of such a test had not noticed, they were repaired.
+
+The 300 tests without a law:
 
 | Why there is no law | Tests |
 |---|---|
-| No implementation has the feature yet, or Roast itself skips the test | 986 |
-| One fact with nothing to vary: a name exists, a constant has its value | 936 |
-| It needs the world outside: sockets, module files on disk, other programs | 645 |
-| It asks only that some syntax compiles | 457 |
-| It asks for the exact words of an error message | 377 |
-| It looks inside one implementation | 275 |
-| It is about 6.e | 167 |
-| It is about one platform | 67 |
-| It is about how long something takes | 39 |
+| The test goes against another test, the documentation, or itself | 121 |
+| It needs another system, or a thing this one may not have | 61 |
+| It asks for something the language replaced, reserved or never had | 58 |
+| Roast itself calls it unspecced, unclear or in flux | 31 |
+| It looks at nothing in the language: `ok 1`, a guard, a placeholder | 26 |
+| It sets an upper limit on how long something takes | 3 |
 
 Roast also has 93,225 test lines generated from the Unicode tables. They are not
 counted here, though the laws in `S15` state the same rules. `S01` has no laws:
 it is about calling Perl 5.
 
-On 2026-12-20, with `--seed=20261219`: Rakudo 2026.11 breaks 252 of the laws and
-Raku++ breaks 728. A broken law is not always a bug in the implementation: some
-follow Roast where Roast itself marks the test as not yet passing, and a few are
-a matter of judgement. The numbers may differ by a few between runs of the same
-seed, because some laws meet hash order or thread timing.
+**Not every law is a general rule.** By an estimate, one in seven is a list of worked examples:
+programs written out, each with its answer, as in Roast. Some facts of a language are
+like that, such as which programs are refused. The others hold for every value of their
+domain. About half of the laws, 6,667, stand behind some test of Roast; the rest say
+more than it asks.
 
-The whole suite takes about 3 minutes on Raku++ and half an hour on Rakudo. Run
+**Laws nobody passes yet.** On 2026-12-20, with `--seed=20261219`, Rakudo 2026.11 breaks
+580 of the 12,993 laws and Raku++ breaks 1,141. Many are about a feature that is not there:
+Roast asks for it, or asks for it as todo. About 290 laws break on both, and then no
+implementation has shown that the law itself is right. A few others are a matter of
+judgement. The numbers may differ by a few between runs of the same seed, because
+some laws meet hash order or thread timing.
+
+The whole suite takes about 3 minutes on Raku++ and 21 minutes on Rakudo. Run
 it on a machine with nothing else to do: the laws in `S17` are about threads.
 
 ## What is not here
@@ -130,6 +142,8 @@ implementation, not to this repository.
   and proofs set off the question of what a test leaves unsaid.
 - [Raku beyond Roast: what is enough?](https://raku-advent.blog/2026/12/06/day-6-raku-beyond-roast-what-is-enough/),
   the Raku Advent Calendar post of 6 December 2026.
+- [Laws](https://github.com/FCO/Laws) by FCO, the same idea taken to proofs: laws
+  about Raku code, proved by a solver for every value instead of tried on many.
 
 ## License
 

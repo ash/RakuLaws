@@ -25,4 +25,26 @@ $file.spurt("my \$first = 1;\n\n" ~ @hashes.map({ "=begin table :k1\{{.map({ "{.
 my $proc = run $*EXECUTABLE, $file.Str, :out, :err; my @said = $proc.out.slurp(:close).lines; $proc.err.slurp(:close); $file.unlink; $dir.rmdir;
 law 'a hash as an option may have bare words and numbers as keys, and strings with =>, commas and quotes', (^@hashes).List, -> $i { my $got = (@said[$i] // '()').EVAL; my $h = @hashes[$i]; ('Map' => $got[0] === True, 'next option' => $got[1] eqv 7, 'contents' => alike(($got[2] // ()).map(*.List).List, $h.sort(*[0]).map({ (.[0].Str, .[1][1].^name, ~.[1][1]) }).List)) };
 
+# The hashes of roast/S26-documentation/09-configuration.t, the last of them with a comma for its first arrow.
+my $own = $*TMPDIR.add("laws-options-own-$*PID.raku");
+$own.spurt(Q:to/PROGRAM/);
+my $first = 1;
+
+=begin table :k1{a => 1, 2 => 'b', c => True, d => 2.3, e => False}
+foo
+=end table
+
+=begin table :k1{2 => 'b => ?', c => ",", d => 2.3}
+foo
+=end table
+
+=begin table :k1{2 , 'b => "', d => '"', 4 => "\""}
+foo
+=end table
+
+for $=pod { my $h = .config<k1>; say $h ~~ Map ?? $h.keys.sort.map({ "$_ => " ~ $h{$_}.^name ~ ' ' ~ $h{$_} }).join(' | ') !! $h.^name }
+PROGRAM
+my $own-run = run $*EXECUTABLE, $own.Str, :out, :err; my @own = $own-run.out.slurp(:close).lines; $own-run.err.slurp(:close); $own.unlink;
+law 'hashes with values of every type, and with arrows, commas and quotes in their strings', ((0, '2 => Str b | a => Int 1 | c => Bool True | d => Rat 2.3 | e => Bool False'), (1, '2 => Str b => ? | c => Str , | d => Rat 2.3'), (2, '2 => Str b => " | 4 => Str " | d => Str "')), -> $i, $want { same-str(@own[$i] // '', $want) };
+
 done-laws;

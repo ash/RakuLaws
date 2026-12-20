@@ -1,0 +1,64 @@
+S12-construction/BUILD.t
+  33,34: S12-construction/construction.raku#1,#3
+  35: S12-construction/construction.raku#1
+  37: S12-construction/more.raku#14
+  72,74,92: S12-construction/construction.raku#1,#2
+  97: S12-construction/one-engine.raku#3
+  106: S12-construction/construction.raku#22
+  111: S12-construction/more.raku#15
+  119: S12-construction/construction.raku#10 S12-construction/more.raku#3
+  123,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171: S12-construction/more.raku#1
+  178,179: S12-construction/more.raku#16
+
+S12-construction/TWEAK.t
+  25,26: S12-construction/construction.raku#11
+  27: S12-construction/construction.raku#1
+  40: S12-construction/more.raku#2
+
+S12-construction/autopairs.t
+  9,11,13,15: S12-construction/cases.raku#1
+
+S12-construction/construction.t
+  18: S12-class/basic.raku#3
+  19: S12-attributes/attributes.raku#13
+  21: S12-construction/more.raku#4
+  23: S12-construction/construction.raku#15
+  24,25: S12-construction/more.raku#4
+  40,42: S12-construction/more.raku#5
+  49,55: S12-construction/construction.raku#17
+  61,62: S12-attributes/more.raku#27
+  71,72: S12-construction/more.raku#8
+  84: S12-construction/more.raku#6
+  91,95,99: S12-construction/more.raku#1
+  107,116: S12-construction/construction.raku#13
+  131: S12-construction/more.raku#7
+  144,145,146: S12-construction/construction.raku#18
+
+S12-construction/destruction.t
+  28: S12-class/basic.raku#3
+  29,52,54,62,66: S12-construction/one-engine.raku#1
+
+S12-construction/named-params-in-BUILD.t
+  15,18: S12-construction/construction.raku#6
+  19: S12-class/more.raku#15
+  39,40,41,42: S12-construction/more.raku#1
+
+S12-construction/new.t
+  14,17,18: S12-attributes/attributes.raku#26
+  22,25,26,33,35,36,37,39,40: S12-construction/one-engine.raku#2
+  45,46,47: S12-construction/more.raku#10
+  57: S12-construction/one-engine.raku#4
+  72,73,74: S12-construction/construction.raku#16
+  84,102,107: S12-construction/construction.raku#14
+  118: S12-construction/construction.raku#16
+  125: S12-construction/more.raku#11
+  134: S12-construction/more.raku#9
+  140: S12-construction/more.raku#10 S12-construction/construction.raku#17
+  150,151: S12-class/mro.raku#10
+
+S12-construction/roles-6e.t
+  12: S12-construction/six-e.raku#1
+  43: S12-construction/six-e.raku#1,#5
+  51: S12-construction/six-e.raku#1
+  82: S12-construction/six-e.raku#1,#5
+  139,141: S12-construction/six-e.raku#6

@@ -84,4 +84,22 @@ law 'a failed !~~ still sets the captures', @words, -> $w {
     my $r = $w !~~ / <alpha> (.)? /;
     ('false' => !$r, 'name' => same-str(~$<alpha>, $w.substr(0, 1)), 'number' => same-str(~($0 // ''), $w.substr(1, 1))) };
 
+# Roast marks the next two for Rakudo, where a reference in a group of its own finds nothing, and where a block cannot write to $<x>.
+law 'a reference in a later group is to the capture before the group', (|<bookkeeper bokeper>, |(^60).map({ (^(1 + rnd(8))).map({ <o k e b p>[rnd(5)] }).join }).eager), -> $s {
+    my regex single { o | k | e };
+    my $at = (^($s.chars - 1 max 0)).first({ $s.substr($_, 2) eq 'oo' | 'kk' | 'ee' });
+    my $named = $s ~~ / <single=&single> ($<single>) /; my $numbered = $s ~~ / (<.&single>) ($0) /;
+    $at.defined ?? ('by name' => ?$named && same-str(~$named<single>, $s.substr($at, 1)) && same-str(~$named[0], $s.substr($at, 1)),
+                    'by number' => ?$numbered && same-str(~$numbered[0], $s.substr($at, 1)) && same-str(~$numbered[1], $s.substr($at, 1)))
+                !! !$named && !$numbered };
+law 'a block that writes to another name leaves an alias as it is', (2, |(1 .. 4), |<I II III IV>), -> $n {
+    my regex roman { IV | III | II | I }; my regex arabic { 1 | 2 | 3 | 4 };
+    my regex number { [ $<numeral>=<&roman> { $<notation> = 'roman' } | $<numeral>=<&arabic> { $<notation> = 'arabic' } ] };
+    $n ~~ / ^ <number=&number> $ /;
+    same-str(~$<number><numeral>, ~$n) };
+law 'a number above the captures there are reads as nothing, after a match too', (3, 1000, 5000), -> $digits {
+    use MONKEY-SEE-NO-EVAL;
+    'ab' ~~ / (.) (.) /;
+    !(EVAL '$' ~ 1 x $digits).defined };
+
 done-laws;

@@ -15,7 +15,9 @@ sub to-handle(&code, |c) { my $fh = $file.open(:w, |c); code($fh); $fh.close; wr
 
 class Shown { has $.v; method gist { "<$!v>" }; method Str { "[$!v]" } }
 my @values = (|ints(:n(25)), |rats(:n(15)), |strings(:n(40)), |(1.5e0, Inf, NaN, True, Order::Less, 3+4i, 'a' => 1, 1 .. 5, Int, Str, Any), |(^12).map({ Shown.new(v => rnd(100)) }).eager,
-    |int-lists(:n(20), :max(5)), |lists-of(words-domain(:n(20)), :n(20), :max(4)).map({ .List.item })).list;
+    |int-lists(:n(20), :max(5)), |lists-of(words-domain(:n(20)), :n(20), :max(4)).map({ .List.item }),
+    # The values of Roast.
+    '', 'a', 'abc', 'flurb', 42, IO, $(), $(<a b c>), $('o', 'k'), $[<o k k>], $[1, 2, 3], $[<a b>, (42, (3, 5))]).list;
 # Those that have a string without a warning.
 my @printable = @values.grep(*.defined).list;
 
@@ -27,7 +29,7 @@ law 'print writes the string and nothing more', @printable, -> $v { my $want = $
     ('sub' => same-str(out({ print $v }), $want), 'method' => same-str(out({ $v.print }), $want), 'handle' => same-str(to-handle({ .print($v) }), $want)) };
 law 'put writes the string and a line end',  @printable, -> $v { my $want = $v.Str ~ "\n";
     ('sub' => same-str(out({ put $v }), $want), 'method' => same-str(out({ $v.put }), $want), 'handle' => same-str(to-handle({ .put($v) }), $want)) };
-law 'several arguments are written one after another', triples-of(@printable, @printable, @printable, :n(120)), -> $a, $b, $c { my ($g, $s) = ($a, $b, $c).map(*.gist).join, ($a, $b, $c).map(*.Str).join;
+law 'several arguments are written one after another', (|(('o', 'k', 'k'), (Shown.new(v => 1), 'foo', ''), (Shown.new(v => 1), 'foo', 42)), |triples-of(@printable, @printable, @printable, :n(120))).List, -> $a, $b, $c { my ($g, $s) = ($a, $b, $c).map(*.gist).join, ($a, $b, $c).map(*.Str).join;
     ('say' => same-str(out({ say $a, $b, $c }), "$g\n"), 'note' => same-str(err({ note $a, $b, $c }), "$g\n"), 'print' => same-str(out({ print $a, $b, $c }), $s), 'put' => same-str(out({ put $a, $b, $c }), "$s\n"),
      'handle' => same-str(to-handle({ .say($a, $b, $c) }), "$g\n") && same-str(to-handle({ .print($a, $b, $c) }), $s) && same-str(to-handle({ .put($a, $b, $c) }), "$s\n")) };
 law 'writing is in order, and all of it is there at the end', lists-of(strings(:n(40)), :n(60)), -> @l { same-str(out({ print $_ for @l; say @l.elems; put $_ for @l }), @l.join ~ "{+@l}\n" ~ @l.map({ "$_\n" }).join) };
@@ -43,7 +45,7 @@ law 'printf writes what sprintf makes, with no line end', pairs-of(ints(:n(40)),
 class Counted { has $.g = 0; has $.s = 0; method gist { $!g++; 'gist' }; method Str { $!s++; 'Str' } }
 law 'say and note call gist once and Str never; print and put the other way round', <say note print put>, -> $how { my $o = Counted.new; my &call = { $how eq 'say' ?? (say $o) !! $how eq 'note' ?? (note $o) !! $how eq 'print' ?? (print $o) !! (put $o) };
     my $t = $how eq 'note' ?? err(&call) !! out(&call); my $gist = $how eq 'say' | 'note'; ('text' => $t.trim eq ($gist ?? 'gist' !! 'Str'), 'gist' => equal($o.g, +?$gist), 'Str' => equal($o.s, +!$gist)) };
-law 'say asks even a Str for its gist',      strings(:n(20)), -> $s { my $odd = $s but role { method gist { 'other' } }; same-str(out({ say $odd }), "other\n") && same-str(out({ print $odd }), $s) };
+law 'say asks even a Str for its gist',      strings(:n(20)), -> $s { my $odd = $s but role { method gist { 'other' } }; same-str(out({ say $odd }), "other\n") && same-str(err({ note $odd }), "other\n") && same-str(out({ print $odd }), $s) };
 law 'a Junction is written whole by say, and eigenstate by eigenstate by print', pairs-of((1 .. 9), (11 .. 19), :n(20)), -> $a, $b { same-str(out({ say any($a, $b) }), "any($a, $b)\n") && out({ print any($a, $b) }) eq "$a$b" | "$b$a" };
 law 'a bare say, put or print is an error when compiled', ('say', 'print', 'put', 'say for 1', 'say  for 1', 'put for 1'), -> $c { throws-a({ EVAL $c }, X::Comp) };
 

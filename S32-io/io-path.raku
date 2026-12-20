@@ -20,7 +20,7 @@ my @names = <foo bar a b file.txt archive.tar.gz .hidden x1 été file01.txt>.ma
 my @parts = flat @names, @names, '.', '..';
 sub some-path { (rnd(3) ?? '' !! one-of(('/', '//'))) ~ (^(1 + rnd(4))).map({ one-of(@parts) }).join(one-of(('/', '/', '/', '//'))) ~ (rnd(4) ?? '' !! '/') }
 my @paths = flat '.', '..', '/', '//', './', '../', 'a/', '/a', '/.', '/..', 'a/..', './a', 'a/.', 'foo//bar//', '/usr/////local/./bin/././perl/', '-a',
-    (^250).map({ some-path });
+    (^250).map({ some-path }), '/foo/bar.txt', 'c:\\';
 sub clean-rel { (^(1 + rnd(4))).map({ one-of(@names) }).join('/') }
 my @rel = (^120).map({ clean-rel });
 my @abs = (^120).map({ '/' ~ clean-rel });

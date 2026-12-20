@@ -1,0 +1,17 @@
+S19-command-line/arguments.t
+  15: S19-command-line/arguments.raku#4
+  30: S19-command-line/arguments.raku#3
+  39: S19-command-line/arguments.raku#4
+  49: S19-command-line/arguments.raku#8
+  56: S19-command-line/arguments.raku#1
+  61: S19-command-line/arguments.raku#5
+
+S19-command-line/dash-e.t
+  9,17,25: S19-command-line/arguments.raku#8
+  33: S19-command-line/arguments.raku#2
+
+S19-command-line/help.t
+  7: S19-command-line/arguments.raku#6
+
+S19-command-line/repl.t
+  11: S19-command-line/arguments.raku#9

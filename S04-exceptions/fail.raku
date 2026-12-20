@@ -197,4 +197,8 @@ law 'under use fatal no test of a Failure throws, and each gives what the test o
     ('&&' => !$and.defined, 'unless' => $on == 1, '?? !!' => $pick == 2, 'so' => $so === False, 'not' => $not === True, '!' => $bang === True, '?' => $ask === False, 'defined' => $def === False) };
 law 'a Failure kept or tested does not set $!', @payloads, -> $p { my sub f { fail $p }; $! = Nil; my @fails = f(), f(); my $kept = f(); my $one = $!.defined; my $tested = so $kept; .so for @fails; ('kept' => !$one, 'tested' => !$!.defined, 'a Failure' => so(@fails.all ~~ Failure)) };
 
+my %throwing = '.self' => { .self }, '~' => { ~$_ }, '+' => { +$_ }, 'method' => { .chars }, 'sink' => { sink $_; 1 }, '.throw' => { .exception.throw };
+law 'an unhandled Failure used as a value throws the very exception it holds', (%throwing.keys.sort X @ints.head(6)).map(*.List.item).List, -> $t { my ($how, $x) = $t.list; my $made = X::Law.new(n => $x); my $f = failing($made); my $e = exception-of { %throwing{$how}($f) }; $f.so; ('type' => $e ~~ X::Law, 'itself' => $e === $made, 'field' => $e.defined && $e.n === $x) };
+law 'the methods that ask a Failure answer False, .not answers True, and each makes it handled', @payloads, -> $p { my @f = (^6).map({ failing($p) }); my $before = @f.map(*.handled).any.so; my @r = @f[0].not, @f[1].defined, @f[2].Bool, @f[3].so, !@f[4].not, not(@f[5]); ('before' => !$before, '.not' => @r[0] === True && @r[4] === False && @r[5] === True, '.defined' => @r[1] === False, '.Bool and .so' => @r[2] === False && @r[3] === False, 'after' => so(@f.map(*.handled).all)) };
+
 done-laws;

@@ -34,9 +34,10 @@ my &b3 := -> Cool:D $x where Int:U | Num:D | Rat:D { $x };
 my &b4 := -> Numeric(Cool) $x where Int:U | Num:D | Rat:D { $x };
 my @table = (    # value, then: b1, b2, b3 take it; what b4 gets (or Nil)
     (4, True, True, False, Nil), (Int, True, True, False, Int), (5e0, True, True, True, 5e0), (Num, True, False, False, Nil), (5.0, False, False, True, 5.0), (Rat, False, False, False, Nil),
-    ('x', False, False, False, Nil), ('4e0', False, False, False, 4e0), ('4.0', False, False, False, 4.0), ('4', False, False, False, Nil), (Any, False, False, False, Nil), (i, False, False, False, Nil), ($*VM, False, False, False, Nil), (True, True, True, False, Nil));
-law 'a junction of types with :D and :U in the where of a parameter', @table, -> $t { my $v = $t[0]; my &case = -> &b, $takes, $gets { my $got; my $e = exception-of({ $got = b($v) }); $takes ?? !$e.defined && $got eqv $gets !! ($e ~~ X::TypeCheck::Binding::Parameter || $e ~~ X::Parameter::InvalidConcreteness) };
-    ('no type' => case(&b1, $t[1], $v), 'Cool' => case(&b2, $t[2], $v), 'Cool:D' => case(&b3, $t[3], $v), 'coercion, then where' => case(&b4, $t[4] !=== Nil, $t[4])) };
+    ('x', False, False, False, Nil), ('4e0', False, False, False, 4e0), ('4.0', False, False, False, 4.0), ('4', False, False, False, Nil), (Any, False, False, False, Nil), (i, False, False, False, Nil), ($*VM, False, False, False, Nil), (True, True, True, False, Nil),
+    (42, True, True, False, Nil), (2.2, False, False, True, 2.2));
+law 'a junction of types with :D and :U in the where of a parameter', @table, -> $t { my $v = $t[0]; my &case = -> &b, $takes, $gets, $refusal = X::TypeCheck::Binding::Parameter { my $got; my $e = exception-of({ $got = b($v) }); $takes ?? !$e.defined && $got eqv $gets !! $e ~~ $refusal };
+    ('no type' => case(&b1, $t[1], $v), 'Cool' => case(&b2, $t[2], $v), 'Cool:D' => case(&b3, $t[3], $v, $v.defined ?? X::TypeCheck::Binding::Parameter !! $v ~~ Cool ?? X::Parameter::InvalidConcreteness !! X::TypeCheck::Binding::Parameter | X::Parameter::InvalidConcreteness), 'coercion, then where' => case(&b4, $t[4] !=== Nil, $t[4])) };
 law 'the same on variables and in subsets', @table, -> $t { my $v = $t[0]; my $x1 where Int | Num; my Cool $x2 where Int | Num:D; my Cool:D $x3 where Int:U | Num:D | Rat:D = 1e0; my subset S1 where Int | Num; my subset S2 of Cool where Int | Num:D; my subset S3 of Cool:D where Int:U | Num:D | Rat:D;
     my &case = -> &assign, $takes { my $got; my $e = exception-of({ $got = assign() }); $takes ?? !$e.defined && $got eqv $v !! $e ~~ X::TypeCheck::Assignment };
     ('no type' => case({ $x1 = $v; my $c = $x1; $c }, $t[1]), 'Cool' => case({ $x2 = $v; my $c = $x2; $c }, $t[2]), 'Cool:D' => case({ $x3 = $v; my $c = $x3; $c }, $t[3]), 'subsets' => ($v ~~ S1) === $t[1] && ($v ~~ S2) === $t[2] && ($v ~~ S3) === $t[3]) };
@@ -61,5 +62,7 @@ law 'a multi with a :D subset is tried before one with its type', int-lists(:n(4
 law 'UInt:D and UInt in multi candidates',       (flat @ints, UInt, Int), -> $x { my multi f(UInt:D $) { 'D' }; my multi f(Int:D $) { 'Int' }; my multi f(Int:U $) { 'U' }; my multi g(UInt:D $) { 'ok' }; ('chosen' => same-str(f($x), !$x.defined ?? 'U' !! $x >= 0 ?? 'D' !! 'Int'), 'alone' => $x.defined && $x >= 0 ?? g($x) eq 'ok' !! throws-a({ g($x) })) };
 law 'an array of a subset is taken by a parameter of that subset', int-lists(:n(40)), -> $l { my subset Any-Int of Int where { $_ > -1000 }; my Any-Int @a = $l.list; my sub f(Any-Int @v) { @v.elems }; equal(f(@a), $l.elems) && throws-a({ f([1, 'x']) }) };
 law 'a hash of a subset with :D is taken by a parameter of that type', (0 .. 6).list, -> $n { my subset Simple of Int; my Simple:D %h = (^$n).map({ "k$_" => $_ }); my sub f(Simple:D %v) { %v.elems }; equal(f(%h), $n) };
+
+law 'a type object of another type is refused by Cool:D for its type, not for being undefined', (Any, Mu, Date, Pair), -> \t { throws-a({ b3(t) }, X::TypeCheck::Binding::Parameter) };
 
 done-laws;

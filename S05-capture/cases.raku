@@ -1,0 +1,61 @@
+# Laws behind roast/S05-capture: the matches of alias.t, array-alias.t, caps.t, dot.t, match-object.t, named.t and subrule.t as they stand there,
+# with all that each test reads from the match.
+# hash.t is in hash-alias.raku. Not covered: captures into a lexical or package variable, which neither implementation has;
+# the parse methods of a grammar and $/ (they set it in 6.d and do not in 6.e).
+use lib $*PROGRAM.parent(2).add('lib').Str;
+use Test::Laws;
+use MONKEY-SEE-NO-EVAL;
+
+# The shape of a match: its text, then its numbered and its named captures, all the way down; '-' for nothing.
+sub shape(Mu $m) { $m ~~ Match ?? $m.Str ~ ($m.list ?? '(' ~ $m.list.map(&shape).join(',') ~ ')' !! '') ~ ($m.hash ?? '{' ~ $m.hash.sort(*.key).map({ .key ~ '=' ~ shape(.value) }).join(',') ~ '}' !! '') !! $m ~~ Positional ?? '[' ~ $m.map(&shape).join('|') ~ ']' !! '-' }
+sub caps(@p) { @p.map({ .key ~ ':' ~ .value }).join('|') }
+my $rules = 'my regex two {..}; my regex spaces { @<spaces>=[(\s+)] }; my regex dotdot { (.)(.) }; my token wc { \w }; my regex single { o | k | e }; my regex abc {abc}; my regex once {<&abc>}; my regex rep {<&abc>**4}; my regex cap {<abc=&abc>}; my regex repcap {<abc=&abc>**4}; my regex caprep {(<&abc>**4)}; my regex fishy { (.*)shark }; my regex fishy2 { $<not_really_a_mammal> = (.*)shark }; my token RT77146_rx { 77146 }; ';
+$rules ~= 'my grammar English { regex name { john } }; my grammar French { regex name { jean } }; my grammar Russian { regex name { ivan } }; my regex name { <.English::name> | <.French::name> | <.Russian::name> }; ';
+sub matched($s, $re) { my $m = EVAL ($re.contains(/ '<' <[&.a..z A..Z]> /) ?? $rules !! '') ~ '$s ~~ ' ~ $re; $m ?? shape($m) !! 'no' }
+
+my @matches =
+    ('abcd', 'm/a  $<foo>=(..)  d/', 'abcd{foo=bc}'), ('abcd', 'm/a  $1=(.) $0=(.) d/', 'abcd(c,b)'), ('abcd', 'm/a  $<foo>=[<two>]  d/', 'abcd{foo=bc,two=bc}'), ('a cat_O_9_tails', 'm:s/<alpha> <ident>/', 'a cat_O_9_tails{alpha=a,ident=cat_O_9_tails}'), ('Jon Lee', 'm:s/$<first>=(<.ident>) $<family>=(<ident>)/', 'Jon Lee{family=Lee{ident=Lee},first=Jon}'),
+    ('foo => 22', 'm:s/$0=(foo) "=>" (\d+) | $1=(\d+) "<=" $0=(foo) /', 'foo => 22(foo,22)'), ('22 <= foo', 'm:s/$0=(foo) "=>" (\d+) | $1=(\d+) "<=" $0=(foo) /', '22 <= foo(foo,22)'), ('abcxyd', 'm/a  @<foo>=(.(.))+ d/', 'abcxyd{foo=[bc(c)|xy(y)]}'), ('abcd', 'm/a  @<foo>=(.(.))  d/', 'abcd{foo=[bc(c)]}'), ('abcd', 'm/a  @<foo>=(<two>)  d/', 'abcd{foo=[bc{two=bc}]}'),
+    ("  a b\tc", 'm/@<chars>=( \s+ \S+ )+/', "  a b\tc\{chars=[  a| b|\tc]\}"), ("  a b\tc", 'm/@<first>=( \s+ \S+ )+ @<last>=( \s+ \S+)+/', "  a b\tc\{first=[  a| b],last=[\tc]\}"),
+    ('a', '/@<from1>=(.)*/', 'a{from1=[a]}'), ('b', '/@<from2>=(.)+/', 'b{from2=[b]}'), ('zzzabcdefzzz', 'm/(a.)<.&dotdot>(..)/', 'abcdef(ab,ef)'), ('zzzabcdefzzz', 'm/(a.)<dotdot>(..)/', 'abcdef(ab,ef){dotdot=cd(c,d)}'), ('abcd', 'm/(a(b(c))(d))/', 'abcd(abcd(bc(c),d))'), ('bookkeeper', 'm/(((\w)$0)+)/', 'ookkee(ookkee([oo(o)|kk(k)|ee(e)]))'), ('aaaaa', '/(\w)+$0/', 'aaaa([a|a])'),
+    ('bokeper', 'm/(<.&single>) ($0)/', 'no'), ('bokeper', 'm/<single> ($<single>)/', 'no'), |<john jean ivan>.map({ |(($_, 'm/<.English::name> | <.French::name> | <.Russian::name>/', $_), ($_, 'm/<name>/', "$_\{name=$_\}")) }), ('jack', 'm/<name>/', 'no'),
+    ('abcabcabcabcd', 'm/<&once>/', 'abc'), ('abcabcabcabcd', 'm/<&rep>/', 'abcabcabcabc'), ('abcabcabcabcd', 'm/<cap=&cap>/', 'abc{cap=abc{abc=abc}}'), ('abcabcabcabcd', 'm/<repcap=&repcap>/', 'abcabcabcabc{repcap=abcabcabcabc{abc=[abc|abc|abc|abc]}}'), ('abcabcabcabcd', 'm/<caprep=&caprep>/', 'abcabcabcabc{caprep=abcabcabcabc(abcabcabcabc)}'),
+    ('whaleshark', 'm/<fishy>/', 'whaleshark{fishy=whaleshark(whale)}'), ('whaleshark', 'm/<fishy2>/', 'whaleshark{fishy2=whaleshark{not_really_a_mammal=whale}}'), ('RT77146', '/(RT)<RT77146_rx>/', 'RT77146(RT){RT77146_rx=77146}'), ('abc', '/<alpha>(.)/', 'ab(b){alpha=a}'), ('0', '/<alpha>|<digit>/', '0{digit=0}'), ('ab12de', '/\d+/', '12'), ('abde', '/\d/', 'no'), (12345, '/2../', '234');
+law 'what each match captures, all the way down', @matches, -> $s, $re, $want { same-str(matched($s, $re), $want) };
+law 'a number above the last one set goes on from $n=: $42, $43, $44', (1,), -> $ { my $ok = so 'foobar' ~~ m/$42=. (..) (...) /; $ok && same-str(~$42, 'f') && same-str(~$43, 'oo') && same-str(~$44, 'bar') };
+law 'a list alias of a quantified group in brackets', ('c', 'x'), -> $s { my $m = $s ~~ /@<from3>=[.]+/; same-str(~$m<from3>, $s) && same-str(~$m, $s) };
+law 'a subrule with a list alias in a repeated list alias', ("  a  b \tc", "  a b\tc"), -> $s { my regex spaces { @<spaces>=[(\s+)] }; my @gaps = $s.comb(/\s+/); my $m = $s ~~ m/@<chars>=( <spaces=&spaces> (\S+))+/; my $n = $s ~~ m/@<chars>=( @<spaces>=(<.&spaces>) (\S+))+/; my $o = $s ~~ m/@<chars>=((<spaces=&spaces>) (\S+))+/;
+    ('texts' => alike(($m, $n, $o).map({ .<chars>.map(~*).List }).List, (($s.comb(/\s+ \S/).List) xx 3).List), 'last gap' => same-str(~$m<chars>[*-1]<spaces>, @gaps[2]), 'gaps' => same-str($n<chars>.map({ ~.<spaces> }).join('|'), @gaps.join('|')),
+     'two numbers' => alike($o<chars>.map({ (~.[0], ~.[1]) }).List, (@gaps Z <a b c>).map(*.List).List), 'a list of matches' => $o<chars> ~~ Positional && alike($o<chars>.map(*.^name).List, ('Match' xx 3).List)) };
+law 'the list is also read as @<name>', ("  a b\tc",), -> $s { $s ~~ m/@<chars>=( \s+ \S+ )+/; same-str(join('|', @<chars>), "  a| b|\tc") && same(@<chars>.elems, 3) && same(%$/.keys.elems, 1) };
+
+my @chunked =
+    ('a b c d', '/(.*)/', '0:a b c d', '0:a b c d'), ('a b c', '/:s <wc=&wc> (\w) <wc=&wc> /', 'wc:a|0:b|wc:c', 'wc:a|~: |0:b|~: |wc:c'), ('a b c d', '/[(\w) \s*]+/', '0:a|0:b|0:c|0:d', '0:a|~: |0:b|~: |0:c|~: |0:d'), ('a b c', '/[ (\S) \s ] ** 2 (\S)/', '0:a|0:b|1:c', '0:a|~: |0:b|~: |1:c'), ('a b c d', '/:s [(\w) <wc=&wc> ]+/', '0:a|wc:b|0:c|wc:d', '0:a|~: |wc:b|~: |0:c|~: |wc:d'),
+    ('a;b,c,', 'm/(<.alpha>) +% (<.punct>)/', '0:a|1:;|0:b|1:,|0:c', '0:a|1:;|0:b|1:,|0:c'), ('a;b,c,', 'm/(<.alpha>) +%% (<.punct>)/', '0:a|1:;|0:b|1:,|0:c|1:,', '0:a|1:;|0:b|1:,|0:c|1:,'), ('a', 'm/a && <alpha>/', 'alpha:a', 'alpha:a'), ('a', 'm/<alpha> && a/', 'alpha:a', 'alpha:a'), ('ab', 'm/([a|b] && <alpha>)**1..2/', '0:a|0:b', '0:a|0:b'), ('ab', 'm/[[a|b] && <alpha>]**1..2/', 'alpha:a|alpha:b', 'alpha:a|alpha:b');
+law '.caps and .chunks of each match', @chunked, -> $s, $re, $caps, $chunks { my $m = EVAL ($re.contains('wc') ?? 'my token wc { \w }; ' !! '') ~ '$s ~~ ' ~ $re; same-str(caps($m.caps), $caps) && same-str(caps($m.chunks), $chunks) };
+law '.caps and .chunks of a capture in a match that starts later', ('  abcdef',), -> $s { my $m = $s ~~ m/.*?(a(.).)/; same-str(caps($m[0].caps), '0:b') && same-str(caps($m[0].chunks), '~:a|0:b|~:c') };
+law '.caps and .chunks are lists of pairs of a name and a Match', ('a b c d', 'x'), -> $s { my $m = $s ~~ /(.*)/; [&&] ($m.caps, $m.chunks).map({ $_ ~~ Iterable && .[0].WHAT === Pair && .[0].value.WHAT === Match }) };
+law '<alpha> & <ident> and <alpha> && <ident> capture both', ('a', 'b'), -> $s { my $one = $s ~~ m/<alpha> & <ident>/; my $two = $s ~~ m/<alpha> && <ident>/; same-str(caps($one.caps.sort(*.key)), "alpha:$s|ident:$s") && same-str(caps($two.caps.sort(*.key)), "alpha:$s|ident:$s") };
+my @blocks =
+    ('my @l; "abc" ~~ /(\w)+ { @l.push($0.elems) } bc/; @l', [3, 2, 1]), ('my @l; "abc" ~~ /$<l>=(\w)+ { @l.push($<l>.elems) } bc/; @l', [3, 2, 1]), ('~("abc" ~~ /(\w)+ <?{ $0.tail eq "b" }>/)', 'ab'), ('~("1 2 3 4 5 6 7 8 " ~~ /^ [(\d) \s]+ <?{ $0.sum == 28 }>/)', '1 2 3 4 5 6 7 '), ('my @l; "ab" ~~ /(\w)? { @l.push($0.defined) } a/; @l', [True, False]), ('("abc" ~~ /(\w)+ { make $0.elems } bc/).made', 1), ('my @l; "ab" ~~ /[ (a) b | a ] { @l.push($0.defined) } b/; @l', [True, False]),
+    ('my @l; "ab" ~~ /[ (a) b || a ] { @l.push($0.defined) } b/; @l', [True, False]), ('my regex w { \w }; my @l; "abc" ~~ /<w>+ { @l.push($<w>.elems) } bc/; @l', [3, 2, 1]), ('my @l; "abc" ~~ /(\w)+ $<t>=(\w)? { @l.push($/.hash.keys.join) } c/; @l', ['', 't', '']), ('~("abc" ~~ /(\w)+ <!{ $0.tail eq "c" }>/)', 'ab'), ('my @l; "a,b,c" ~~ /(\w)+ % "," { @l.push($0.elems) } ",c"/; @l', [3, 2]), ('my @l; "abc" ~~ /(\w)+ { @l.push($/.caps.elems) } bc/; @l', [3, 2, 1]);
+law 'what a block in a pattern sees after going back', @blocks, -> $src, $want { alike((quietly EVAL $src), $want) };
+law '.caps with an empty separator', ('XX' x 3, 'XX'), -> $s { my grammar Gram { regex TOP { ('XX')+ %% $<delim>=<[a..z]>* } }; alike(Gram.parse($s).caps.map(~*.key).List, (|('0', 'delim') xx $s.chars div 2).List) };
+
+my @objects =
+    ('"ab12de" ~~ /\d+/; ($/.WHAT === Match, $/.Bool, $/.defined, $/.Str, $/.from, $/.to, $/.prematch, $/.postmatch)', (True, True, True, '12', 2, 4, 'ab', 'de')), ('"ab12de" ~~ /\d+/; ($/.list.elems, $/.hash.elems, $/.keys.elems, $/.values.elems, $/.pairs.elems, $/.kv.elems)', (0 xx 6).List), ('"1200" ~~ /\d+/; $/.Int', 1200), ('"12000000000000000000000000000000000000" ~~ /\d+/; $/.Int', 12000000000000000000000000000000000000),
+    ('"abc def" ~~ />>/; ($/.from, $/.prematch, $/.postmatch)', (3, 'abc', ' def')), ('"abde" ~~ /\d/; (?$/, $/.Str)', (False, '')), ('("hey" ~~ /(.+)/) === ("foo" ~~ /(.+)/)', False), ('("foo" ~~ /(.+)/) === ("foo" ~~ /(.+)/)', False), ('my $m = "foo" ~~ /(.+)/; $m === $m', True), ('("hey" ~~ /(.+)/) eqv ("foo" ~~ /(.+)/)', False), ('("foo" ~~ /(.+)/) eqv ("foo" ~~ /(.+)/)', True),
+    ('my $r = do { "abc" ~~ /a $<foo>=[\w+]/; :$<foo> }; ($r.^name, $r.key, $r.value.^name, ~$r.value)', ('Pair', 'foo', 'Match', 'bc')), ('my $c; "abc" ~~ /.{ $c = $¢ }/; ($c ~~ Match, $c.pos)', (True, 1)), ('my token R { 77146 }; "RT77146" ~~ /(RT)<R>/; $/.keys.map(~*).List', ('0', 'R')), ('my $re = rx/a/; my $r = "a" ~~ $re; ($r.^name, ~$r)', ('Match', 'a')), ('12345 ~~ /2../; ($/.orig, $/.prematch, $/.postmatch)', (12345, '1', '5')), ('$/ = Nil; my $m = so "7\x[308]".NFD ~~ /^ \d+ $/; ($m, $/.^name)', (True, 'Match')),
+    ('my $r; for "a" { my $rx = rx/./; if $_ ~~ $rx { $r = ~$/ } }; $r', 'a'), ('my $r; for "a" { if .match: /./ { $r = ~$/ } }; $r', 'a'), ('my $r; for 4 { if .match: /./ { $r = ~$/ } }; $r', '4'), ('my $r; for "a" { if .subst: /./, "x" { $r = ~$/ } }; $r', 'a'), ('my $r; for 4 { if .subst: /./, "x" { $r = ~$/ } }; $r', '4'),
+    ('my regex fishy { (.*)shark }; "whaleshark" ~~ m/<fishy>/; (~$/<fishy>[0], ~$<fishy>[0], $/.orig)', ('whale', 'whale', 'whaleshark')), ('my @r = "\$0", q{$0}, q[$0], q<$0>, q/$0/, q!$0!, q|$0|; @r.unique.List', ('$0',)), ('my $f = !("abc" !~~ /<alpha>(.)/); ($f, ~$0, ~$<alpha>)', (True, 'b', 'a')), ('"0" ~~ /<alpha>|<digit>/; $<alpha>.Str', ''), ('my $t; "abc" ~~ /<alpha> { $t = $<alpha> } /; $t.Str', 'a'), ('"zzz" ~~ /z(z)/; my @r = $1.defined, $/[2].defined, $/<x>.defined; @r', [False, False, False]),
+    ('my %what = foo => 42, bar => 43; my $m = "foo3bar4" ~~ /$<cat>=@(%what.keys)  4/; (~$m, ~$m<cat>)', ('bar4', 'bar'));
+law 'what a match object knows', @objects, -> $src, $want { alike((quietly EVAL $src), $want) };
+law 'the parse methods of a grammar give the Match', ('a', 'b', 'c'), -> $c { my grammar Foo { token TOP { . } }; my $f = $*TMPDIR.add("rakulaws-capture-$*PID"); $f.spurt($c); LEAVE $f.unlink; alike((Foo.parse($c), Foo.subparse($c ~ 'x'), Foo.parsefile($f)).map({ (~$_, .^name) }).List, (($c, 'Foo') xx 3).List) };
+my grammar Words { rule TOP { ^ <w1> <w2>? <w3>? $ }; token w1 { \w+ }; token w2 { \w+ }; token w3 { \w+ } }
+law 'subrules that may be missing are captured when they are there', ('one two three', 'one two', 'one'), -> $s { my $m = Words.parse($s); same-str(~$m, $s) && alike($m<w1 w2 w3>.grep(*.defined).map(~*).List, $s.words.List) };
+
+law 'a list alias in a repeated list alias: its texts', ("  a b\tc",), -> $s { my $m = $s ~~ m/@<chars>=( @<spaces>=[\s+] (\S+))+/; same-str($m<chars>.map(~*).join(' '), "  a  b \tc") && same-str($m<chars>.map({ ~.<spaces> }).join('|'), "  | |\t") };
+law 'and no name but the outer one is seen outside', ("  a b\tc",), -> $s { my $m = $s ~~ m/@<chars>=( @<spaces>=[\s+] (\S+))+/; alike($m.hash.keys.sort.List, ('chars',)) };
+law 'a capture variable may have a very high number', (1000, 1000000), -> $n { my sub read { EVAL '$' ~ 1 x $n; True }; read() };
+
+done-laws;

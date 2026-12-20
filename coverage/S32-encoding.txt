@@ -1,0 +1,15 @@
+S32-encoding/decoder.t
+  18: S32-encoding/encoding.raku#16
+  34: S32-encoding/encoding.raku#17
+
+S32-encoding/encoder.t
+  7: S32-encoding/encoding.raku#18
+  10: S32-encoding/encoding.raku#14
+  17,24: S32-encoding/encoding.raku#18
+
+S32-encoding/registry.t
+  16,18,19,20,22: S32-encoding/encoding.raku#1
+  27: S32-encoding/encoding.raku#4
+  39,42,44,46,48: S32-encoding/encoding.raku#5,#19 S32-encoding/registry.raku#4
+  57,67: S32-encoding/encoding.raku#6
+  78: S32-encoding/registry.raku#1

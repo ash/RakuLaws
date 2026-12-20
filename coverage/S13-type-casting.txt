@@ -1,0 +1,10 @@
+S13-type-casting/methods.t
+  14: S13-type-casting/methods.raku#1
+  15: S13-type-casting/methods.raku#2
+  23: S13-type-casting/methods.raku#4
+  29,30: S13-type-casting/methods.raku#13,#8
+  31: S13-type-casting/methods.raku#13,#4
+  32: S13-type-casting/methods.raku#11
+  35,36: S13-type-casting/methods.raku#7
+  44,45: S13-type-casting/methods.raku#9
+  46,47: S13-type-casting/methods.raku#12

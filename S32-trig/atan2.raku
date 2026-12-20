@@ -30,8 +30,8 @@ law 'on the axes',                         @pos, -> $p {
     ('+x' => atan2(0, $p) == 0, '-x' => near(atan2(0, -$p), pi), '+y' => near(atan2($p, 0), pi / 2), '-y' => near(atan2(-$p, 0), -pi / 2)) };
 law 'atan2(0, 0) is 0',                    [1], -> $ { atan2(0, 0) == 0 && atan2(0e0, 0e0) == 0 };
 
-law 'with one argument x is 1: atan2(y) == atan(y)', @c, -> $y {
-    ('sub' => same(atan2($y), atan2($y, 1)), 'method' => same($y.atan2, atan2($y, 1)), 'atan' => near(atan2($y), atan($y))) };
+law 'with one argument x is 1: atan2(y) == atan(y)', (|@c, 0e0, |(30, 45, 135, 330, 390).map({ my $a = $_ * pi / 180; sin($a) / cos($a) })).List, -> $y {
+    ('sub' => same(atan2($y), atan2($y, 1)), 'method' => same($y.atan2, atan2($y, 1)), 'with 1' => near($y.Num.atan2(1e0), atan($y)), 'atan' => near(atan2($y), atan($y))) };
 law 'y.atan2(x) is atan2(y, x)',           @pts, -> $y, $x { same($y.atan2($x), atan2($y, $x)) };
 law 'the result is a Num',                 @pts, -> $y, $x { atan2($y, $x) ~~ Num && $y.atan2 ~~ Num };
 law 'Int, Rat, FatRat and Str arguments give what their Nums give', @pts, -> $y, $x { my $want = atan2($y.Num, $x.Num);

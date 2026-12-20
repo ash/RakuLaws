@@ -33,7 +33,9 @@ my @dy = (1 .. 200).map({ (1 + rnd(4000)) / 16e0 }).list;         # Nums with ex
 law 'Num % on exact binary fractions is the Rat %', pairs-of(@dy, @dy), -> $a, $b {
     ('+ +' => same($a % $b, ($a.Rat % $b.Rat).Num), '- +' => same((-$a) % $b, ((-$a).Rat % $b.Rat).Num), '+ -' => same($a % -$b, ($a.Rat % (-$b).Rat).Num)) };
 my @tame = tame-nums;
-law 'Num % lies between 0 and b',         pairs-of(@tame, @tame), -> $a, $b { my $m = $a % $b; $m ~~ Num && 0 <= $m < $b };
+# $a / $b is rounded, so 3.7e0 % 0.1e0 is a hair below 0: the bounds are kept up to the last digits of $a.
+law 'Num % lies between 0 and b',         (|((3.7e0, 0.1e0), (1e0, 0.1e0)), |pairs-of(@tame, @tame)).List, -> $a, $b { my $m = $a % $b; my $hair = 1e-15 * $a; my $times = ($a - $m) / $b;
+    $m ~~ Num && -$hair <= $m < $b + $hair && abs($times - $times.round) < 1e-6 };
 
 # Divisibility.
 law 'a %% b iff a % b == 0',              pairs-of(@i, @nz), -> $a, $b { same($a %% $b, $a % $b == 0) };

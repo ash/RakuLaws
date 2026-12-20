@@ -78,8 +78,8 @@ law 'the encoding is that of the constructor or of the stream', (True, False), -
     my $end = $proc.start;
     in-time { await $end };
     same-str $got, 'Öl' };
-law 'print encodes as the constructor says',   (('utf-8', 3), ('latin-1', 2)), -> $enc, $bytes {
-    same-str ran(child('print $*IN.slurp(:bin).bytes', :w, :$enc), -> $p { await $p.print('Öl'); $p.close-stdin })<out>, ~$bytes };
+law 'print encodes as the constructor says',   (('utf-8', 3, 'print $*IN.slurp(:bin).bytes'), ('latin-1', 2, 'print $*IN.slurp(:bin).bytes'), ('latin-1', 2, '$*IN.encoding: "bin"; print $*IN.slurp.bytes')), -> $enc, $bytes, $code {
+    same-str ran(child($code, :w, :$enc), -> $p { await $p.print('Öl'); $p.close-stdin })<out>, ~$bytes };
 law 'bytes that are not in the encoding make the stream quit', <OUT ERR>, -> $which {
     my $proc = child("\$*{$which}.write(Blob.new(0x65, 0xD6, 0xFF))");
     my %quit = OUT => 0, ERR => 0;
@@ -88,8 +88,8 @@ law 'bytes that are not in the encoding make the stream quit', <OUT ERR>, -> $wh
     my $end = $proc.start;
     in-time { await $end };
     alike %quit, { OUT => +($which eq 'OUT'), ERR => +($which eq 'ERR') } };
-law 'a line end of two characters becomes one', [1], -> $ {
-    same-str ran(child('$*OUT.write(Blob.new(65, 13, 10, 66, 10))'))<out>, "A\nB\n" };
+law 'a line end of two characters becomes one', (((65, 13, 10, 66, 10), "A\nB\n"), ((65, 66, 67, 13, 10), "ABC\n")), -> $bytes, $want {
+    same-str ran(child('$*OUT.write(Blob.new(@*ARGS.map(*.Int)))', |$bytes.map(*.Str)))<out>, $want };
 
 law 'processes that run together keep their outputs apart', (1, 6), -> $n {
     my @got = in-time { await (^$n).map(-> $i { start { ran(child('say @*ARGS[0] xx 3', "child $i"))<out> } }) };

@@ -19,7 +19,8 @@ law 'at(t) is kept with True, and not before t', (.01, .02, .03, .05, .08), -> $
     ('time' => now - $start >= $t - $slack, 'result' => same($result, True)) };
 law 'a far timer is still Planned',            (60, 3600), -> $t { ('in' => same(Promise.in($t).status, Planned), 'at' => same(Promise.at(now + $t).status, Planned)) };
 law 'a time that has passed is kept at once',  (0, -.5, -1, -1000), -> $t {
-    ('in' => same(in-time({ await Promise.in($t) }), True), 'at' => same(in-time({ await Promise.at(now + $t) }), True)) };
+    ('in' => same(in-time({ await Promise.in($t) }), True), 'at' => same(in-time({ await Promise.at(now + $t) }), True),
+     'then' => same(in-time({ await Promise.in($t).then({ 'ran' }) }), 'ran')) };
 law 'then runs after the time',                (.01, .02, .03), -> $t {
     my $start = now;
     in-time({ await Promise.in($t).then({ now }) }) - $start >= $t - $slack };

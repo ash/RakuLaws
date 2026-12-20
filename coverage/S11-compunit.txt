@@ -1,0 +1,10 @@
+S11-compunit/compunit-dependencyspecification.t
+  5,6: S11-compunit/dependencyspecification.raku#1
+  7,8,9,10: S11-compunit/dependencyspecification.raku#2
+
+S11-compunit/compunit-repository.t
+  6,9: S11-compunit/dependencyspecification.raku#8
+  18: S11-compunit/dependencyspecification.raku#9
+
+S11-compunit/rt126904.t
+  13: S10-packages/precompiled.raku#2,#3

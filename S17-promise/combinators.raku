@@ -48,6 +48,6 @@ law 'after allof every promise has ended',     (1 .. 20), -> $n {
     my $status = settled(Promise.allof(@p));
     ('in time' => same($status, Kept), 'ended' => ?(@p.map(*.so).all),
      'kept' => alike([@p.grep({ .status ~~ Kept }).map(*.result)], [(^$n).grep(* !%% 3)])) };
-law 'only promises can be combined',           pairs-of(<allof anyof>, (42, 'x', Nil), :n(10)), -> $m, $x { throws-a { Promise."$m"($x) }, X::Promise::Combinator };
+law 'only promises can be combined',           (<allof anyof> X (42, 'x', Nil)).list, -> $m, $x { throws-a { Promise."$m"($x) }, X::Promise::Combinator };
 
 done-laws;

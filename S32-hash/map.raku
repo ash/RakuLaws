@@ -31,7 +31,7 @@ law 'a Map reads as the hash reads',              @hashes, -> $ps { my %h = @$ps
      'slice' => alike($m{@k}.List, %h{@k}.List), 'keys' => alike($m.keys.sort.List, %h.keys.sort.List),
      'kv' => alike($m.kv.List, $m.pairs.map({ |(.key, .value) }).List), 'p' => alike(($m{@all}:p).List, (%h{@all}:p).List),
      'missing' => !$m<zz>.defined) };
-law 'a key that is not a string is looked up by its string', (-5 .. 5).list, -> $n { my $m = Map.new((~$n => 'found', 'x' => 1));
+law 'a key that is not a string is looked up by its string', (|(-5 .. 5), 42).List, -> $n { my $m = Map.new((~$n => 'found', 'x' => 1));
     $m{$n} === 'found' && $m{$n + 0.0} === 'found' && ($m{$n}:exists) };
 law 'a Map cannot be assigned to, at a key that is there or one that is not', @hashes, -> $ps { my $m = Map.new(@$ps, 'here' => 1);
     ('existing' => dies-with(Exception, { $m<here> = 2 }), 'new' => dies-with(Exception, { $m<nowhere> = 2 }),

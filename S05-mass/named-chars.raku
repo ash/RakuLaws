@@ -23,7 +23,7 @@ law '\X[ ], \O[ ], \C[ ] and <-[ ]> match every other one',  (^@chars).list, -> 
     my $c = @chars[$i];
     <\X \O \C[name] \C[number]>.kv.map(-> $k, $form { |("$form" => !($c ~~ @patterns[$i][4 * $k + 2]), "$form, other" => so('x' ~~ @patterns[$i][4 * $k + 2]),
         "not in a class $k" => !($c ~~ @patterns[$i][4 * $k + 3]), "not in a class $k, other" => so('x' ~~ @patterns[$i][4 * $k + 3])) }).List };
-law 'several in one pair of brackets are one after the other', pairs-of(@chars.skip(7).eager, @chars.skip(7).eager, :n(25)), -> $a, $b {
+law 'several in one pair of brackets are one after the other', ((<0>, '€'), |pairs-of(@chars.skip(7).eager, @chars.skip(7).eager, :n(25))).List, -> $a, $b {
     my $r = EVAL "rx/ ^ \\x[{ $a.ord.base(16) },{ $b.ord.base(16) }] \$ /"; my $n = EVAL "rx/ ^ \\c[{ $a.uniname }, { $b.uniname }] \$ /";
     ('\x' => so($a ~ $b ~~ $r), '\c' => so($a ~ $b ~~ $n), 'not turned round' => $a eq $b || !($b ~ $a ~~ $r)) };
 law '\t, \n, \f, \r, \e and \0 have the codes they always had', ('\t' => 9, '\n' => 10, '\f' => 12, '\r' => 13, '\e' => 27, '\0' => 0).list, -> $p {

@@ -1,0 +1,43 @@
+S05-transliteration/79778.t
+  5: S05-transliteration/cases.raku#1
+
+S05-transliteration/trans-TR-operator.t
+  11,12: S05-transliteration/tr.raku#8
+  17,18: S05-transliteration/cases.raku#10
+  24,25,31,32,38,39,45,46,52,53,59,60,66,67,73,74,80,81,87,88: S05-transliteration/tr.raku#8
+
+S05-transliteration/trans-tr-lowercase-operator.t
+  9: S05-transliteration/cases.raku#10
+  14,16,21,23,28,30,35,37,42,44,49,52,57,60,65,68,73,76,81,84,89,92: S05-transliteration/tr.raku#8
+  98,100: S05-transliteration/cases.raku#9,#8
+
+S05-transliteration/trans.t
+  15,19,23: S05-transliteration/cases.raku#1
+  27,31,35,39: S05-transliteration/trans.raku#19
+  43,47,50,53,57,62,67,71: S05-transliteration/cases.raku#1
+  77,80: S05-transliteration/trans.raku#19
+  89,91,93,95,97: S05-transliteration/cases.raku#1
+  100,103,107,110: S05-transliteration/trans.raku#19
+  114,118,121,124,127,130,133,136,139,142,145: S05-transliteration/cases.raku#1
+  149,155,160: S05-transliteration/trans.raku#21
+  167,168: S05-transliteration/cases.raku#1
+  175,179: S05-transliteration/cases.raku#5
+  188,194: S05-transliteration/cases.raku#1
+  206: S03-feeds/double.raku#5
+  213,217,221,225: S05-transliteration/cases.raku#8
+  229: S05-transliteration/tr.raku#9
+  233: S05-transliteration/cases.raku#7
+  237,241,244,247,252,253: S05-transliteration/cases.raku#1
+  256: S05-transliteration/cases.raku#6
+  259,260: S05-transliteration/cases.raku#6,#1
+  264: S05-transliteration/cases.raku#8
+  268,269,271,273,275: S05-transliteration/trans.raku#20
+  280: S05-transliteration/cases.raku#11
+  286: S05-transliteration/cases.raku#6,#1
+  291: S05-transliteration/cases.raku#1
+  297,299: S05-transliteration/trans.raku#22
+  305: S05-transliteration/cases.raku#1
+
+S05-transliteration/with-closure.t
+  8,9,12,13,23,24,26,27,34,35,36,37: S05-transliteration/cases.raku#2,#3,#4,#5
+  42,43,45,46,50,51: S05-transliteration/cases.raku#12

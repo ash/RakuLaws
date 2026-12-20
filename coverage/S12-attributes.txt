@@ -1,0 +1,241 @@
+S12-attributes/augment-and-initialization.t
+  15,18,33: S12-attributes/more.raku#6
+  35: S12-attributes/attributes.raku#4
+  38,44: S12-attributes/more.raku#6
+  46: S12-attributes/attributes.raku#4
+  49: no law: [contradiction] the test wants new to set a private attribute, which attributes.raku#4 says it must not; Roast marks it todo
+
+S12-attributes/class.t
+  22,23,28,29: S12-attributes/inside.raku#2
+  32,33: S12-attributes/attributes.raku#23 S12-attributes/more.raku#1
+  38,40: S12-attributes/more.raku#2 S12-attributes/attributes.raku#25
+  42: S12-attributes/more.raku#2
+  50,52: S12-attributes/attributes.raku#23 S12-attributes/more.raku#1
+  61: S12-attributes/inside.raku#2
+  73,77,81,85: S12-attributes/inside.raku#28
+  98: S12-attributes/cases.raku#1
+  107: S12-attributes/attributes.raku#24
+  114: S12-attributes/inside.raku#3
+  120,124: S12-attributes/more.raku#5
+  130,135: S12-attributes/one-engine.raku#2
+  144,146,148: S12-attributes/more.raku#3
+  154,155,157,160: S12-attributes/more.raku#4
+  172,174,182,184: S12-attributes/attributes.raku#6
+
+S12-attributes/clone.t
+  13,14,17,18,21,24: S12-attributes/clone.raku#1
+  27,32,35,45,47,48: S12-attributes/clone.raku#2
+  59,61: S12-attributes/clone.raku#14
+  79,80,81,82: S12-attributes/clone.raku#9
+  86,87,88,89: S12-attributes/more.raku#19
+  94,95,97,98,102,103,105,106: S12-attributes/clone.raku#8
+  124,125,129,130,133,134,137,138: S12-attributes/inside.raku#24
+  141: S12-attributes/clone.raku#7
+  146,149: S12-attributes/clone.raku#11
+  157: S12-attributes/clone.raku#12
+  164,168: S12-attributes/more.raku#20
+  178: S12-attributes/more.raku#21
+  189: S12-attributes/clone.raku#15
+
+S12-attributes/defaults.t
+  21,22,26,27,28: S12-attributes/attributes.raku#14
+  30: S12-attributes/inside.raku#9
+  31: S12-attributes/attributes.raku#16
+  32: S12-attributes/inside.raku#9
+  33: S12-attributes/attributes.raku#16
+  34: S12-attributes/inside.raku#9
+  38,39,40: S12-attributes/attributes.raku#14
+  42: S12-attributes/inside.raku#9
+  43: S12-attributes/attributes.raku#16
+  44: S12-attributes/inside.raku#9
+  56,57,61,62,63: S12-attributes/attributes.raku#14
+  65: S12-attributes/inside.raku#9
+  66: S12-attributes/attributes.raku#16
+  67: S12-attributes/inside.raku#9
+  68: S12-attributes/attributes.raku#16
+  69: S12-attributes/inside.raku#9
+  73,74,75: S12-attributes/attributes.raku#14
+  77,78,79: S12-attributes/inside.raku#9
+  91: S12-attributes/inside.raku#10
+  102: S12-attributes/attributes.raku#15
+  107,109,111: S12-attributes/inside.raku#7
+  121: S12-attributes/more.raku#7
+
+S12-attributes/delegation.t
+  21,23,24: S12-attributes/more.raku#14
+  28,29: S12-attributes/more.raku#22
+  30: S12-attributes/delegation.raku#9
+  31,32,37,38: S12-attributes/more.raku#22
+  39: S12-attributes/delegation.raku#9
+  40,41: S12-attributes/more.raku#22
+  46: S12-attributes/delegation.raku#1
+  51,54,55,56: S12-attributes/more.raku#22
+  57: S12-attributes/delegation.raku#9
+  58,59,60,72,73,74,75,76,82,85,86: S12-attributes/more.raku#22
+  87: S12-attributes/delegation.raku#9
+  88,89,90: S12-attributes/more.raku#22
+  98: S12-attributes/inside.raku#25
+  99: S12-attributes/more.raku#22
+  101,102: S12-attributes/delegation.raku#5
+  108,112,113: S12-attributes/more.raku#22
+  114: S12-attributes/delegation.raku#9
+  115,116,117: S12-attributes/more.raku#22
+  135,136,137,138,139: S12-attributes/delegation.raku#8
+  150,152,154,155,156,157: S12-attributes/delegation.raku#11
+  164: S12-attributes/inside.raku#26
+  182,183,184,185: S12-attributes/inside.raku#25
+  209,210: S12-attributes/delegation.raku#7
+
+S12-attributes/inheritance.t
+  17,18: S12-attributes/attributes.raku#26
+  23: S12-attributes/attributes.raku#35
+  39: S12-class/more.raku#20
+  42,47: S12-attributes/attributes.raku#25
+  52: S12-attributes/attributes.raku#35
+
+S12-attributes/instance.t
+  11: S12-attributes/attributes.raku#36
+  20: S12-class/more.raku#15
+  22,25: S12-attributes/inside.raku#1
+  26,27: S12-class/more.raku#19
+  35: S12-class/more.raku#15
+  36: S12-attributes/inside.raku#1
+  37,38: S12-class/more.raku#19
+  39: S12-attributes/attributes.raku#9
+  48: S12-class/more.raku#15
+  50,53: S12-attributes/inside.raku#1
+  54: S12-class/more.raku#19
+  55,58: S12-attributes/attributes.raku#8
+  67: S12-class/more.raku#15
+  68: S12-attributes/attributes.raku#4
+  75: S12-class/more.raku#15
+  76: S12-attributes/attributes.raku#4
+  94: S12-class/more.raku#15
+  96,99: S12-attributes/attributes.raku#8
+  101,102: S12-attributes/inside.raku#13
+  105: S12-attributes/inside.raku#15
+  108: S12-attributes/more.raku#25
+  110,111,112,115: S12-attributes/inside.raku#12
+  131: S12-class/more.raku#15
+  133,134,135: S12-construction/construction.raku#5,#6
+  153: S12-class/more.raku#15
+  155,156,157: S12-construction/more.raku#12
+  173: S12-class/more.raku#15
+  175,176: S12-construction/more.raku#12
+  181: S12-attributes/attributes.raku#13
+  187,188,190: S12-attributes/attributes.raku#14
+  205,207,210,212: S12-construction/more.raku#12
+  230: S12-class/more.raku#15
+  232,233: S12-construction/construction.raku#6
+  249: S12-construction/more.raku#13
+  268: S12-class/more.raku#15
+  270,271,272: S12-attributes/inside.raku#11
+  283,284: S12-attributes/inside.raku#22
+  286,287: S12-attributes/attributes.raku#30 S12-attributes/inside.raku#22
+  296: S12-attributes/inside.raku#10
+  305,306: S12-attributes/clone.raku#1
+  308,309: S12-attributes/clone.raku#4
+  311,312,313: S12-attributes/clone.raku#2
+  321,322,330,331: S12-attributes/more.raku#19
+  348,349,350,353: S12-attributes/inside.raku#13
+  380,381: S12-attributes/inside.raku#15
+  382: S12-attributes/attributes.raku#18
+  383: S12-attributes/attributes.raku#20
+  396,397: S12-attributes/more.raku#16
+  408: S12-attributes/inside.raku#4
+  416,419,421,423: S12-attributes/more.raku#18
+  435,436,437,440,441,442: S12-attributes/inside.raku#14
+  457: S12-attributes/attributes.raku#22 S12-attributes/more.raku#8,#9
+  458,459,460,461: S12-attributes/inside.raku#5
+  463,464,465,466,467,470,471,472: S12-attributes/attributes.raku#22 S12-attributes/more.raku#8,#9
+  473: S12-attributes/more.raku#8
+  476,479,480,481,482,484,486,487,488: S12-attributes/attributes.raku#22 S12-attributes/more.raku#8,#9
+  489: S12-attributes/more.raku#8
+  490: S12-attributes/attributes.raku#22 S12-attributes/more.raku#8,#9
+  500,501,502: S12-attributes/attributes.raku#15
+  508: S12-attributes/inside.raku#10
+  511: S12-attributes/more.raku#30
+  512: S12-attributes/attributes.raku#16
+  515: S12-attributes/cases.raku#1
+  537: S12-attributes/cases.raku#3
+  547: S12-attributes/more.raku#12
+  560: S12-attributes/cases.raku#2
+  571: no law: [unsettled] Roast calls the test dubious itself: a my variable in the default of an attribute would have to be seen in the methods of the class
+  581: S12-attributes/cases.raku#2
+  593,594: S12-attributes/inside.raku#8
+  608,609,610: S12-attributes/attributes.raku#7
+  617: S12-construction/construction.raku#7
+  623: S12-attributes/more.raku#10
+  626: S12-attributes/more.raku#11
+  640,645,652,654: S12-attributes/more.raku#26
+  665,678: S12-attributes/cases.raku#2
+  687: S12-attributes/inside.raku#27
+  692,698: S12-attributes/inside.raku#31
+  712,713: S12-attributes/attributes.raku#12
+
+S12-attributes/mutators.t
+  47: S12-attributes/attributes.raku#1
+  48,49: S12-attributes/attributes.raku#9
+  50: S12-attributes/inside.raku#20
+  52: S12-attributes/more.raku#31
+  53: S12-attributes/inside.raku#20
+  57: S12-attributes/more.raku#31
+  58: S12-attributes/attributes.raku#28
+  59: S12-attributes/inside.raku#20
+  64: no law: [contradiction] the test is wrong: the method given as FETCH is called on the Proxy, which has no $!varies of the class; the count of the calls is one-engine.raku#1
+  65,69: S12-attributes/one-engine.raku#1
+  70: no law: [contradiction] the test is wrong: the method given as FETCH is called on the Proxy, which has no $!varies of the class; the count of the calls is one-engine.raku#1
+  71: S12-attributes/one-engine.raku#1
+
+S12-attributes/native.t
+  23,24,25: S12-attributes/more.raku#23
+  27,28,29: S12-attributes/inside.raku#17
+  31,32,33,35,36,37,39,40,41,43,45,46: S12-attributes/more.raku#23
+  47: S12-attributes/inside.raku#18
+  48,49,50,59,60,61,63,64,65,67,68,69,71,72,73,75: S12-attributes/more.raku#23
+  103,105,106,108,109,111,112: S12-attributes/inside.raku#16
+  115: S12-attributes/inside.raku#28
+  123,125: S12-attributes/native.raku#10
+  135: S12-attributes/native.raku#8
+  143,145: S12-attributes/more.raku#15
+  149,163,166,169,172,175: S12-attributes/more.raku#24
+
+S12-attributes/recursive.t
+  19,23,24: S12-attributes/more.raku#29
+  25,26: S12-attributes/attributes.raku#30
+  36,40: S12-attributes/inside.raku#21
+  52,56,57,58: S12-attributes/attributes.raku#31
+  59,60: S12-attributes/inside.raku#23
+  65,69: S12-attributes/more.raku#29
+  80: S12-attributes/inside.raku#6
+  81: S12-attributes/more.raku#28
+  82,83: S12-attributes/inside.raku#6
+  84: S12-attributes/more.raku#28
+  85: S12-attributes/inside.raku#6
+  88: S12-attributes/more.raku#28
+  89: S12-attributes/inside.raku#6
+
+S12-attributes/smiley.t
+  5,6,7,9,10,11: S12-attributes/definiteness.raku#1
+  13: S12-attributes/attributes.raku#32
+  14: S12-attributes/definiteness.raku#1
+  15: S12-attributes/definiteness.raku#1,#2
+  19: S12-attributes/definiteness.raku#2
+  23: S12-attributes/definiteness.raku#1,#2
+  26: S12-attributes/definiteness.raku#1
+  30,31,32,34,35,36,38,39,40,44,48,51: S12-attributes/definiteness.raku#1,#2
+  56,57,58,62,63,64,66,67,68,72,76,79,84,88,91,93,94,95,97,98,99,103,107,110: S12-attributes/definiteness.raku#1,#2,#3
+  113,116,120,125,130,134: S12-attributes/cases.raku#4
+
+S12-attributes/trusts.t
+  29,34,39,51,52,57,58,63,64: S12-attributes/one-engine.raku#3
+  77,82,87,99,104,109: S12-attributes/inside.raku#32
+
+S12-attributes/undeclared.t
+  12,14: S12-attributes/inside.raku#30
+  17: S12-attributes/more.raku#32
+  19: S12-attributes/inside.raku#29
+  24,26: S12-attributes/inside.raku#30
+  29: S12-attributes/attributes.raku#34
+  31,37,40: S12-attributes/inside.raku#29
+  46: S12-attributes/more.raku#13

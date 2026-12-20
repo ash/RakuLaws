@@ -88,9 +88,35 @@ law 'a batch or a degree below 1 is refused, and the exception says which',
 law 'an exception in a plain for over a hyper or a race is not lost', (<hyper race> X (1, 2, 64, 65, 1000)).List, -> ($m, $n) { my $runs = 0; my $e = exception-of { for (1 .. $n)."$m"() { $runs++; die "at once" }; 1 }; ('message' => $e ~~ X::AdHoc && same-str($e.message, 'at once'), 'ran once' => equal($runs, 1)) };
 law 'nor one in a hyper inside a hyper, of either kind', (<hyper race> X <hyper race> X (1, 5)).List, -> ($outer, $inner, $n) { throws-a({ my @r = (^$n)."$outer"(:batch(1), :degree(1)).map({ my @s = (^$n)."$inner"(:batch(1), :degree(1)).map({ die 'deep' }) }); 1 }) };
 my $bytes = Blob.new((^1000).map({ rnd(128) }));
-law 'a slice of a Blob goes through map as it does without them', triples-of((0, 8, 500), (8, 600, 906), @batches, :n(12)), -> $from, $to, $batch { my &f = { .fmt('%20x') }; my $want = $bytes[$from .. $to].map(&f).List; ('hyper' => alike($bytes[$from .. $to].hyper(:$batch).map(&f).List, $want), 'race' => alike($bytes[$from .. $to].race(:$batch).map(&f).sort.List, $want.sort.List)) };
+law 'a slice of a Blob goes through map as it does without them', triples-of((0, 8, 500), (8, 600, 906), @batches, :n(45)), -> $from, $to, $batch { my &f = { .fmt('%20x') }; my $want = $bytes[$from .. $to].map(&f).List; ('hyper' => alike($bytes[$from .. $to].hyper(:$batch).map(&f).List, $want), 'race' => alike($bytes[$from .. $to].race(:$batch).map(&f).sort.List, $want.sort.List)) };
 law 'sprintf in many threads gives each its own result', (('%s %s', -> $i { "$i 42" }), ('%1$s %2$s', -> $i { "$i 42" }), ('%2$s %1$s', -> $i { "42 $i" }), ('%05d|%-4d', -> $i { '0' x (5 - $i.chars) ~ "$i|42  " })), -> $format, &want { (^200).race(:batch(1)).map({ sprintf $format, $_, 42 }).sort.List eqv (^200).map(&want).sort.List };
 law 'of many threads that ask for the iterator one gets it, the others X::Seq::Consumed', (<hyper race> X ^6).List, -> ($m, $) { my $seq = (^10)."$m"(); my $start = Promise.new; my @all = (^4).map({ start { await Promise.anyof($start, Promise.in(20)); my $e = exception-of({ $seq.iterator; 1 }); $e.defined ?? $e.^name !! 'one' } }); $start.keep; await Promise.anyof(Promise.allof(@all), Promise.in(30));
     ('all ended' => equal(@all.grep(*.status == Kept).elems, 4), 'results' => alike(@all.grep(*.status == Kept).map(*.result).sort.List, ('X::Seq::Consumed' xx 3, 'one').flat.List)) };
+
+# The values of Roast, each through a hyper and through a race; what a race gives is sorted first.
+sub both($name, @rows) { my @all = @rows.map({ (.[0], .[1], .[2].List).item }).eager; law $name, (<hyper race> X @all).map({ (.[0], |.[1]).item }).List, -> $m, $how, &f, $want { my $got = f($m); my @got = $got.list; @got = @got.sort if $m eq 'race'; my @w = $want.list; @w = @w.sort if $m eq 'race'; alike(@got.List, @w.List) } }
+both 'map and grep in one stage and in two, on words, squares and long lists', (
+    ('uc', { <a b c d e f g>."$_"().map({ $_.uc }) }, <A B C D E F G>), ('doubled', { (^50).Seq."$_"().map(* × 2) }, (0, 2 ... 98)), ('and halved', { (^50).List."$_"().map(* × 2).map(* div 2) }, (0 .. 49)), ('uc, then twice', { <a b c d e f g>."$_"().map(*.uc).map(* x 2) }, <AA BB CC DD EE FF GG>),
+    ('tens', { (50 .. 100).list."$_"().grep(* %% 10) }, (50, 60, 70, 80, 90, 100)), ('squares of primes', { (^100)."$_"().grep(*.is-prime).map(*²) }, (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97).map(* ** 2)),
+    ('a multi', { my multi sub f { $^a² }; (^10)."$_"().map(&f) }, (0, 1, 4, 9, 16, 25, 36, 49, 64, 81)), ('an array', { my @a = 1, 3, 2, 9, 0, |(1 .. 100); @a."$_"().map(* + 1) }, (2, 4, 3, 10, 1, |(2 .. 101))), ('even and odd', { (^1000)."$_"().grep({ $_ % 2 == 0 }).grep({ $_ % 3 == 0 }) }, (0, 6 ... 996)),
+    ('s///', { my sub foo() { my $x = '*' x 2; $x ~~ s/ '*' ** 1..* /{ '+' x $/.chars }/; $x }; (1 .. 100)."$_"().map({ foo }) }, ('++' xx 100)), ('sprintf', { (^100)."$_"(batch => 1).map({ sprintf '%s %s', 5, 42 }) }, ('5 42' xx 100)), ('a thousand', { (^1000)."$_"().map(* + 1).Array }, (1 .. 1000)));
+both 'blocks that take different times', (('batch 3, degree 5', { (^10)."$_"(:3batch, :5degree).map({ sleep (9 - $_) / 500; $_ + 1 }) }, (1 .. 10)), ('batch 1', { (^10)."$_"(:1batch).map({ sleep ($_ %% 2 ?? .02 !! .001); $_ + 2 }) }, (2 .. 11)));
+both 'numbers made of a hyper or a race', (
+    ('[+]', { ([+] (1 .. 100)."$_"()) }, 5050), ('[+] after grep', { ([+] (1 .. 100)."$_"().grep(* != 22)) }, 5028), ('[+] of a grep', { ([+] (1 .. 100).grep(* != 22)."$_"()) }, 5028), ('elems', { (^100)."$_"().elems }, 100), ('Numeric', { (^3)."$_"().Numeric }, 3), ('is-lazy of an endless range', { (^Inf)."$_"().is-lazy }, False),
+    ('a for loop runs', { my atomicint $n = 0; for <a b c>."$_"() { $n⚛++ }; $n }, 3), ('a map in sink context runs', { my atomicint $n = 0; (^10000)."$_"().map: { $n⚛++ }; $n }, 10000));
+law 'from one mode into another: the type, and the thousand elements', (<hyper race> X ('hyper', 'race', 'Seq')).map(*.List).List, -> $from, $to { my $want = (3 .. 1002).List; my $kind = (hyper => HyperSeq, race => RaceSeq, Seq => Seq).Map{$to};
+    my $seq = (^1000)."$from"().map(* + 1)."$to"(); my $type = $seq.WHAT; my $got = $seq.map(* + 2).List; ('type' => $type === $kind, 'elements' => alike($got.sort.List, $want), 'order' => ($from eq 'race' || $to eq 'race' || alike($got, $want))) };
+law 'an exception in a for loop, a map and a grep over 1..1 and 1..1000 is not lost, in sink context too', (<hyper race> X (1, 1000)).map(*.List).List, -> $m, $n {
+    ('for' => throws-a({ for (1 .. $n)."$m"() { die 'lost?' }; 1 }), 'map' => throws-a({ sink (1 .. $n)."$m"().map: { die 'lost?' }; 1 }), 'grep' => throws-a({ sink (1 .. $n)."$m"().grep: { die 'lost?' }; 1 })) };
+law 'long lists as Roast has them: primes, a sum with two stars and slips of every length', <hyper race>, -> $m { my &in = { $m eq 'race' ?? .sort.List !! .List };
+    ('grep' => alike(in((^20000)."$m"().grep(*.is-prime)), (^20000).grep(*.is-prime).List), 'map' => alike(in((^20000)."$m"().map(10 * * + 2)), (^20000).map({ 10 * $_ + 2 }).List),
+     'slips' => do { my @got = (^1000)."$m"().map({ slip('x' xx $_) }).map(*.item); equal(@got.elems, 499500) && @got.grep('x').elems == 499500 }) };
+# Each block waits until the one after it has run: five of them must be at work at the same time.
+law 'with a degree of 5 and batches of 1, five blocks run at once', (<hyper race> X <map grep>).map(*.List).List, -> $m, $what { my @p = (^5).map({ Promise.new }).eager; @p.tail.keep; my atomicint $late = 0;
+    my &turn = { await Promise.anyof(@p[$_], Promise.in(20)); $late⚛++ unless @p[$_].status ~~ Kept; @p[$_ - 1].keep if $_; $what eq 'map' ?? $_ !! True };
+    my @got = (^5)."$m"(degree => 5, batch => 1)."$what"(&turn).sort; ('elements' => alike(@got.List, (0, 1, 2, 3, 4)), 'none waited in vain' => equal($late, 0)) };
+
+law 'a second iterator is refused at once, whatever the source', ((^10, 1 .. 100, (1, 2, 3), 'a' .. 'e') X <hyper race>).map(*.List).List, -> $source, $how {
+    throws-a({ (.iterator, .iterator) given $source."$how"() }, X::Seq::Consumed) };
 
 done-laws;

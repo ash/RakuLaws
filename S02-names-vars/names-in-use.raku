@@ -26,10 +26,10 @@ law '$OUTER::_ is the topic around the block',           @words, -> $w { my $t; 
 law 'a routine may be a dynamic variable',               @two, -> $x, $y { my sub call { &*CC($y) }; my &*CC = -> $v { $x + $v }; my sub other { my &*CC = { $_ * 2 }; call() }; call() === $x + $y && other() === $y * 2 && call() === $x + $y };
 law 'our with the * twigil makes a dynamic variable that callees see', @two, -> $x, $y { EVAL("sub f \{ (\$*lawsvar, \%*lawshash<k>, \@*lawslist.join(',')) \}; our \$*lawsvar = $x; our \%*lawshash = k => $y; our \@*lawslist = $x, $y; f()") eqv ($x, $y, "$x,$y") };
 module Elsewhere { our sub run() { @*SEEN }; our sub add($x) { @*SEEN.push: $x }; our sub deep() { (&run() , %*MAP<a>) } }
-law 'a sub in another package sees the dynamic variables of its caller', pairs-of(int-lists(:n(20)), @ints, :n(30)), -> $l, $x { my @*SEEN = $l.list; my %*MAP = a => $x; Elsewhere::add($x); Elsewhere::run() eqv [|$l, $x] && Elsewhere::deep()[1] === $x };
+law 'a sub in another package sees the dynamic variables of its caller', (|(((1, 2, 3), 42),), |pairs-of(int-lists(:n(20)), @ints, :n(30))).List, -> $l, $x { my @*SEEN = $l.list; my %*MAP = a => $x; Elsewhere::add($x); Elsewhere::run() eqv [|$l, $x] && Elsewhere::deep()[1] === $x };
 
 # ---- .fmt without a format ----
-law 'a pair formats as key, tab, value; a hash as such a line for each', pairs-of(@words, (|@ints.head(10), 'a', 1.5, True).List, :n(40)), -> $k, $v { my %h = $k => $v, zzz => 1; str-is(($k => $v).fmt, "$k\t$v") && str-is(($k => $v).fmt(), "$k\t$v") && str-is({ $k => $v }.fmt(), "$k\t$v") && str-is(%h.fmt.lines.sort.join('|'), ("$k\t$v", "zzz\t1").sort.join('|')) && str-is(Map.new(($k => $v)).fmt, "$k\t$v") };
+law 'a pair formats as key, tab, value; a hash as such a line for each', (|(('1', 'a'),), |pairs-of(@words, (|@ints.head(10), 'a', 1.5, True).List, :n(40))).List, -> $k, $v { my %h = $k => $v, zzz => 1; str-is(($k => $v).fmt, "$k\t$v") && str-is(($k => $v).fmt(), "$k\t$v") && str-is({ $k => $v }.fmt(), "$k\t$v") && str-is(%h.fmt.lines.sort.join('|'), ("$k\t$v", "zzz\t1").sort.join('|')) && str-is(Map.new(($k => $v)).fmt, "$k\t$v") };
 
 # ---- names that meet ----
 law 'a term or a sub named like a quoting operator is that term or sub', <s m q y tr rx qq Q qw>, -> $n { ('term' => EVAL("my \\$n = 42; $n + 1") == 43, 'sub' => EVAL("sub $n \{ 42 \}; $n, 1").List eqv (42, 1), 'call' => EVAL("sub $n\(\$x) \{ \$x + 1 \}; {$n}(4)") == 5) };
@@ -67,14 +67,14 @@ law '.raku of a string of controls, marks and quotes gives it back', (|@marks.ma
 law 'also of a quote, a backslash, a sigil or a brace with a mark on it', (@meaning X @marks).map({ [|$_] }).map(*.item).List, -> $c { there-and-back($c) };
 law 'a letter that needs no escape gets none',           ('a' .. 'z', 'Ħ', 'é', 'Ж', '日', '☃', '😂').flat.List, -> $c { str-is($c.raku, '"' ~ $c ~ '"') };
 law 'a Blob or Buf round-trips',                         strings(:n(30)), -> $s { my Blob $b = $s.encode; my $buf = Buf.new($b.list); my $b16 = blob16.new(1, 65535, $s.chars); $b.raku.EVAL eqv $b && $b.raku.EVAL.decode('utf8') eq $s && $buf.raku.EVAL eqv $buf && $b16.raku.EVAL eqv $b16 };
-law 'a Capture, and a list of them, round-trip',         pairs-of(int-lists(:n(30)), @words, :n(30)), -> $l, $w { my $c = \(|$l, |($w => 1).Capture); my $list = (\(|$l), \(1, 2), $c, \()); $c.raku.EVAL eqv $c && $list.raku.EVAL eqv $list };
+law 'a Capture, and a list of them, round-trip',         (|(((1, 2, 3), 'a'),), |pairs-of(int-lists(:n(30)), @words, :n(30))).List, -> $l, $w { my $c = \(|$l, |($w => 1).Capture); my $list = (\(|$l), \(1, 2), $c, \()); $c.raku.EVAL eqv $c && $list.raku.EVAL eqv $list };
 law '.raku of a hyper operator on nested arrays is that of the arrays it stands for', int-lists(:n(30)).grep(*.elems > 1).List, -> $l { my @neg = -« ([|$l], 3); my @want = [|$l.map(-*)], -3; @neg eqv @want && str-is(@neg.item.raku, @want.item.raku) && str-is(@neg.item.raku, '$[[' ~ $l.map(-*).join(', ') ~ '], -3]') };
 law 'a coercion type in a signature shows in .raku and .gist', ('Int(Cool)', 'Str(Any)', 'Rat(Str)', 'Int()', 'Num(Int)').List, -> $t { my $s = EVAL(":($t \$a)"); my $full = $t.subst('()', '(Any)'); $s.raku eq ":($t \$a)" | ":($full \$a)" && $s.gist.contains($full.substr($full.index('(')) | $t) };
 law '.raku of the metaobject of a type is a text',       (Int, Any, Elsewhere, OldMatch, Order).List, -> $t { $t.HOW.raku ~~ Str:D && $t.HOW.raku.chars > 0 };
 law 'and the metaobject itself when it is run',          [1], -> $ { EVAL(OldMatch.HOW.raku) === OldMatch.HOW };
 
 # ---- structures that hold themselves ----
-law 'an array, a hash or both that hold themselves are indexed as deep as one likes', pairs-of(@ints, (1 .. 12).list, :n(40)), -> $v, $n { my $a = [$v]; $a[1] = $a; my $h = { a => $v }; $h<b> = $h; my $x = [$v]; my $y = { a => 23 }; $x[1] = $y; $y<b> = $x; my ($p, $q, $r) = $a, $h, $x; for ^$n { $p = $p[1]; $q = $q<b>; $r = $r[1]<b> };
+law 'an array, a hash or both that hold themselves are indexed as deep as one likes', (|((42, 3),), |pairs-of(@ints, (1 .. 12).list, :n(40))).List, -> $v, $n { my $a = [$v]; $a[1] = $a; my $h = { a => $v }; $h<b> = $h; my $x = [$v]; my $y = { a => 23 }; $x[1] = $y; $y<b> = $x; my ($p, $q, $r) = $a, $h, $x; for ^$n { $p = $p[1]; $q = $q<b>; $r = $r[1]<b> };
     ('array' => $p[0] === $v && $p === $a, 'hash' => $q<a> === $v && $q === $h, 'mixed' => $r[0] === $v && $r[1]<a> == 23, '.raku' => $a.raku.chars > 0 && $a.raku.EVAL.raku.chars > 0 && $h.raku.chars > 0 && $x.raku.chars > 0) };
 law 'an element assigned an array with its old self in it does not hold itself', @words, -> $w { my %h; %h{$w} = [%h{$w}]; my @a; @a[2] = [@a[2]]; my %g = $w => 5; %g{$w} = [%g{$w}]; ('undefined' => %h{$w}.elems == 1 && !%h{$w}[0].defined && %h{$w} !=== %h{$w}[0], '.raku' => %h{$w}.raku eq '$[Any]' | '[Any]', 'array' => @a[2].elems == 1 && !@a[2][0].defined, 'a value' => %g{$w} eqv [5]) };
 

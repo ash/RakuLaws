@@ -33,7 +33,7 @@ law 'cando for every kind of code', (0 .. 3).list, -> $n {
 law 'the name of a sub is what it was called', <a foo-bar it's x1 Ж>, -> $name {
     my &f = EVAL "my sub $name \{ \&?ROUTINE.name \}; &$name";
     same-str(&f.name, $name) && same-str(f(), $name) };
-law 'names may have hyphens and begin as an operator does', <not-a so-b m-c s-d y-e x-f q-g if-h my-i or-j>, -> $name { equal(EVAL("my sub $name\(\$v) \{ \$v + 1 \}; $name\(41)"), 42) };
+law 'names may have hyphens and begin as an operator does', <not-foo so-what m-bar not-a so-b m-c s-d y-e x-f q-g if-h my-i or-j>, -> $name { equal(EVAL("my sub $name\(\$v) \{ \$v + 1 \}; $name\(41)"), 42) };
 law 'a sub without parameters takes no argument; constants are no subs', <e pi tau i>, -> $c {
     throws-a({ EVAL "$c\('wtz')" }) && throws-a({ EVAL 'sub f() { }; f(3)' }) };
 law 'a where clause may be followed by the arrow, by more parameters, and hold && and ||', @ints, -> $x {

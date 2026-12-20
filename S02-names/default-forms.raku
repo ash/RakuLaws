@@ -6,7 +6,7 @@ use MONKEY-SEE-NO-EVAL;
 
 my @ints = ints(:n(50)).grep(*.abs < 2 ** 60).List;
 my @keys = words-domain(:n(20)).grep({ $_ ne 'zz' }).List;
-my @dv   = pairs-of(@ints, @ints, :n(12));
+my @dv   = (|((42, 5), (42, 768), (42, 314)), |pairs-of(@ints, @ints, :n(12))).List;
 my $serial = 0;
 
 # ---- several at once ----
@@ -15,10 +15,10 @@ law 'is default on a list of attributes gives it to each of them', @dv, -> $d, $
 
 # ---- an element with a default, wherever the array or hash lives ----
 my @array-types = '', 'Int ', 'Int:D ';
-law 'an array attribute: its elements start as the default, change, and come back to it with Nil', triples-of((0, 1, 7).List, @array-types, @dv, :n(24)), -> $i, $t, $dv { my ($d, $v) = $dv.list;
+law 'an array attribute: its elements start as the default, change, and come back to it with Nil', (|(|('', 'Int ').map(-> $t { |((0, $t, (42, 768)), (0, $t, (42, 314))) })), |triples-of((0, 1, 7).List, @array-types, @dv, :n(24))).List, -> $i, $t, $dv { my ($d, $v) = $dv.list;
     EVAL("my class A \{ has {$t}@.a is rw is default($d); has {$t}@.b is rw is default($d) = $v; method va \{ @!a.VAR.default \}; method vb \{ @!b.VAR.default \} \}; my \$o = A.new; (\$o.a[$i]<>, \$o.va, do \{ \$o.a[$i]++; \$o.a[$i]<> \}, do \{ \$o.a[$i] = Nil; \$o.a[$i]<> \}, do \{ \$o.a[$i] = $v; \$o.a[$i]<> \}, \$o.b[0]<>, \$o.vb, \$o.b[1]<>)")
         eqv ($d, $d, $d + 1, $d, $v, $v, $d, $d) };
-law 'an array or an array attribute with default Nil', pairs-of((0, 1, 5).List, @ints, :n(12)), -> $i, $v {
+law 'an array or an array attribute with default Nil', (|((0, 353),), |pairs-of((0, 1, 5).List, @ints, :n(12))).List, -> $i, $v {
     EVAL('my class A { has @.c is rw is default(Nil); has @.d is rw is default(Nil) = $v; method vc { @!c.VAR.default }; method vd { @!d.VAR.default } }; my $o = A.new; my @c is default(Nil); my @d is default(Nil) = $v;
         [$o.vc === Nil, $o.vd === Nil, @c.VAR.default === Nil, do { $o.c[$i]++; $o.c[$i]<> }, do { $o.c[$i] = Nil; $o.c[$i] === Nil }, $o.d[0], do { @c[$i]++; @c[$i]<> }, do { @c[$i] = Nil; @c[$i] === Nil }, @d[0]]') eqv [True, True, True, 1, True, $v, 1, True, $v] };
 
@@ -27,11 +27,11 @@ my @hash-types = ('', ''), ('', '{Str:D}'), ('Int ', ''), ('Int ', '{Str:D}'), (
 sub hash-life($h, $default, $k, $v) { my $e = "$h\{'$k'\}"; "($e\<>, $default, do \{ $e++; $e\<> \}, do \{ $e = Nil; $e\<> \}, do \{ $e = $v; $e\<> \}, {$e}:delete, {$e}:delete, $h\<zz>:delete, {$e}:exists)" }
 law 'a hash, with any types of value and key: missing, updated, reset and deleted elements', triples-of(@hash-types, @keys, @dv, :n(24)), -> $t, $k, $dv { my ($of, $key) = $t.list; my ($d, $v) = $dv.list;
     EVAL("my {$of}\%h{$key} is default($d); " ~ hash-life('%h', '%h.VAR.default', $k, $v)) eqv ($d, $d, $d + 1, $d, $v, $v, $d, $d, False) };
-law 'the same for a hash that is an attribute',        triples-of(@hash-types, @keys, @dv, :n(24)), -> $t, $k, $dv { my ($of, $key) = $t.list; my ($d, $v) = $dv.list;
+law 'the same for a hash that is an attribute',        (|(|@hash-types.map({ ($_, 'o', (42, 314)) })), |triples-of(@hash-types, @keys, @dv, :n(24))).List, -> $t, $k, $dv { my ($of, $key) = $t.list; my ($d, $v) = $dv.list;
     EVAL("my class A \{ has {$of}\%.h{$key} is rw is default($d); method vh \{ \%!h.VAR.default \} \}; my \$o = A.new; " ~ hash-life('$o.h', '$o.vh', $k, $v)) eqv ($d, $d, $d + 1, $d, $v, $v, $d, $d, False) };
-law 'a hash with a default and an initial value keeps the value and tells the default', triples-of(@hash-types, @keys, @dv, :n(24)), -> $t, $k, $dv { my ($of, $key) = $t.list; my ($d, $v) = $dv.list;
+law 'a hash with a default and an initial value keeps the value and tells the default', (|(|@hash-types.map({ ($_, 'o', (42, 768)) })), |triples-of(@hash-types, @keys, @dv, :n(24))).List, -> $t, $k, $dv { my ($of, $key) = $t.list; my ($d, $v) = $dv.list;
     EVAL("my class A \{ has {$of}\%.h{$key} is rw is default($d) = $k => $v; method vh \{ \%!h.VAR.default \} \}; my \$o = A.new; my {$of}\%h{$key} is default($d) = $k => $v; (\%h\<$k>, \%h.VAR.default, \%h\<zz>, \$o.h\<$k>, \$o.vh, \$o.h\<zz>)") eqv ($v, $d, $d, $v, $d, $d) };
-law 'a hash with default Nil: its elements can be incremented, reset, deleted', triples-of((('', ''), ('', '{Str:D}'), ('IntOrNil ', ''), ('IntOrNil ', '{Str:D}')).List, @keys, @ints, :n(20)), -> $t, $k, $v { my ($of, $key) = $t.list; my $type = "my subset IntOrNil where \{ \$_ ~~ Int || \$_ =:= Nil || \$_ === Nil \}; ";
+law 'a hash with default Nil: its elements can be incremented, reset, deleted', (|(|(('', ''), ('', '{Str:D}'), ('IntOrNil ', ''), ('IntOrNil ', '{Str:D}')).map({ ($_, 'o', 353) })), |triples-of((('', ''), ('', '{Str:D}'), ('IntOrNil ', ''), ('IntOrNil ', '{Str:D}')).List, @keys, @ints, :n(20))).List, -> $t, $k, $v { my ($of, $key) = $t.list; my $type = "my subset IntOrNil where \{ \$_ ~~ Int || \$_ =:= Nil || \$_ === Nil \}; ";
     EVAL("{$type}my {$of}\%h{$key} is default(Nil); my {$of}\%i{$key} is default(Nil) = $k => $v; my \@r = \%h.VAR.default === Nil, do \{ \%h\<$k>++; \%h\<$k><> \}, do \{ \%h\<$k> = Nil; \%h\<$k> === Nil \}, (\%h\<zz>:delete) === Nil, \%i\<$k>, \%i.VAR.default === Nil; \@r") eqv [True, 1, True, True, $v, True] };
 
 # ---- the default and the type ----

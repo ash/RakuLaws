@@ -1,0 +1,125 @@
+S12-introspection/WHAT.t
+  13,15,16,18,19: S12-introspection/introspection.raku#6
+  24,25,27,28: S12-introspection/more.raku#2
+  33,34,36,37: S12-introspection/details.raku#1 S12-introspection/introspection.raku#7
+  42,44,45,47,48: S12-introspection/introspection.raku#6
+  53,55,56,58,59: S12-introspection/more.raku#1
+  64,65: S12-introspection/introspection.raku#6
+  70,71: S12-introspection/more.raku#1
+  76: S12-introspection/details.raku#22
+  77: S12-introspection/introspection.raku#6
+  79: S12-introspection/details.raku#22
+  80: S12-introspection/introspection.raku#6
+  85,86,88,89: S12-introspection/details.raku#1 S12-introspection/introspection.raku#7
+  94,95: S12-introspection/more.raku#3
+
+S12-introspection/attributes.t
+  24: S12-introspection/introspection.raku#8
+  26,27,28: S12-introspection/introspection.raku#9 S12-introspection/details.raku#11
+  29: S12-introspection/details.raku#10
+  30,31,33,34,35: S12-introspection/introspection.raku#9 S12-introspection/details.raku#11
+  36,37: S12-introspection/details.raku#10
+  40,41,42: S12-introspection/introspection.raku#9 S12-introspection/details.raku#11
+  43,44: S12-introspection/details.raku#10
+  46,47: S12-introspection/introspection.raku#9 S12-introspection/details.raku#11
+  50,51: S12-introspection/introspection.raku#8
+  56,57,58,59,60: S12-introspection/one-engine.raku#1
+  66: S12-introspection/introspection.raku#9 S12-introspection/details.raku#11
+  67,68,69: S12-introspection/introspection.raku#10
+  75,76: S12-introspection/details.raku#12
+  84,86: S12-introspection/introspection.raku#9 S12-introspection/details.raku#11
+  95,96,97: S12-introspection/details.raku#13
+  106: S12-introspection/more.raku#4
+  109: S12-introspection/details.raku#14
+  128,129,130,131,132,133: S12-introspection/details.raku#15
+
+S12-introspection/can.t
+  13,14,15,16,17,18,19,20,29,30,31,32,33: S12-introspection/details.raku#8
+  36,38,47,48: S12-introspection/details.raku#24
+  58: S12-class/mro.raku#8
+  59,76,77: S12-introspection/details.raku#24
+  87: S12-class/mro.raku#8
+  88: S12-introspection/details.raku#24
+  92: S12-introspection/details.raku#9
+  100: S12-introspection/introspection.raku#14
+  109,110,114,115: S12-introspection/introspection.raku#16
+
+S12-introspection/definite.t
+  13: S12-introspection/introspection.raku#3
+  14: S12-introspection/introspection.raku#2
+  17,19: S12-introspection/details.raku#2
+  24: S12-introspection/introspection.raku#2
+  25: S12-introspection/details.raku#23
+  27: S12-introspection/details.raku#2
+
+S12-introspection/meta-class.t
+  19: S12-introspection/details.raku#8
+  20: S12-introspection/details.raku#25
+  21: S12-introspection/details.raku#8
+  22: S12-introspection/details.raku#25
+  23: S12-introspection/introspection.raku#4
+  25: S12-introspection/details.raku#4
+  29,30,31: S12-introspection/introspection.raku#17
+  32: S12-introspection/details.raku#3
+  36,37,38: S12-introspection/more.raku#5
+  44,45: S12-introspection/details.raku#5
+  50,54: S12-introspection/details.raku#4
+  59: S12-introspection/details.raku#6
+  68: S12-introspection/details.raku#7
+  75: S12-class/open.raku#9
+  78,80: S12-introspection/details.raku#8
+
+S12-introspection/methods.t
+  35,38: S12-introspection/details.raku#26
+  41: S12-introspection/introspection.raku#11
+  42,43,44,45: S12-introspection/details.raku#16
+  46: S12-introspection/introspection.raku#11
+  49: S12-introspection/details.raku#26
+  50,51,52,53: S12-introspection/details.raku#16
+  54: S12-introspection/details.raku#26
+  57: S12-introspection/introspection.raku#11
+  62: S12-introspection/details.raku#16
+  65,68,69,72: S12-introspection/introspection.raku#11
+  73,76: S12-introspection/details.raku#26
+  77: S12-introspection/details.raku#16
+  78: S12-introspection/details.raku#26
+  85,86,89,90,91,92,93,94: S12-introspection/one-engine.raku#2
+  98,100,103,105,107,108,110,111: S12-introspection/more.raku#9
+  124,125,126: S12-introspection/details.raku#26
+  131,133: S12-introspection/one-engine.raku#3
+  138,139: S12-introspection/introspection.raku#11
+  144,145: S12-introspection/one-engine.raku#3
+  150,151,152,153,154,155,157: S12-introspection/details.raku#17
+  164: S12-introspection/more.raku#10
+
+S12-introspection/parents.t
+  19,20,21: S12-class/mro.raku#3
+  24,25,26: S12-class/mro.raku#16
+  29: S12-class/mro.raku#3
+  31,33,35: S12-class/mro.raku#16
+  38,39,40,41,42,43,46,47,48,49: S12-class/mro.raku#3
+  52,53,54,55,56,57,60,61,62,63: S12-class/mro.raku#16
+  66,67: S12-class/mro.raku#3
+  70,71: S12-class/mro.raku#16
+  74,75,76: S12-class/mro.raku#3
+  79,80,81: S12-class/mro.raku#16
+  84,85,86,92,96,97,98,99: S12-introspection/more.raku#6,#7
+  104,105,106,107,110,111,112,113: S12-class/mro.raku#17
+  116,118,120: S12-introspection/more.raku#8
+
+S12-introspection/roles.t
+  21,22,25,26,29,31,32,33,49,50,51,52,53,58,59: S12-introspection/details.raku#18 S12-introspection/introspection.raku#18
+
+S12-introspection/walk.t
+  60,62,64: S12-introspection/walk.raku#1 S12-introspection/details.raku#20
+  71,78,85,92,99: S12-introspection/walk.raku#6
+  106,113,120: S12-introspection/walk.raku#3 S12-introspection/details.raku#19
+  127,128,130,131: S12-introspection/walk.raku#1 S12-introspection/details.raku#20
+  137: S12-introspection/details.raku#20
+  143: S12-introspection/details.raku#19
+  144,145,146,147,148: S12-introspection/walk.raku#10
+  149: S12-introspection/walk.raku#11
+  155,157,158,159: S12-introspection/walk.raku#7
+  166: S12-introspection/details.raku#21
+  190,192: S12-introspection/walk.raku#8
+  226,227: S12-introspection/walk.raku#9

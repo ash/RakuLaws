@@ -61,7 +61,7 @@ law 'index of several needles with the adverbs', (^200).map({ my $x = one-of(@ha
     $x.index($l, |c) === first && $M.index($l, |c) === first && index($x, $l, |c) === first && index($M, $l, |c) === first };
 
 # A junction is searched state by state.
-law 'a search in a junction is the junction of the searches', triples-of(strings(:n(30)), strings(:n(30)), ('l', 'a', 'o', ' ')), -> $x, $y, $n { my $j = $x | $y; my ($a, $b) = ($x, $y).map({ .index($n) // -1 });
+law 'a search in a junction is the junction of the searches', (|(('Hello', 'World', 'l'),), |triples-of(strings(:n(30)), strings(:n(30)), ('l', 'a', 'o', ' '))).List, -> $x, $y, $n { my $j = $x | $y; my ($a, $b) = ($x, $y).map({ .index($n) // -1 });
     ('states' => !($x.contains($n) && $y.contains($n)) || so(index($j, $n) == $a) && so(index($j, $n) == $b) && so($j.index($n) == $a) && so($j.index($n) == $b) && !so($j.index($n) == -5),
      'all' => so(($x & $y).contains($n)) === ($x.contains($n) && $y.contains($n)), 'none' => so(none($x, $y).contains($n)) === !($x.contains($n) || $y.contains($n))) };
 

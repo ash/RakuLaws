@@ -1,0 +1,260 @@
+S26-documentation/01-delimited.t
+  9,10,11,12,19,20,21,29,30,40,41,42,43,44,53,54,55,56,57,80,81,82,86,89,91,93,105,106,108: S26-documentation/samples.raku#1
+  121,122,123: S26-documentation/shapes.raku#4
+  133: S26-documentation/samples.raku#1
+  135: S26-documentation/samples.raku#20
+
+S26-documentation/02-paragraph.t
+  10,11,12,13,19,20,27,41,42: S26-documentation/samples.raku#2
+  44,45: S26-documentation/shapes.raku#1
+  47,48,67,69,71,73,97: S26-documentation/samples.raku#2
+  98: S26-documentation/shapes.raku#1
+  99,100,104: S26-documentation/samples.raku#2
+  107,108,110,112,113: S26-documentation/shapes.raku#1
+  119: S26-documentation/shapes.raku#12
+
+S26-documentation/03-abbreviated.t
+  8,9,10,15,21,35,36,38,39,41,42,62,64,66,68,70,92: S26-documentation/samples.raku#3
+  93: S26-documentation/shapes.raku#1
+  94,98: S26-documentation/samples.raku#3
+  101,103,105: S26-documentation/shapes.raku#1
+  116,117,118,125,126,127,128: S26-documentation/samples.raku#3
+
+S26-documentation/04-code.t
+  16,17,18: S26-documentation/samples.raku#4,#5
+  40: S26-documentation/shapes.raku#1
+  41,42,43: S26-documentation/samples.raku#4,#5
+  44,45: S26-documentation/shapes.raku#1
+  47,48,50,61,62,63: S26-documentation/samples.raku#4,#5
+  77: S26-documentation/shapes.raku#2
+  78: S26-documentation/samples.raku#4,#5
+  79,80,81,82,83,84: S26-documentation/shapes.raku#2
+  99,100,101,102,104,105,106,107,108,109: S26-documentation/samples.raku#4,#5
+  134: S26-documentation/shapes.raku#1
+  135,136: S26-documentation/samples.raku#4,#5
+  138,139,140: S26-documentation/shapes.raku#1
+  143,144: S26-documentation/samples.raku#4,#5
+  146,147,148,150,151,152: S26-documentation/shapes.raku#1
+  154,155: S26-documentation/samples.raku#4
+  164: S26-documentation/shapes.raku#3
+
+S26-documentation/04a-input-output.t
+  54: S26-documentation/code.raku#13
+
+S26-documentation/05-comment.t
+  18,19,20,27,28,29,43,44,45: S26-documentation/samples.raku#7
+
+S26-documentation/06-lists.t
+  18,20,23,24,25,26,41,43,46,47,48,49,50,51,52,53,66,68,98,99,100,102,104: S26-documentation/samples.raku#8
+
+S26-documentation/07-tables.t
+  15,16,17,19,21,23,33,34,35,36,37,45,46,47,48: S26-documentation/samples.raku#9
+  58,59,60,61,62: S26-documentation/shapes.raku#6
+  71,72,73: S26-documentation/samples.raku#9
+  94,95,96,98,100,102: S26-documentation/shapes.raku#9,#10
+  114: S26-documentation/samples.raku#9
+  115: S26-documentation/shapes.raku#7
+  116,117: S26-documentation/samples.raku#9
+  133: S26-documentation/shapes.raku#9,#10
+  134,135,136: S26-documentation/samples.raku#9
+
+S26-documentation/07a-tables.t
+  28,30,32,33,34,35,46,47,48,67,68,69,70,71,72,83,84,85,86,88,89,90: S26-documentation/samples.raku#10
+  102,103,104,105,107,108,109: S26-documentation/shapes.raku#8
+  119,120,121,122,130,131: S26-documentation/samples.raku#10
+  141,142: S26-documentation/shapes.raku#11
+  161,163,164,166: S26-documentation/samples.raku#11
+  168: S26-documentation/samples.raku#12
+  169,170,171: S26-documentation/samples.raku#11
+  187,189,190,192,193,194,195,196,214,216,217,219,220,221,222,223,242,244,245: S26-documentation/samples.raku#10
+  247,248,249,250,251,252: S26-documentation/shapes.raku#7
+  268,270,271: S26-documentation/samples.raku#10
+  273,274,275,276: S26-documentation/shapes.raku#7
+
+S26-documentation/07b-tables.t
+  33,34: S26-documentation/tables.raku#20
+  35: S26-documentation/tables.raku#21
+  36: S26-documentation/tables.raku#22
+
+S26-documentation/07c-tables.t
+  47: S26-documentation/samples.raku#21
+  48: S26-documentation/shapes.raku#7
+  49,50,53: S26-documentation/samples.raku#21
+  54: S26-documentation/shapes.raku#7
+  55,56: S26-documentation/samples.raku#21
+
+S26-documentation/08-formattingcodes.t
+  10,11,12,18,19,20,21,22,23,24,25,26,27,28,30,31,32,33,34,35,36,44,45,46,47: S26-documentation/samples.raku#13
+  61: S26-documentation/shapes.raku#1
+  62,63,64,66,67,68,69,70,71,77: S26-documentation/samples.raku#13
+  84,86: S26-documentation/samples.raku#14
+  92: S26-documentation/samples.raku#23
+  97,102,107,113,119,125: S26-documentation/samples.raku#13
+
+S26-documentation/09-configuration.t
+  13,14: S26-documentation/samples.raku#27
+  21,22,23,24: S26-documentation/samples.raku#15
+  31,34,35: S26-documentation/samples.raku#16
+  40: S26-documentation/options.raku#1
+  49,50,51,59,60: S26-documentation/samples.raku#15
+  69: S26-documentation/samples.raku#25
+  109,110,111,112: S26-documentation/samples.raku#15
+  113: S26-documentation/options.raku#2
+  116,117,118,119,120,134,135,136: S26-documentation/samples.raku#15
+  137: S26-documentation/options.raku#3
+  138: S26-documentation/samples.raku#15
+  139: S26-documentation/options.raku#3
+  140,142,143,144: S26-documentation/samples.raku#15
+  145: S26-documentation/options.raku#3
+  146: S26-documentation/samples.raku#15
+  148: S26-documentation/options.raku#3
+  149,162,163: S26-documentation/samples.raku#15
+  164,165,166: S26-documentation/options.raku#4,#5
+  168,169: S26-documentation/samples.raku#15
+  170,171,172: S26-documentation/options.raku#4,#5
+  183,184,185,186,187,188,190,191,192,193,194,195: S26-documentation/samples.raku#15
+  206,207,209,210,211,212,213,215,216,217,218,219: S26-documentation/options.raku#7
+  230,232,233,234,235,236,247,249,250,251,258,260,261,262: S26-documentation/options.raku#6
+  275: S26-documentation/options.raku#3
+  276: S26-documentation/samples.raku#15
+  277: S26-documentation/options.raku#3
+  278,286,287,293,294,300,301: S26-documentation/samples.raku#15
+
+S26-documentation/10-doc-cli.t
+  17,26: S26-documentation/doc-cli.raku#6
+
+S26-documentation/12-non-breaking-space.t
+  42: S26-documentation/samples.raku#28,#22
+  43,44: S26-documentation/shapes.raku#5
+  52,64,65,66,67: S26-documentation/samples.raku#22
+
+S26-documentation/14-defn.t
+  18,19,20,21,22,30,31,32,33,42,43,44,45,46,56,57,58,59,68,69,70,71,72,83,84,85,86,87,88,89: S26-documentation/samples.raku#17
+
+S26-documentation/15-numbered-alias.t
+  20,25,30,35,40: S26-documentation/samples.raku#18
+  45,50,55: S26-documentation/samples.raku#19
+  60: S26-documentation/samples.raku#18
+
+S26-documentation/block-leading-user-format.t
+  51: S26-documentation/doc-format.raku#1 S26-documentation/doc-cli.raku#7
+  65: S26-documentation/doc-format.raku#1
+
+S26-documentation/block-leading.t
+  31,42,43,62,63,64,72,77,91,92,93,96,101,111,112,121,122: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13
+  127: S26-documentation/why-more.raku#1
+  185: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13,#14
+  196,197,216,220: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13
+  221,222: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13,#14
+  239,240,241: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13
+  242: S26-documentation/why-more.raku#4
+  248: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13
+  253: S26-documentation/why-more.raku#14
+  254,263,264: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13,#14
+  276: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13
+  277,278: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13,#14
+  284: S26-documentation/why-more.raku#4
+  289: S26-documentation/why-more.raku#4,#5
+  294,299: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13
+  306,314: S26-documentation/variables.raku#1
+  317: S26-documentation/whys.raku#10,#13
+  320: S26-documentation/whys.raku#17
+
+S26-documentation/block-trailing.t
+  28,39,40: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13
+  59,60: S26-documentation/why-more.raku#6,#7
+  61,65,73,88,89: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13
+  90: S26-documentation/why-more.raku#2
+  91,95,100: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13
+  110,111: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13,#14
+  119,120: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13
+  125: S26-documentation/why-more.raku#1
+  180: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13,#14
+  191: S26-documentation/why-more.raku#6,#7
+  192,215,219: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13
+  220,221: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13,#14
+  238: S26-documentation/why-more.raku#6,#7
+  239,240: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13
+  241: S26-documentation/why-more.raku#4
+  247: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13
+  252,253,262,263: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13,#14
+  275: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13
+  276,277: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13,#14
+  283: S26-documentation/why-more.raku#4
+  288: S26-documentation/why-more.raku#4,#5
+  293,298: S26-documentation/whys.raku#1,#2,#3,#8,#9,#10,#11,#12,#13
+  305,313: S26-documentation/variables.raku#2
+  316: S26-documentation/whys.raku#10,#13
+
+S26-documentation/module-comment.t
+  9: S26-documentation/whys.raku#16
+
+S26-documentation/multiline-leading.t
+  24,25,29,30: S26-documentation/whys.raku#14
+
+S26-documentation/multiline-trailing.t
+  15,16: S26-documentation/whys.raku#14
+
+S26-documentation/wacky.t
+  9,12: S26-documentation/why-more.raku#4,#5
+  21,22: S26-documentation/why-more.raku#9,#10
+  28,33,39,46,47: S26-documentation/whys.raku#14
+  56: S26-documentation/why-more.raku#10,#12,#13
+  57: S26-documentation/why-more.raku#9,#10
+  67: S26-documentation/why-more.raku#11
+  76,77: S26-documentation/why-more.raku#10,#12,#13
+  79: S26-documentation/why-more.raku#12,#11
+  89: S26-documentation/why-more.raku#10,#12,#13
+
+S26-documentation/why-both.t
+  30,45,46,47,53,58,70,74,78,84,137,154: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#4,#14
+  155: S26-documentation/why-more.raku#8
+  156: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#4,#14
+  157: S26-documentation/why-more.raku#4,#8
+  184,188,189,190,213,214,215: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#4,#14
+  216: S26-documentation/why-more.raku#4
+  223: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#4,#14
+  229: S26-documentation/why-more.raku#14
+  230,242,243,260,261,262: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#4,#14
+  269: S26-documentation/why-more.raku#4
+  275: S26-documentation/why-more.raku#4,#5
+  281,287: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#4,#14
+  295,304: S26-documentation/variables.raku#3
+  319: S26-documentation/why-more.raku#4,#5
+  321: S26-documentation/whys.raku#7
+
+S26-documentation/why-leading.t
+  29,35,44,45,57,58,59,64,69,83,84,85,88,93,103,104,113,114,119,177,188,189,208,212,213,214,231,232,233: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#14
+  234: S26-documentation/why-more.raku#4
+  240: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#14
+  245: S26-documentation/why-more.raku#14
+  246,255,256,268,269,270: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#14
+  276: S26-documentation/why-more.raku#4
+  281: S26-documentation/why-more.raku#4,#5
+  286,291: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#14
+  298,306: S26-documentation/variables.raku#1
+  312: S26-documentation/why-more.raku#4
+  318: S26-documentation/why-more.raku#4,#5
+  319: S26-documentation/whys.raku#17
+  322: S26-documentation/why-more.raku#3
+
+S26-documentation/why-trailing.t
+  28,34,43,44: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#4,#14
+  56,57: S26-documentation/why-more.raku#6,#7
+  58,62,67,82,83,84,85,89,94,104,105,113,114: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#4,#14
+  119: S26-documentation/why-more.raku#1
+  176: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#4,#14
+  187: S26-documentation/why-more.raku#6,#7
+  188,211,215,216,217: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#4,#14
+  234: S26-documentation/why-more.raku#6,#7
+  235,236: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#4,#14
+  237: S26-documentation/why-more.raku#4
+  243: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#4,#14
+  248: S26-documentation/why-more.raku#14
+  249,258,259,271,272,273: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#4,#14
+  279: S26-documentation/why-more.raku#4
+  284: S26-documentation/why-more.raku#4,#5
+  289,294: S26-documentation/whys.raku#1,#2,#3,#5,#6,#7,#4,#14
+  301,309: S26-documentation/variables.raku#2
+  323: S26-documentation/why-more.raku#4,#5
+  325: S26-documentation/whys.raku#7

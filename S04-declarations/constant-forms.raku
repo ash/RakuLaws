@@ -106,9 +106,9 @@ constant &infix:<`> = &infix:<+>; constant &infix:<×+> = &infix:<*>; constant &
 multi sub infix:<☃>(Int $a, Int $b) { $a * $b }
 constant &infix:<☄> := &infix:<☃>;
 multi sub infix:<☄>(Str $a, Int $b) { $a x $b }
-law 'a constant & is another name for an operator, with its precedence, also in another category', triples-of((1 .. 9).list, (0 .. 9).list, (0 .. 9).list, :n(40)), -> $a, $b, $c {
+law 'a constant & is another name for an operator, with its precedence, also in another category', ((1, 5, 3), (1, 2, 3), |triples-of((1 .. 9).list, (0 .. 9).list, (0 .. 9).list, :n(40))).List, -> $a, $b, $c {
     ('synonym' => equal(($a ` $b), $a + $b), 'precedence' => equal(($a ` $b * $c), $a + $b * $c), 'precedence of two' => equal(($a ` $b ×+ $c), $a + $b * $c), 'prefix made postfix' => ($b)` === ?$b) };
-law 'a multi operator and its other name have the same candidates, also those added later', pairs-of((0 .. 9).list, (0 .. 9).list, :n(30)), -> $a, $b {
+law 'a multi operator and its other name have the same candidates, also those added later', pairs-of((0 .. 9).list, (0 .. 9).list, :n(100)), -> $a, $b {
     ('own name' => equal(($a ☃ $b), $a * $b), 'other name' => equal(($a ☄ $b), $a * $b), 'added by the other name' => same-str(('A' ☄ $b), 'A' x $b) && same-str(('B' ☃ $b), 'B' x $b)) };
 
 # The comment at the head of constant-6.d.t: no container may be left in a constant.

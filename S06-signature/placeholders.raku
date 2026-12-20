@@ -36,7 +36,7 @@ law 'sigils of placeholders are types', @ints.head(20), -> $x {
     ('@' => equal(a([$x, $x]), 2) && throws-a({ a($x) }), '%' => equal(h({ k => $x }), 1) && throws-a({ h($x) }), '&' => equal(c(* + 1), $x + 1) && throws-a({ c($x) })) };
 
 # No signature: what the body uses says what may be passed.
-law 'a sub without a signature takes exactly what its body mentions', (('', 0, 0), ('@_', 1, 0), ('%_', 0, 1), ('@_, %_', 1, 1)), -> $body, $pos, $named {
+law 'a sub without a signature takes exactly what its body mentions', (('', 0, 0), ('@_', 1, 0), ('%_', 0, 1), ('@_, %_', 1, 1), ('"simple"', 0, 0), ('@_[0]', 1, 0), ('%_<bravo>', 0, 1), ('@_[1], %_<delta>', 1, 1)), -> $body, $pos, $named {
     my &f = EVAL 'sub { (' ~ $body ~ ') }';
     ('no arguments' => !exception-of({ f() }).defined, 'a positional' => !exception-of({ f(1) }).defined === ?$pos, 'a name' => !exception-of({ f(:a) }).defined === ?$named,
      'signature' => same-str(&f.signature.raku, ':(' ~ (('*@_' if $pos), ('*%_' if $named)).join(', ') ~ ')'), 'count' => &f.count == ($pos ?? Inf !! 0)) };
@@ -54,8 +54,26 @@ law '%_ holds the names', (^32).list, -> $mask {
     same-str(f(|%( @names.map({ $_ => 1 }) )), @names.join(',')) };
 law '@_ belongs to the innermost block', @lists, -> @l {
     my sub f { return { @_.elems } }
-    equal(f().(|@l), +@l) };
+    my sub joined { return { @_.join } }
+    equal(f().(|@l), +@l) && same-str(joined().(|@l), @l.join) };
 law 'a variable used before the placeholder of its name is an error', ('$a; $^a', 'my $a; $^a', 'my $a = 1; $^a + 1'), -> $body {
     throws-a({ EVAL '{ ' ~ $body ~ ' }(1)' }) };
+
+law 'placeholders of a sub: each has its place by name, in a string and without the ^ afterwards', (('bla',), ('foo',), |<a b>.permutations, |<a b c>.permutations).map(*.List.item).List, -> @p {
+    my @place = @p.map(-> $n { 1 + @p.grep(* lt $n) });
+    my @args = 1 .. @p;
+    my &in-a-string = EVAL 'sub { "' ~ @p.map({ "\$^$_" }).join(' and ') ~ '" }';
+    my &twice = EVAL 'sub { my @seen = ' ~ @p.map({ "\$^$_" }).join(', ') ~ '; @seen.push: ' ~ @p.map({ "\$$_" }).join(', ') ~ '; @seen }';
+    same-str(in-a-string(|@args), @place.join(' and ')) && alike(twice(|@args), [|@place, |@place]) };
+
+law 'a sub with a name and without a signature takes exactly what its body mentions', (('', 0, 0), ('@_', 1, 0), ('%_', 0, 1), ('@_, %_', 1, 1), ('"simple"', 0, 0), ('@_[0]', 1, 0), ('%_<bravo>', 0, 1), ('@_[1], %_<delta>', 1, 1)), -> $body, $pos, $named {
+    my &f = EVAL 'my sub with-name { (' ~ $body ~ ') }; &with-name';
+    ('no arguments' => !exception-of({ f() }).defined, 'a positional' => !exception-of({ f(1) }).defined === ?$pos, 'a name' => !exception-of({ f(:a) }).defined === ?$named,
+     'signature' => same-str(&f.signature.raku, ':(' ~ (('*@_' if $pos), ('*%_' if $named)).join(', ') ~ ')'), 'count' => ?$pos || &f.count == 0) };
+law 'a sub with neither name nor signature takes the positionals its body mentions', (('', 0, 0), ('@_', 1, 0), ('%_', 0, 1), ('@_, %_', 1, 1), ('"simple"', 0, 0), ('@_[0]', 1, 0), ('%_<bravo>', 0, 1), ('@_[1], %_<delta>', 1, 1)), -> $body, $pos, $named {
+    my &f = EVAL 'sub { (' ~ $body ~ ') }';
+    ('no arguments' => !exception-of({ f() }).defined, 'a positional' => ?(!$pos && $named) || !exception-of({ f(1) }).defined === ?$pos, 'signature' => same-str(&f.signature.raku, ':(' ~ (('*@_' if $pos), ('*%_' if $named)).join(', ') ~ ')'), 'count' => ?$pos || &f.count == 0) };
+
+law 'the count of a sub that mentions @_ has no end', ('@_', '@_, %_', '@_[0]', '@_[1], %_<delta>'), -> $body { my &f = EVAL 'my sub with-name { (' ~ $body ~ ') }; &with-name'; my &g = EVAL 'sub { (' ~ $body ~ ') }'; ('with a name' => &f.count == Inf, 'without' => &g.count == Inf, 'arity' => &f.arity == 0 && &g.arity == 0) };
 
 done-laws;

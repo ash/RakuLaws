@@ -25,8 +25,8 @@ law 'e is a term: x + e, e + x, x + e + 0', @r, -> $x { my $v = e;
     ('right' => same($x + e, $x + $v), 'left' => same(e + $x, $v + $x), 'middle' => same($x + e + 0, $x + $v + 0),
      'times' => same(e * $x, $v * $x), 'minus' => same(e - $x, $v - $x)) };
 law 'a constant called as a sub is not declared', <e pi tau>, -> $name {
-    my $r = try EVAL "$name\()"; my $x = $!;
-    my @all = $x ~~ X::Comp::Group ?? flat($x.panic, $x.sorrows.list) !! ($x,);
-    !$r.defined && so @all.grep(X::Undeclared::Symbols | X::Undeclared) };
+    so ("$name\()", "3 + $name\()").map(-> $code { my $r = try EVAL $code; my $x = $!;
+        my @all = $x ~~ X::Comp::Group ?? flat($x.panic, $x.sorrows.list) !! ($x,);
+        !$r.defined && so @all.grep(X::Undeclared::Symbols | X::Undeclared) }).all };
 
 done-laws;

@@ -27,7 +27,7 @@ law 'plain text is itself in every kind of quote', @plain, -> $s {
     ("''" => str-is(EVAL("'$s'"), $s), '""' => str-is(EVAL("\"$s\""), $s), 'q[]' => str-is(EVAL("q[$s]"), $s), 'qq[]' => str-is(EVAL("qq[$s]"), $s),
      'Q[]' => str-is(EVAL("Q[$s]"), $s), 'q{}' => str-is(EVAL('q{' ~ $s ~ '}'), $s), 'q<>' => str-is(EVAL("q<$s>"), $s), 'qq{}' => str-is(EVAL('qq{' ~ $s ~ '}'), $s),
      '‘’' => str-is(EVAL("‘$s’"), $s), '“”' => str-is(EVAL("“$s”"), $s), 'q()' => str-is(EVAL("q ($s)"), $s)) };
-law 'plain text is itself between any non-bracket delimiters', pairs-of(@plain, ('/', '!', '|', ',', '*', '^', '~', '+', '?', ';', '"'), :n(250)), -> $s, $d {
+law 'plain text is itself between any non-bracket delimiters', (|(("two\nlines", ','), ("two\nlines", ';')), |pairs-of(@plain, ('/', '!', '|', ',', '*', '^', '~', '+', '?', ';', '"'), :n(250))).List, -> $s, $d {
     $s.contains($d) || ('q' => str-is(EVAL("q$d$s$d"), $s), 'qq' => str-is(EVAL("qq$d$s$d"), $s), 'Q' => str-is(EVAL("Q$d$s$d"), $s)) };
 law 'spaces between the q and its delimiter are allowed', @plain, -> $s {
     ('q' => str-is(EVAL("q  [$s]"), $s), 'qq' => str-is(EVAL("qq \{$s\}"), $s), 'Q' => str-is(EVAL("Q\t<$s>"), $s)) };
@@ -90,12 +90,12 @@ law 'a sigil with nothing to interpolate is itself', ('@', '%', '&', '@ a', 'a@b
 # ---- words ----
 my @word-lists = lists-of(words-domain(:n(60)), :n(100), :max(6)).grep(*.elems >= 2).list;
 law '<a b c> is the list of its words',             @word-lists, -> $w { alike(EVAL("<$w.join(' ')>"), $w.List) };
-law 'every spelling of the word quote agrees',      @word-lists, -> $w { my $t = $w.join(' '); my $want = $w.List;
+law 'every spelling of the word quote agrees',      (['a', 'q'], |@word-lists).List, -> $w { my $t = $w.join(' '); my $want = $w.List;
     ('qw' => alike(EVAL("qw[$t]"), $want), 'q:w' => alike(EVAL("q:w[$t]"), $want), 'Q:w' => alike(EVAL("Q:w[$t]"), $want), 'qw//' => alike(EVAL("qw/$t/"), $want),
      'q:words' => alike(EVAL("q:words[$t]"), $want), 'qqw' => alike(EVAL("qqw[$t]"), $want), 'qq:w' => alike(EVAL("qq:w[$t]"), $want),
      'qww' => alike(EVAL("qww[$t]"), $want), 'qqww' => alike(EVAL("qqww[$t]"), $want), '«»' => alike(EVAL("«$t»"), $want), '<<>>' => alike(EVAL("<<$t>>"), $want),
      'q:ww' => alike(EVAL("q:ww[$t]"), $want), 'q:quotewords' => alike(EVAL("q:quotewords[$t]"), $want)) };
-law 'one word alone in <> or «» is a Str; in qw[] a list of one', words-domain(:n(60)), -> $w {
+law 'one word alone in <> or «» is a Str; in qw[] a list of one', ('q', |words-domain(:n(60))).List, -> $w {
     ('<>' => str-is(EVAL("<$w>"), $w), '«»' => str-is(EVAL("«$w»"), $w), 'qw' => alike(EVAL("qw[$w]"), ($w,)), 'qqww' => alike(EVAL("qqww[$w]"), ($w,))) };
 law 'a word quote is the .words of the plain quote', @word-lists, -> $w { my $t = $w.join("  \t ");
     alike(EVAL("<$t>"), EVAL("'$t'").words.List) };

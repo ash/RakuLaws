@@ -1,0 +1,57 @@
+S29-context/die.t
+  15: S29-context/die.raku#6
+  17: S29-context/die.raku#1
+  25: S29-context/die.raku#7
+  33: S29-context/die.raku#9,#1
+  36,37,38,39,41: S29-context/die.raku#10
+  42: S29-context/die.raku#19
+  45: S29-context/die.raku#20
+  51: S29-context/die.raku#1
+  53: S29-context/die.raku#8
+  56,63: S29-context/die.raku#22
+  73: no law: [nothing-asked] 42 - 19, a check that the tests before did not run the rest twice; minus has its laws in S03-operators
+  76: S29-context/die.raku#22
+
+S29-context/eval.t
+  22: S29-context/eval.raku#8
+  25: S29-context/eval.raku#1,#31
+  27: S29-context/eval.raku#6,#31
+  30: S29-context/eval.raku#30
+  32: S29-context/eval.raku#15
+  34: S29-context/eval.raku#17
+  37: S29-context/eval.raku#19
+  45,46: S29-context/eval.raku#26,#31
+  54,56: S29-context/eval.raku#26
+  62: S29-context/eval.raku#5,#31
+  64: S02-types/more-types.raku#11
+  68,69,72,73: S29-context/eval.raku#4,#31
+  80: S29-context/eval.raku#13
+  87: S29-context/eval.raku#18
+  92: S29-context/eval.raku#27
+  97: S29-context/eval.raku#28
+  103,104: S29-context/eval.raku#7
+  110: no law: [nothing-asked] asks the compiler's own tree for the package of a unit
+  116: S29-context/eval.raku#5,#31
+  125,126,127: S29-context/eval.raku#20
+  133: S29-context/eval.raku#29
+
+S29-context/evalfile.t
+  18,29: S29-context/eval.raku#21,#31
+  40: S29-context/eval.raku#25
+  52: S29-context/eval.raku#22,#31
+
+S29-context/exit-in-if.t
+  17: S29-context/die.raku#12
+
+S29-context/exit.t
+  9,13,17: S29-context/die.raku#12
+
+S29-context/sleep.t
+  19,21: S29-context/die.raku#14
+  22: no law: [timing] how much longer than asked a sleep may take depends on the machine
+  25,26: S29-context/die.raku#15
+  35,36,39,40,43,44,47,48: S29-context/die.raku#16
+  57,58,59: S29-context/die.raku#17
+  65,66,67: S29-context/die.raku#21
+  69: S29-context/die.raku#18
+  74,75,80: S29-context/die.raku#23,#24

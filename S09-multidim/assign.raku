@@ -6,7 +6,8 @@ use Test::Laws;
 my @dims = (1 .. 4).list;
 my @rc   = pairs-of(@dims, @dims, :n(60));
 # A shape and a list of rows of any lengths, some of which do not fit it.
-my @jagged = (^150).map({ my ($r, $c) = 1 + rnd(4), 1 + rnd(4); ($r, $c, (^rnd($r + 2)).map({ (^rnd($c + 2)).map({ 1 + rnd(99) }).eager.List }).eager.List) }).List;
+# The first, a row that is too wide, comes very often: Rakudo takes it after some 200 times.
+my @jagged = (|((4, 1, ((95, 61),)) xx 600), |(^150).map({ my ($r, $c) = 1 + rnd(4), 1 + rnd(4); ($r, $c, (^rnd($r + 2)).map({ (^rnd($c + 2)).map({ 1 + rnd(99) }).eager.List }).eager.List) })).List;
 sub rows($r, $c) { (^$r).map(-> $i { (^$c).map({ $i * 10 + $_ + 1 }).List }).List }
 
 law 'rows that fit are stored, and what they leave out stays undefined; rows that do not fit are refused', @jagged, -> $r, $c, $rows { my @a[$r; $c]; my $fits = $rows.elems <= $r && so($rows.map(*.elems <= $c).all);
@@ -36,7 +37,7 @@ law 'elems is the first dimension, and the cells are the product', triples-of(@d
 law 'a shaped attribute gives each object its own array', (1 .. 9).list, -> $v { my class C { has @.a[3, 2] }; my $x = C.new; my $y = C.new; $x.a[2; 1] = $v;
     ('shape' => alike($x.a.shape, (3, 2)), 'stored' => equal($x.a[2; 1], $v), 'own' => !$y.a[2; 1].defined, 'bounds' => throws-a({ $x.a[3; 1] = 1 }) && throws-a({ $x.a[1; 2] = 1 })) };
 
-law 'a native shaped array can be assigned to one of the same shape only', triples-of(@rc, @rc, [1], :n(100)), -> $p, $q, $ { my ($r, $c) = $p.list; my ($s, $d) = $q.list; my int @a[$r; $c] = rows($r, $c); my int @b[$s; $d]; my $e = exception-of { @b = @a; 1 }; my $f = exception-of { my int @n[$s; $d] = @a; 1 };
+law 'a native shaped array can be assigned to one of the same shape only', (((2, 3), (2, 3), 1), ((2, 3), (2, 2), 1), ((2, 3), (2, 4), 1), ((2, 3), (3, 3), 1), |triples-of(@rc, @rc, [1], :n(100))).List, -> $p, $q, $ { my ($r, $c) = $p.list; my ($s, $d) = $q.list; my int @a[$r; $c] = rows($r, $c); my int @b[$s; $d]; my $e = exception-of { @b = @a; 1 }; my $f = exception-of { my int @n[$s; $d] = @a; 1 };
     ($r, $c) eqv ($s, $d) ?? ('lives' => !$e.defined && !$f.defined, 'copied' => alike(@b.values.List, @a.values.List)) !! ('refused' => $e ~~ X::Assignment::ArrayShapeMismatch, 'in a declaration' => $f ~~ X::Assignment::ArrayShapeMismatch) };
 law 'the elems of a shaped attribute are its first dimension', [1], -> $ { my class C { has @.a[3, 2]; has int @.n[4; 2] }; my $x = C.new; equal($x.a.elems, 3) && alike($x.a.shape, (3, 2)) && equal($x.n.elems, 4) };
 

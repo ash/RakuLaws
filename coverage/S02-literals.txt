@@ -1,0 +1,373 @@
+S02-literals/adverbs.t
+  8,9,10,11,12,13,18,19,20,21,22: S02-literals/programs.raku#1
+  24: S02-literals/number-forms.raku#24,#13
+  25: S02-literals/number-forms.raku#14
+  29: S02-literals/programs.raku#1
+  33,37,41,42,43,44,45,46,47,48,49,53,55,56,57,58,59: S02-literals/pairs-in-use.raku#1,#2,#4
+  68: S02-literals/programs.raku#1
+  69: S02-literals/pairs-in-use.raku#5
+  74: S02-literals/programs.raku#1
+  81: S02-literals/pairs-in-use.raku#5
+
+S02-literals/allomorphic.t
+  14: S02-literals/programs.raku#19 S02-literals/allomorphic.raku#18
+  21,22,23,25,26: S02-literals/programs.raku#18
+  32,33,34,36,37: S02-literals/allomorph-use.raku#1
+  45,46,47,49,50: S02-literals/programs.raku#18
+  56,57,58,60,61: S02-literals/allomorph-use.raku#1
+  69,70,71,73,74: S02-literals/programs.raku#18
+  80,81,82,84,85: S02-literals/allomorph-use.raku#1
+  93,94,95,97,98: S02-literals/programs.raku#18
+  104,105,106,108,109: S02-literals/allomorph-use.raku#1
+  123,124,132,133: S02-literals/allomorph-use.raku#2
+  143,144,145,155,156,157: S02-literals/allomorph-use.raku#3
+  165,173: S02-literals/programs.raku#20
+  180,181,182,183,184,185: S02-literals/allomorph-use.raku#13
+  191,196: S02-literals/processes.raku#3
+  201: S02-literals/programs.raku#19
+  206,207,208,209: S02-literals/allomorph-use.raku#6,#7
+  233,236,240: S02-literals/programs.raku#21
+  247,249,251,253: S02-literals/allomorph-use.raku#14
+  256: S02-literals/programs.raku#30
+  258,260,262: S02-literals/allomorph-use.raku#14
+  328,333: S02-literals/allomorph-use.raku#15,#16,#17
+  340,341,342: S02-literals/allomorph-use.raku#4
+  351,354,355,358,359,369,372,373,376,377: S02-literals/allomorph-use.raku#18,#19
+  388,392: S02-literals/programs.raku#25
+  394,395,398,399,400,401: S02-literals/allomorph-use.raku#20
+  413,417: S02-literals/programs.raku#25
+  418,419,420,421,422,423,425,426: S02-literals/allomorph-use.raku#21
+  432,433,434: S02-literals/programs.raku#24
+  435,436: S02-literals/allomorph-use.raku#22,#23
+  447,448: S02-literals/programs.raku#23
+  452,453,454,455,456: S02-literals/allomorph-use.raku#24
+  460: S02-literals/programs.raku#26
+  470,471: S02-literals/allomorph-use.raku#25
+
+S02-literals/array-interpolation.t
+  15,17: S02-literals/programs.raku#5
+  18: S02-literals/strings-in-use.raku#5
+  19: S02-literals/programs.raku#5
+  26,28: S02-literals/strings-in-use.raku#6
+  34,36,42,44,50,52: S02-literals/strings-in-use.raku#5
+
+S02-literals/autoref.t
+  25,26,34,35,44,45,46,55,56,65,66,75,76,84,85,93,94,102,103,111,112: S02-literals/programs.raku#3
+  119,120: S02-literals/pairs-in-use.raku#10
+  127,128: S02-literals/programs.raku#3
+  135,142,143: S02-literals/pairs-in-use.raku#10
+  150,151: S02-literals/programs.raku#3
+  158,165,166: S02-literals/pairs-in-use.raku#10
+  173,174: S02-literals/programs.raku#3
+  181: S02-literals/pairs-in-use.raku#10
+  186,190: S02-literals/programs.raku#3
+
+S02-literals/char-by-name.t
+  9,10,11,12: S02-literals/programs.raku#4
+  14,15: S02-literals/strings-in-use.raku#1,#2,#3
+  18,19,22: S02-literals/programs.raku#4
+  25,28: S02-literals/strings-in-use.raku#1,#2,#3
+
+S02-literals/char-by-number.t
+  7,8,10,11,12,13: S02-literals/programs.raku#4
+  14: S02-literals/refused.raku#1
+  17: S02-literals/strings-in-use.raku#1,#2,#3
+  21,22,23,25,26,28,29,30,31: S02-literals/programs.raku#4
+  32: S02-literals/refused.raku#1
+  35: S02-literals/strings-in-use.raku#3
+  39,40,41,43,44,46,47,48,49: S02-literals/programs.raku#4
+  50: S02-literals/refused.raku#1
+  53: S02-literals/strings-in-use.raku#3
+  57,58,59: S02-literals/programs.raku#4
+  65,68: S02-literals/refused.raku#1
+  74,78,79: S02-literals/programs.raku#4
+
+S02-literals/fmt-interpolation.t
+  18,20,25,27,29,30,35,37,46,57,58: S02-literals/programs.raku#5
+
+S02-literals/format.t
+  26: S02-literals/six-e.raku#1
+  27: S02-literals/six-e.raku#2
+  28,29: S02-literals/six-e.raku#3
+  38: S02-literals/six-e.raku#1
+  39: S02-literals/six-e.raku#2
+  40,41: S02-literals/six-e.raku#3
+
+S02-literals/hash-interpolation.t
+  7,8: S02-literals/strings-in-use.raku#7
+  13,14,19,20,26: S02-literals/programs.raku#5
+  27: S02-literals/strings-in-use.raku#7
+  28: S02-literals/programs.raku#5
+  37: S02-literals/strings-in-use.raku#8
+  39: S02-literals/programs.raku#5
+  40,47,48,49,50: S02-literals/strings-in-use.raku#8
+
+S02-literals/heredocs.t
+  23,24,37,49,50,59,60,73,84,93: S02-literals/programs.raku#11
+  103,110: S02-literals/heredoc-forms.raku#4
+  120: S02-literals/programs.raku#11
+  129,136,143: S02-literals/heredoc-forms.raku#1,#3
+  153: S02-literals/heredoc-forms.raku#6,#8
+  165,169,174,179: S02-literals/programs.raku#11
+  188: S02-literals/heredoc-forms.raku#1,#3
+  226,227,235,236,244,245,253,254,263,271,272: S02-literals/heredoc-forms.raku#2
+  287,288,289,300: S02-literals/programs.raku#12
+  305,317,332,338,348: S02-literals/heredoc-forms.raku#9,#10,#11
+
+S02-literals/hex_chars.t
+  15: S02-literals/programs.raku#4
+
+S02-literals/listquote-whitespace.t
+  46,55: S02-literals/programs.raku#9
+  58,62,63: S02-literals/programs.raku#8
+
+S02-literals/listquote.t
+  8: S02-literals/programs.raku#8
+  14: S03-operators/more-operators.raku#9
+  17: S02-literals/pairs-in-use.raku#12
+  20: S02-literals/programs.raku#8
+  22: S02-literals/pairs-in-use.raku#13,#14
+  26: S02-literals/programs.raku#8
+  28,37,41: S02-literals/pairs-in-use.raku#13,#14
+  46: S02-literals/programs.raku#1
+  57,58,59: S02-literals/pairs-in-use.raku#11
+  64,67: S02-literals/refused.raku#1
+  74: S02-literals/programs.raku#8
+  75: S02-literals/refused.raku#1
+  83,85,86,87,88,89,98: S02-literals/programs.raku#8
+
+S02-literals/misc-interpolation.t
+  21,22,23,24,25,26,27,30,31,32,33: S02-literals/programs.raku#5
+  36,37: S02-literals/strings-in-use.raku#9
+  41: S02-literals/strings-in-use.raku#13
+  44,45,47,50,51,52,53,57,58,59,62,64: S02-literals/programs.raku#5
+  65: S02-literals/strings-in-use.raku#12
+  70,71,72,73,74: S02-literals/programs.raku#5
+  75: S02-literals/quote-adverbs.raku#9
+  77: S02-literals/strings-in-use.raku#4
+  80,81: S02-literals/programs.raku#4
+  82: S02-literals/strings-in-use.raku#4
+  83,84: S02-literals/programs.raku#4
+  85,87,88: S02-literals/strings-in-use.raku#4
+  99,101,103: S02-literals/strings-in-use.raku#14,#15
+  112: S02-literals/programs.raku#5
+  116,117: S02-literals/strings-in-use.raku#10
+  122: S02-literals/strings-in-use.raku#9
+  123: S02-literals/programs.raku#5
+
+S02-literals/numeric.t
+  5: S02-literals/programs.raku#13
+  6,7: S02-literals/number-forms.raku#1
+  9: S02-literals/number-forms.raku#2
+  10,11: S02-literals/number-forms.raku#1
+  15,16: S02-literals/programs.raku#13
+  17,18: S02-literals/number-forms.raku#1
+  19: S02-literals/allomorph-use.raku#8,#9
+  22,23: S02-literals/allomorph-use.raku#10
+  25,26: S02-literals/programs.raku#13
+  29,30,32,33: S02-literals/allomorph-use.raku#8,#9
+  37,38,39,40,41: S02-literals/programs.raku#13
+  43,44: S02-literals/number-forms.raku#1
+  45: S02-literals/allomorph-use.raku#11,#12
+  47,48,49,50,51,53,54,55,56,57: S02-literals/programs.raku#13
+  59,60,61,62,63,64,65,67,68: S02-literals/allomorph-use.raku#6
+  72,73,74,75,77,78,79,80: S02-literals/allomorph-use.raku#11,#12
+  84: S02-literals/programs.raku#13
+  89,92,95,98,101,106: S02-literals/number-forms.raku#3,#4
+  110,112,113,114: S02-literals/programs.raku#13
+  116: S02-literals/number-forms.raku#15,#16
+  117: S02-literals/programs.raku#13
+  124,125,126,127,128,129: S02-literals/number-forms.raku#6
+  141,142: S02-literals/programs.raku#17
+  150,151: S02-literals/number-forms.raku#17
+  156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,174,175: S02-literals/number-forms.raku#9,#10,#11,#12
+
+S02-literals/pair-boolean.t
+  23,24,25,26,28,29: S02-literals/programs.raku#1
+
+S02-literals/pairs.t
+  31,32,34,35,37,38,39,40,41,42,43,44,45,50,51,56,57,58,65,66,67: S02-literals/programs.raku#1
+  69,70,71: S02-literals/pairs-in-use.raku#6,#7
+  73,76,79,82,85,88: S02-literals/refused.raku#1
+  91,95,98,101,104: S02-literals/pairs-in-use.raku#6,#7
+  113: S02-literals/programs.raku#1
+  114: S02-literals/refused.raku#1
+  121: S02-literals/pairs-in-use.raku#7
+  128,130: S02-literals/pairs-in-use.raku#9
+  137,146,155: S02-literals/pairs-in-use.raku#7
+  161: S02-literals/programs.raku#1
+  178: S02-literals/refused.raku#1
+  195: S02-literals/programs.raku#2
+
+S02-literals/pod.t
+  11,14: S02-literals/data-block.raku#1
+  21: S02-literals/data-block.raku#2
+  27,28: S02-literals/data-block.raku#3
+  59: S02-literals/pairs-in-use.raku#18
+
+S02-literals/quoting-unicode.t
+  14: S02-literals/programs.raku#6
+  20,26,32,40,43,68: S02-literals/programs.raku#10
+  76,80,84: S02-literals/programs.raku#6
+  89,92: S02-literals/quote-adverbs.raku#21
+  99: S02-literals/programs.raku#6
+  100: S02-literals/quote-adverbs.raku#19
+  103: S02-literals/quote-adverbs.raku#18
+  104: S02-literals/quote-adverbs.raku#19
+  107,109: S02-literals/quote-adverbs.raku#18
+  110: S02-literals/quote-adverbs.raku#19
+  113: S02-literals/quote-adverbs.raku#18
+  114: S02-literals/quote-adverbs.raku#19
+  117,121: S02-literals/quote-adverbs.raku#18
+  122: S02-literals/quote-adverbs.raku#19
+  125,127: S02-literals/quote-adverbs.raku#18
+  128: S02-literals/quote-adverbs.raku#19
+  131: S02-literals/quote-adverbs.raku#18
+  142: S02-literals/quote-adverbs.raku#12
+  143: S02-literals/programs.raku#8
+  145,146,148,149: S02-literals/quote-adverbs.raku#12
+  151: S02-literals/programs.raku#8
+  153,156,158,161,163,166: S02-literals/quote-adverbs.raku#11
+
+S02-literals/quoting.t
+  28,32,33,34,35,39,40,41,42,46,47,48,49,50,54,61,62,68,69,77,78,85,86,94,101,102,108,109,115,116,123,124,130,131,138,139: S02-literals/programs.raku#6
+  147,148,151,152,155,156,159,160: S02-literals/quote-adverbs.raku#9
+  165: S02-literals/programs.raku#6
+  171,172,173,180,181,182,188,189,190,197,198,199: S02-literals/programs.raku#8
+  206,207,208: S02-literals/quote-adverbs.raku#8
+  217,218,220,221,232,233,234,235,237,238,241,242: S02-literals/programs.raku#8
+  246,247,248,249: S02-literals/quote-adverbs.raku#15
+  254,255,261,271,272,273,276,277: S02-literals/programs.raku#8
+  278: S02-literals/quote-adverbs.raku#13
+  284,285,286,287,288,289,290: S02-literals/programs.raku#8
+  291: S02-literals/quote-adverbs.raku#13
+  292: S02-literals/programs.raku#8
+  300,301: S02-literals/programs.raku#6
+  308,311,312,315,319: S02-literals/quote-adverbs.raku#16
+  323,324,326,327: S02-literals/programs.raku#4
+  328: S02-literals/strings-in-use.raku#4
+  329,331,332: S02-literals/programs.raku#4
+  334,335,336: S02-literals/strings-in-use.raku#1,#2,#3
+  341,345: S02-literals/programs.raku#6
+  355,361: S02-literals/programs.raku#11
+  368,372,378,379: S02-literals/programs.raku#6
+  380,381: S02-literals/quote-adverbs.raku#1,#2,#3
+  382: S02-literals/programs.raku#6
+  383: S02-literals/quote-adverbs.raku#1,#2,#3
+  390,397,402,410,417: S02-literals/processes.raku#1
+  427,434,438,445,452,459,463: S02-literals/programs.raku#6
+  471: S02-literals/quote-adverbs.raku#5
+  482,483,484: S02-literals/programs.raku#8
+  485,486,487,488,489,490,491,492,493: S02-literals/quote-adverbs.raku#1,#2,#3
+  498,499: S02-literals/programs.raku#6
+  503,504,505,506,507,508: S02-literals/quote-adverbs.raku#23
+  509,512: S02-literals/quote-adverbs.raku#24
+  519,520,521,524,531: S02-literals/processes.raku#1
+  536,537,543: S02-literals/programs.raku#5
+  547: S02-literals/refused.raku#1
+  552: S02-literals/strings-in-use.raku#9
+  555: S02-literals/programs.raku#8
+  560,563: S02-literals/programs.raku#7
+  569: S02-literals/programs.raku#5
+  574,575,576: S02-literals/strings-in-use.raku#1,#2,#3
+  579: S02-literals/quote-adverbs.raku#22
+  582,583: S02-literals/programs.raku#6
+  590: S02-literals/quote-adverbs.raku#12
+  594,597: S02-literals/heredoc-forms.raku#7
+  616,631,635: S02-literals/heredoc-forms.raku#5
+  643: S02-literals/programs.raku#8
+  649: S02-literals/quote-adverbs.raku#20
+  656,663: S02-literals/processes.raku#2
+  672: S02-literals/quote-adverbs.raku#12
+  673: S02-literals/programs.raku#8
+  674: S02-literals/quote-adverbs.raku#12
+  675: S02-literals/programs.raku#8
+  677,678,679,680,682,683,684,685: S02-literals/quote-adverbs.raku#12
+  687: S02-literals/programs.raku#8
+  689,692,694,697,699,702: S02-literals/quote-adverbs.raku#11
+  708,709,710,711,712,713,714,715: S02-literals/programs.raku#6
+  716: S02-literals/quote-adverbs.raku#7
+  724,725,726,729,730,731,732,733,736,737,738,739,740,742,743,744,745,746,748,749,750,752: S02-literals/quote-adverbs.raku#6
+
+S02-literals/radix.t
+  7: S02-literals/programs.raku#13
+  11,12,13,14: S02-literals/programs.raku#16,#13
+  17: S02-literals/programs.raku#13
+  18,19: S02-literals/programs.raku#16,#13
+  25,26,27,28,30,31,32,33,34: S02-literals/programs.raku#13
+  37: S02-literals/refused.raku#3
+  44,51,58: S02-literals/number-forms.raku#22
+  69,70,71,72,73,74,75,76,77,78,81,82,83,84,85,86,89,90,91,92,93,94,97,98,99,100,101,104,107: S02-literals/programs.raku#16,#13
+  108: S02-literals/number-forms.raku#18
+  111,114,115,119,120,121,122,123,124,125,132,135: S02-literals/programs.raku#13
+  140: S02-literals/programs.raku#15
+  146: S02-literals/programs.raku#13
+  153,154,155,156,157,158,159,160,163,164,165,166,167,170,173,174,175,176,177: S02-literals/programs.raku#16,#13
+  183,184,185,186,187,188,189,190: S02-literals/programs.raku#13
+  196,197,198,199,201: S02-literals/programs.raku#16,#13
+  211,212,213,214: S02-literals/programs.raku#13
+  218: S02-literals/refused.raku#1
+  224,225: S02-literals/programs.raku#13
+  230,232: S02-literals/number-forms.raku#19,#20
+  238,239,241,242: S02-literals/programs.raku#13
+  245,250: S02-literals/number-forms.raku#21
+  263,266: S02-literals/refused.raku#1
+  270: S02-literals/number-forms.raku#5
+  272,275,278: S02-literals/refused.raku#1
+  283: S02-literals/programs.raku#16
+  288,289: S02-literals/refused.raku#1
+  293: S02-literals/number-forms.raku#13
+  299,301,303,305,307,309,311,313,315,317,319,321: S02-literals/refused.raku#4
+  332,334,336,339,341,343,346,348,350: S02-literals/processes.raku#4
+  353: S02-literals/programs.raku#13
+
+S02-literals/string-interpolation.t
+  12,13,14,18,19,20,27,28: S02-literals/programs.raku#5
+  31,45: S02-literals/strings-in-use.raku#11
+  49,50: S02-literals/programs.raku#5
+  56: S02-literals/strings-in-use.raku#13
+  61: S02-literals/programs.raku#4
+  67: S02-literals/strings-in-use.raku#13
+  72: S02-literals/quote-adverbs.raku#14
+  83,87,92,96,100: S02-literals/strings-in-use.raku#16
+  104,105,106,108,109,110,112,113,114: S02-literals/refused.raku#5
+  116,117,118: S02-literals/refused.raku#6
+  126,127,128,129,137,138: S02-literals/refused.raku#5
+  139: S02-literals/refused.raku#6
+
+S02-literals/sub-calls.t
+  14,15,16,17: S02-literals/strings-in-use.raku#17
+  19,20,21,22: S02-literals/programs.raku#27
+  23: S02-literals/strings-in-use.raku#18
+  27,28: S02-literals/strings-in-use.raku#17
+  30: S02-literals/strings-in-use.raku#18
+  33,35: S02-literals/programs.raku#27
+  36,37: S02-literals/strings-in-use.raku#17
+  45: S02-literals/programs.raku#27
+  47,52: S02-literals/strings-in-use.raku#19,#20
+  56: S02-literals/programs.raku#27
+
+S02-literals/subscript.t
+  9: S02-literals/programs.raku#8
+  12: S02-literals/refused.raku#1
+
+S02-literals/types.t
+  7,10: S02-literals/pairs-in-use.raku#16
+  12,15,18: S02-literals/pairs-in-use.raku#17
+  27: S02-literals/programs.raku#27
+  33: S02-literals/refused.raku#1
+
+S02-literals/underscores.t
+  16: S02-literals/programs.raku#13
+  18: S02-literals/refused.raku#2
+  22: S02-literals/number-forms.raku#8
+  26,30,34,38,42,46,50: S02-literals/refused.raku#1
+  54,56,58,60,62,64: S02-literals/programs.raku#13
+  66: S02-literals/number-forms.raku#7
+  69: S02-literals/refused.raku#1
+  72: S02-literals/number-forms.raku#7
+
+S02-literals/version.t
+  4,5,6,7: S02-literals/programs.raku#28
+  8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37: S02-literals/programs.raku#29
+  39,40,41: S02-literals/number-forms.raku#23

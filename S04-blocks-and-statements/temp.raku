@@ -100,4 +100,17 @@ law 'temp on an element deep in a structure restores it, and leaves the rest alo
     ('inside' => $inside === $b, 'after' => $s[1]<key>[1] === $a, 'the rest' => alike($s, ['x', { key => ['y', $a], other => 2 }])) };
 law 'several temps of one variable in one block go back to what it was before them all', pairs-of(@ints, @counts), -> $x, $n { my $v = $x; { temp $v = $x + 1; temp $v = $x + 2; temp $v = $x + $n }; $v === $x };
 
+# The forms of the Roast file, with its values.
+law 'temp inside $( ) belongs to the block around it: variables, arrays, hashes, package variables', ((42, 23), (42, 'not 42'), (0, 1), (-1, Any)), -> $x, $y { my $v = $x; my &get = { $v }; our $pkgvar = $x; my @a = ($x); my %h = k1 => $x; my (@in, $pushed, %in, $out, $same);
+    { @in.push($(temp $v = $y; $v)); @in.push(get()); $same = $(temp $v = $y; $v =:= get()); @in.push($(temp $pkgvar = $y; $pkgvar)) }
+    { $pushed = (temp @a).push(64).clone } ; { (temp %h)<k2> = 5; %in = %h }
+    my $w = $x; try { $out = $(temp $w = $y; $w); die 57 };
+    ('inside' => alike(@in, [$y, $y, $y]), 'the same container' => same($same, True), 'after' => alike($v, $x) && alike(get(), $x) && alike($pkgvar, $x), 'array' => alike($pushed, [$x, 64]) && alike(@a, [$x,]), 'hash' => alike(%in, %(k1 => $x, k2 => 5)) && alike(%h, %(k1 => $x)), 'die' => alike($out, $y) && alike($w, $x)) };
+law 'temp as the last statement of a sub, or under ++, and in subs that call themselves', (0 .. 10).list, -> $limit { my $value = 0; my @seen; my sub once { temp $value = $value + 1 }; my sub again(Int $n) { temp $value = $value + 1; @seen.push: $value; if $n > 0 { again($n - 1) } }; once(); my $first = $value; again($limit);
+    my $c = 1; my $depth = 0; my @up; my sub a { ++temp $c; @up.push: $c; a() if ++$depth <= $limit }; a(); ('once' => same($first, 0), 'again' => same($value, 0) && alike(@seen, [1 .. $limit + 1]), '++temp' => same($c, 1) && alike(@up, [2 .. $limit + 2])) };
+law 'temp on a dynamic variable that is not there: X::Dynamic::NotFound, which names it', [1], -> $ { throws-a({ temp $*foo = 42 }, X::Dynamic::NotFound) && same-str(exception-of({ temp $*foo = 42 }).name, '$*foo') };
+law 'temp leaves a Nil that an array or a hash holds', [1], -> $ { my @a is default(Nil) = Nil; my @c is default(Nil) = Nil; { temp @a }; (my %h is default(Nil))<a> = Nil; (my %d is default(Nil))<a> = Nil; { temp %h };
+    ('array' => alike(@a, @c) && same(@a.elems, 1) && same(@a[0], Nil), 'hash' => alike(%h, %d) && same(%h.elems, 1) && same(%h<a>, Nil)) };
+law 'a method named TEMP is not called by making, copying or reading an object', [1], -> $ { my $ran = 0; my class Weird is Int { method TEMP { $ran++; return { $ran++ } } }; my $a = Weird.new; my $b = $a; my $c = $b + 1; defined($a) && same($c, 1) && same($ran, 0) };
+
 done-laws;

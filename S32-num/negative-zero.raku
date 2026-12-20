@@ -15,7 +15,7 @@ law 'abs of negative zero is positive zero',    [$nz], -> $z { !is-neg-zero($z.a
 law 'sqrt keeps negative zero',                 [$nz], -> $z { is-neg-zero sqrt($z) };
 law 'negative zero survives raku and Str',      [$nz], -> $z { is-neg-zero($z.raku.Num) && is-neg-zero($z.Str.Num) };
 law 'negative zero prints with its sign',       [$nz], -> $z { $z.Str eq '-0' && $z.raku eq '-0e0' };
-law 'a string with a minus sign reads as negative zero', ['-0e0', '−0e0', '-0', '−0', '-0.0e0'], -> $s { is-neg-zero $s.Num };
+law 'a string with a minus sign reads as negative zero', ['-0e0', '−0e0', '-0', '−0', '-0.0e0'], -> $s { is-neg-zero($s.Num) && (!$s.contains('e') || is-neg-zero(val($s)) && is-neg-zero(val(val($s))) && val($s) ~~ NumStr) && is-neg-zero(val(<-0e0>)) && is-neg-zero(val(<−0e0>)) };
 law 'an Int or Rat zero has no sign',           [1], -> $ { !is-neg-zero((-0).Num) && !is-neg-zero((-0.0).Num) };
 
 # IEEE 754 sign rules.

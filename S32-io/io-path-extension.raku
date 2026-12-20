@@ -28,7 +28,7 @@ law 'the extension is what follows the last dot of the basename, or nothing', @f
     ('extension' => same-str($p.extension, $e.elems ?? $e[*-1] !! ''), 'Str' => $p.extension ~~ Str,
      'by hand' => same-str($p.extension, $p.basename.contains('.') ?? $p.basename.split('.')[*-1] !! '')) };
 law 'a dot in a directory name is not an extension', pairs-of(@stems, @exts), -> $stem, $ext { same-str(path("dir.$ext/$stem").extension, '') && same-str(path("dir.$ext/$stem.c").extension, 'c') };
-law ':parts(n) gives the last n extensions, or nothing when there are fewer', @asked, -> $d, $stem, $e, $n, $new { my $p = path($d ~ name($stem, $e));
+law ':parts(n) gives the last n extensions, or nothing when there are fewer', (('a.b/', 'x1', ['', 'gz'], 2, '7z'), |@asked).List, -> $d, $stem, $e, $n, $new { my $p = path($d ~ name($stem, $e));
     same-str($p.extension(:parts($n)), $n <= $e.elems ?? $e[$e.elems - $n .. *].join('.') !! '') };
 law 'extension() is extension(:parts(1))',        @files, -> $d, $stem, $e { my $p = path($d ~ name($stem, $e)); same-str($p.extension, $p.extension(:parts(1))) && same-str($p.extension(:parts(0)), '') };
 law 'a range of parts gives as many as there are, up to its end', @asked, -> $d, $stem, $e, $n, $new { my $p = path($d ~ name($stem, $e)); my $have = $e.elems min $n;

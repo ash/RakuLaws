@@ -64,13 +64,13 @@ law 'literals are taken by native parameters',  (1,), -> $ { my sub i8(int8 $i) 
 my @kinds = (('int', '42'), ('num', '4e2'), ('str', "'s'")).List;
 law 'an int, a num and a str parameter each take only their own kind, native or not', (@kinds X @kinds).map(*.List).List, -> $p, $a { my ($pt, $) = |$p; my ($at, $lit) = |$a; my $fits = $pt eq $at; my $decl = "my sub want($pt \$x) \{ 1 }; ";
     ('native' => (exception-of({ EVAL $decl ~ "my $at \$y = $lit; want(\$y)" }) === Nil) === $fits, 'boxed' => (exception-of({ EVAL $decl ~ "my \$y = $lit; want(\$y)" }) === Nil) === $fits) };
-law 'natives passed to a slurpy, pushed to an array or put in a list are their values', pairs-of((-40 .. 40).list, words-domain(:n(20)), :n(60)), -> $k, $w { my sub slurpy(*@a) { @a.join(' ') }; my int $i = $k; my str $s = $w; my num $n = $k / 2e0; my @j; @j.push($i); @j.push($s); my @l = $i, $s, $n; $i = 99; $s = 'gone';
+law 'natives passed to a slurpy, pushed to an array or put in a list are their values', (|((42, 'roads'),), |pairs-of((-40 .. 40).list, words-domain(:n(20)), :n(60))).List, -> $k, $w { my sub slurpy(*@a) { @a.join(' ') }; my int $i = $k; my str $s = $w; my num $n = $k / 2e0; my @j; @j.push($i); @j.push($s); my @l = $i, $s, $n; $i = 99; $s = 'gone';
     ('slurpy' => same-str(slurpy($i, $s), '99 gone'), 'push' => alike(@j.List, ($k, $w)), 'list' => alike(@l.List, ($k, $w, $k / 2e0))) };
 law 'a method call on a native variable, or on an assignment to one, sees its value', (-40 .. 40).list, -> $k { my int $x = $k; my uint8 $u = $k.abs; my str $s = ~$k; my $g = ($x = $k + 1).gist; same-str($g, ~($k + 1)) && same-str($x.gist, ~($k + 1)) && same($x.succ, $k + 2) && same-str($u.gist, ~$k.abs) && equal($s.chars, $k.Str.chars) };
 
 # Arithmetic with boxed values.
 law 'arithmetic on a uint is not itself unsigned', (0, 1, 5, 2 ** 40).List, -> $v { my uint $x; my uint $y = $v; my uint8 $b = $v min 255; ('never set' => $x + 1 == 1 && $x - 1 == -1, 'below zero' => equal($y - $v - 1, -1) && equal($b - 256, ($v min 255) - 256)) };
-law 'a native and a boxed value of one kind work together', pairs-of((-20 .. 20).list, (-20 .. 20).list, :n(80)), -> $p, $q { my num $n = $p / 2e0; my Num $N = $q / 2e0; my str $s = ~$p; my Str $S = ~$q; my int $i = $p; my Int $I = $q;
+law 'a native and a boxed value of one kind work together', (|((10, 12), (7, 8)), |pairs-of((-20 .. 20).list, (-20 .. 20).list, :n(80))).List, -> $p, $q { my num $n = $p / 2e0; my Num $N = $q / 2e0; my str $s = ~$p; my Str $S = ~$q; my int $i = $p; my Int $I = $q;
     ('num * Num' => equal($n * $N, $p * $q / 4), 'Num * num' => equal($N * $n, $p * $q / 4), 'str ~ Str' => same-str($s ~ $S, "$p$q"), 'Str ~ str' => same-str($S ~ $s, "$q$p"), 'int * Int' => same($i * $I, $p * $q)) };
 law 'adding up an array of num32 with +=',  lists-of((1 .. 40).map(* / 10e0).List, :n(60), :max(6)), -> $l { my num32 @a = $l.list; my num32 $s = 0e0; my num32 $u; for @a { $s += $_; $u += $_ }; near($s + 0e0, $l.sum, :tol(1e-5)) && $u == $s };
 

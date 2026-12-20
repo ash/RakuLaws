@@ -47,7 +47,7 @@ law 'sinh(ix) == i sin(x) and cosh(ix) == cos(x)', @nums, -> $x {
 law 'at the infinities',                   [1], -> $ {
     ('sinh' => sinh(Inf) == Inf && sinh(-Inf) == -Inf, 'cosh' => cosh(Inf) == Inf && cosh(-Inf) == Inf,
      'tanh' => tanh(Inf) == 1 && tanh(-Inf) == -1, 'sech' => sech(Inf) == 0 && sech(-Inf) == 0,
-     'cosech' => cosech(Inf) == 0 && cosech(-Inf) == 0, 'cotanh' => cotanh(Inf) == 1 && cotanh(-Inf) == -1) };
+     'cosech' => cosech(Inf) == 0 && !is-neg-zero(cosech(Inf)) && is-neg-zero(cosech(-Inf)), 'cotanh' => cotanh(Inf) == 1 && cotanh(-Inf) == -1) };
 law 'NaN gives NaN',                       [NaN], -> $x { is-nan(sinh($x)) && is-nan(cosh($x)) && is-nan(tanh($x)) };
 
 law 'the result is a Num for a real argument', @xs, -> $x {
@@ -94,14 +94,15 @@ law 'asinh(y) == log(y + sqrt(y*y + 1))',  @any.grep(* >= 0).list, -> $y { near(
 law 'acosh(y) == log(y + sqrt(y*y - 1))',  @ge1, -> $y { near(acosh($y), log($y + sqrt($y * $y - 1))) };
 law 'atanh(y) == log((1 + y) / (1 - y)) / 2', @unit, -> $y { near(atanh($y), log((1 + $y) / (1 - $y)) / 2) };
 law 'asinh and atanh are odd',             @unit, -> $y { ('asinh' => near(asinh(-$y), -asinh($y)), 'atanh' => near(atanh(-$y), -atanh($y))) };
-law 'asinh(-x) == -asinh(x) for huge x',   (0 .. 40).map({ 10e0 ** $_ }).list, -> $x { equal(asinh(-$x), -asinh($x)) };
+law 'asinh(-x) == -asinh(x) for huge x',   (|(0 .. 41).map({ 10e0 ** $_ }), |(0 .. 41).map({ 10 ** $_ })).List, -> $x { equal(asinh(-$x), -asinh($x)) && equal(-$x.asinh, asinh(-$x)) && equal((-$x).asinh, -$x.asinh) };
 # Over the whole range of Num: no overflow on the way to an answer of ordinary size, no loss of a tiny one.
 my @tiny = (^80).map({ (1 + rnd(9999)) / 10e0 ** (10 + rnd(290)) * (rnd(2) ?? 1 !! -1) }).list;
 my @huge = (^80).map({ (1 + rnd(9999)) * 10e0 ** rnd(300) * (rnd(2) ?? 1 !! -1) }).list;
 law 'asinh is odd over every finite Num',  (flat @tiny, @huge), -> $x { equal(asinh(-$x), -asinh($x)) };
-law 'asinh of a huge number is finite: sign(x) * (log|x| + log 2)', @huge.grep({ .abs > 1e10 }).list, -> $x {
-    near(asinh($x), $x.sign * (log($x.abs) + log(2))) };
-law 'acosh of a huge number is finite: log(x) + log 2', @huge.grep({ $_ > 1e10 }).list, -> $x { near(acosh($x), log($x) + log(2)) };
+# Where x * x is too large for a Num, infinity is right too: Roast (S02-types/num.t) wants it of 1e200 and -1e200.
+law 'asinh of a huge number is sign(x) * (log|x| + log 2), or past 1.3e154 infinite with that sign', (-1e200, 1e200, |@huge.grep({ .abs > 1e10 })).List, -> $x {
+    $x.abs > 1.3e154 && asinh($x) == $x.sign * Inf || near(asinh($x), $x.sign * (log($x.abs) + log(2))) };
+law 'acosh of a huge number is log(x) + log 2, or past 1.3e154 infinite', (1e200, |@huge.grep({ $_ > 1e10 })).List, -> $x { $x > 1.3e154 && acosh($x) == Inf || near(acosh($x), log($x) + log(2)) };
 law 'near zero sinh, tanh, asinh and atanh are x', @tiny, -> $x { my &is-x = -> $v { ($v / $x - 1).abs < 1e-9 };
     ('sinh' => is-x(sinh($x)), 'tanh' => is-x(tanh($x)), 'asinh' => is-x(asinh($x)), 'atanh' => is-x(atanh($x))) };
 law 'asech(y) == acosh(1/y), acosech(y) == asinh(1/y), acotanh(y) == atanh(1/y)', @unit.grep(* > 0).list, -> $y {

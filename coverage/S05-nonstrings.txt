@@ -1,0 +1,4 @@
+S05-nonstrings/basic.t
+  14,15: S32-container/cat.raku#4
+  32,33: no law: [old-form] the test calls cat on a file and <.isa(::Antelope)>, which no engine has, so the file does not compile
+  42: S05-nonstrings/basic.raku#4

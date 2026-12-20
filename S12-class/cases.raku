@@ -1,0 +1,35 @@
+# Laws behind the single cases of roast/S12-class: basic.t, anonymous.t, attributes.t, augment-supersede.t, extending-arrays.t, inheritance.t, instantiate.t,
+# interface-consistency.t, lexical.t, literal.t, magical-vars.t, namespaced.t, open.t, open_closed.t, parent_attributes.t, rw.t, self-inheritance.t and stubs.t
+# Not covered: supersede, use oo, use class and new(Parent{ … }), which no implementation has, and mro-6e.t, which is 6.e.
+use lib $*PROGRAM.parent(2).add('lib').Str;
+use Test::Laws;
+use MONKEY-SEE-NO-EVAL;
+use MONKEY-TYPING;
+
+sub text($v) { $v ~~ Positional ?? $v.map({ text($_) }).join(' ') !! $v.defined ?? ~$v !! $v.^name }
+sub gives($name, @cases) { law $name, @cases, -> $program, $want { my $got = try { text(EVAL($program)) }; same-str($got // "died with {$!.^name}", $want) } }
+# Programs that must be refused: the type of the error (where the compiler has several, one of them), and what its attributes must say.
+sub refuses($name, @cases) { law $name, @cases, -> $program, $type, %has { my $e = exception-of { EVAL $program }; $e = ($e.sorrows.first($type) // $e.panic // $e) if $e ~~ X::Comp::Group; ('type' => $e ~~ $type || Mismatch.new(got => $e.^name, want => $type.^name), |%has.sort.map({ .key => $e ~~ $type && same-str(~($e."{.key}"() // 'nothing'), .value) })) } }
+
+gives 'classes with names in parts', (('my class NFoo::NBar { method baz { return 42 } }; NFoo::NBar.new.baz', '42'), ('my class NA { our class B { method x { 2 }; has $.y = "b"; method z { $!y } }; method x { 1 }; has $.y = "a"; method z { $!y } }; (NA.new.x, NA.new.y, NA.new.z, NA::B.new.x, NA::B.new.y, NA::B.new.z)', '1 a a 2 b b'), ('class NX::Y::Z { }; my \x = NX::Y; class NX::Y { method real { "yep" } }; x.new.real', 'yep'),
+    ('class NOne::Two::Three { }; class NOne::Two { method m { 2 } }; NOne::Two.new.m ~ NOne::Two::Three.new.defined', '2True'), ('BEGIN { class NL1::L2::L3 { }; }; class NL1::L2 { }; NL1::L2.new.defined', 'True'), ('class NT1 { class A { method m { 1 } } }; class NT2 { class A { method m { 2 } } }; NT1::A.m ~ NT2::A.m', '12'), ('my class lowerCase { method UPPERcase { return "works" } }; lowerCase.new.UPPERcase', 'works'), ('class class { method m { 7 } }; class.new.m ~ class.new.isa("class")', '7True'),
+    ('my class NNamed { method m { 3 } }; my $n = ::NNamed; ($n === NNamed) ~ (EVAL "NNamed") .m', 'True3'), ('class NFill::B { ... }; my $r = NFill::B.new.a; class NFill::B { has $.a = 42 }; $r', '42'), ('class X::NCore { ... }; my $r = X::NCore.new.a; class X::NCore { has $.a = 42 }; $r', '42'));
+# Programs that live.
+gives 'anonymous and lexical classes', (('class :: { method foo { 42 }}.foo', '42'), ('my $x = class { method v { 5 } }; $x.v ~ $x.new.v', '55'), ('my class Forest { class Frog { method speak { "ribbit ribbit" } }; has Frog $.frog; method new() { my Frog $frog .= new; self.bless(:$frog) } }; Forest.new.frog.speak', 'ribbit ribbit'), ('my class Cx { multi method y { self.y("void") }
+        multi method y (Str $arg) { $arg }
+    }
+    Cx.new.y', 'void'));
+gives 'a method made by EVAL, by add_method, or by a class in an EVAL', (('my class Ae { EVAL(q[method x { "OH HAI" }]) }; Ae.x', 'OH HAI'), ('Rat.^add_method("law-lol", method ($what) { "lol$what" }); 1.5.law-lol("x")', 'lolx'), ('class evOuter { method foo { EVAL q[class GLOBAL::evo { method bar { self.WHAT.^name } }] } }; evOuter.foo; EVAL(q[evo.new.bar])', 'evo'));
+gives 'HOW and state in a class', (('(class HowA { has $.x }).new.x.HOW.^name.contains("ClassHOW")', 'True'), ('(1/2).numerator.HOW.^name.contains("ClassHOW")', 'True'), ('my class HowB { state $b; method m { $b++; $b } }; HowB.m; HowB.m', '2'), ('my class HowC { state $b = 4; method m { $b } }; HowC.m', '4'));
+gives 'parents', (('my class Pf { method m { 1 } }; my class Pz { also is Pf; method n { 2 } }; (Pz ~~ Pf, Pz.new.isa(Pf), Pz.new.isa(Pz), Pz.new.m, Pz.new.n)', 'True True True 1 2'), ('my class Pmy::A { method m { 6 } }; our class Pour::B is Pmy::A { }; (Pour::B.^mro[0] === Pour::B, Pour::B.^mro[1] === Pmy::A, Pour::B.m)', 'True True 6'),
+    ('my class Pc { has @.x = <a b c>; method y($i) { return @.x[$i] } }; my class Pd is Pc { method z($i) { return $.y($i) } }; Pd.new.z(1)', 'b'), ('my class Pe { has $.x is rw; method boo { $.x } }; my class Pg is Pe { method set($v) { $.x = $v } }; my $u = Pg.new(x => 12); my $w = $u.boo; $u.set(9); ($w, $u.boo, $u.x)', '12 9 9'));
+gives 'attributes: a where that is a value, .= new of a long type', (('my class Wa { has $.x where 1 }; Wa.new(x => 1).x', '1'), ('my class Wb::Bar { method m { 4 } }; my class { has Wb::Bar $.a .= new }.new.a.m', '4'), ('my class Wc::Bar { }; my class { has Wc::Bar $.a .= new }.new.a ~~ Wc::Bar:D', 'True'));
+gives 'augment: a class with a role, a class in a class, a class of a program', (('use MONKEY-TYPING; role AuR { has $.counter = 3 }; class AuC does AuR { has $.saloon = 4 }; augment class AuC { method snug() { $!saloon } }; AuC.new.snug ~ AuC.new.counter', '43'), ('use MONKEY; class AuA { class B { method o { 1 } } }; augment class AuA { augment class B { method m { 8 } } }; AuA::B.m ~ AuA::B.o', '81'), ('use MONKEY-TYPING; class AuQ { multi method a() { } }; augment class AuQ { multi method a() { } }; AuQ.^lookup("a").candidates.elems', '2'), ('use MONKEY-TYPING; class AuM { multi method a(Int) { "int" } }; augment class AuM { multi method a(Str) { "str" } }; AuM.a("x") ~ AuM.a(1)', 'strint'));
+my %none;
+refuses 'what augment refuses', (('use MONKEY-TYPING; augment class NonExistent { }', Exception, %none), ('class AuN1 { method foo() { 3 } }; augment class AuN1 { method foo() { 3 } }', X::Syntax::Augment::WithoutMonkeyTyping, %none), ('use MONKEY-TYPING; class AuN2 { }; augment class AuN2:D { }', X::Syntax::Augment::Adverb, %none), ('use MONKEY-TYPING; class AuN3 { }; augment class AuN3:auth<random_auth> { }', X::Syntax::Augment::Adverb, %none), ('use MONKEY-TYPING; augment role NonExistentR { }', Exception, %none));
+
+# What is refused.
+refuses 'classes and roles that stand on themselves, on nothing or on a stub', (('my class RfF { also is RfF }', Exception, %none), ('my class RfG is RfG { }', X::Inheritance::SelfInherit, { name => 'RfG' }), ('role RfA does RfA { }; 1', X::InvalidType, %none), ('my class RfB { ... }; my class RfC is RfB { }', X::Inheritance::NotComposed, { child-name => 'RfC', parent-name => 'RfB' }),
+    ('my class RfD is ::Nowhere { }', X::Inheritance::UnknownParent, %none), ('my class X is nosuchtrait { }', X::Inheritance::UnknownParent, { child => 'X', parent => 'nosuchtrait' }), ('my class RfE is closed { }', Exception, %none), ('my class RfH is final { }', Exception, %none));
+refuses 'names that are not there, twice there, or not to be changed', (('anon class AnC { }; AnC.WHAT', X::Undeclared::Symbols, %none), ('my class RfSelf { method f { self = 5 } }; RfSelf.new.f', X::Assignment::RO, %none), ('class RfO::T { }; class RfO::T { }', X::Redeclaration, %none), ('my $x; $x ~~ NonExistingClassName', X::Undeclared::Symbols, %none));
+done-laws;

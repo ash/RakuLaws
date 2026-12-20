@@ -40,7 +40,7 @@ law 'comments, Pod and quotes that do not end', (('#`', 'X::Syntax::Comment::Emb
 law 'a bracket of one\'s own that is not closed: the goal and the operator are named', (<⟨ ⟩>, <⸢ ⸣>, <⟦ ⟧>).map(-> ($l, $r) { |(("multi sub postcircumfix:«$l $r»(\$foo, \$a) \{ \$a }; my \$a; \$a{$l}5;", 'X::Comp::FailGoal', dba => "postcircumfix:sym<$l $r>", goal => "'$r'"), ("multi sub circumfix:«$l $r»(\$a) \{ \$a }; {$l}5;", 'X::Comp::FailGoal', dba => "circumfix:sym<$l $r>")) }).List, &refused;
 law 'what fails at BEGIN time is a compile error that holds its exception', (|('oh noes!', 'another').map(-> $m { ("BEGIN \{ die '$m' }", 'X::Comp::BeginTime', exception => { .message eq $m }) }), ('my class Polar { proto method new(|) { * }; multi method new(Real \mag, Real \theta) { } }; constant P = Polar.new(0e0);', 'X::Comp::BeginTime', exception => ::('X::Multi::NoMatch'))), &refused;
 our $ran = 0;
-law 'a program that does not compile does not run any of it', ('$ran = 1; say', '$ran = 1; foo(', '$ran = 1; nosuch()', '$ran = 1; my $x = 1 2', '$ran = 1; {'), -> $code { $ran = 0; throws-a({ EVAL $code }, X::Comp) && equal($ran, 0) };
+law 'a program that does not compile does not run any of it', ('$ran = 1; say', '$ran = 1; foo(', '$ran = 1; nosuch()', '$ran = 1; my $x = 1 2', '$ran = 1; {', '$*foo = 1; say', '$*foo = 1; nosuch()'), -> $code { $ran = 0; my $*foo = 0; throws-a({ EVAL $code }, X::Comp) && equal($ran, 0) && equal($*foo, 0) };
 law 'where Roast wants another exception than Rakudo gives', (('if True if { };', 'X::Syntax::Missing', what => 'block'), ('$] = 1', 'X::Syntax::Confused'), ('(List)[0] := 1', 'X::Bind'), ('(Int)[0] := 1', 'X::Bind')), &refused;
 
 done-laws;

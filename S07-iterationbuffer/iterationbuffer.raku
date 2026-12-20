@@ -36,4 +36,12 @@ law 'push-all and push-exactly of an iterator fill a buffer', pairs-of(@lists, (
 law 'clearing a buffer leaves the one that was appended or prepended to it', @two, -> $x, $y { my $a = buffer($x); my $b = buffer($y); $a.append($b); $a.clear; my $c = buffer($x); my $d = buffer($y); $c.prepend($d); $c.clear;
     ('cleared' => equal($a.elems, 0) && equal($c.elems, 0), 'appended' => alike($b.List, $y.List), 'prepended' => alike($d.List, $y.List)) };
 
+law 'one buffer through push, unshift, BIND-POS, append, prepend and clear: what each returns, and the buffer after each', [1], -> $ {
+    my $ib := IterationBuffer.new; my $ib2 := IterationBuffer.new(<a b c>); my @all = 'a', 'b', 'c', 666, 42, 137, 'a', 'b', 'c';
+    sub is-now(*@want) { equal($ib.elems, @want.elems) && alike($ib.List, @want.List) && alike((^@want).map({ $ib.AT-POS($_) }).List, @want.List) && alike($ib2.List, <a b c>) && equal($ib2.elems, 3) }
+    ('new' => $ib ~~ IterationBuffer && equal($ib.elems, 0) && $ib.AT-POS(0) =:= Mu,
+     'push' => same($ib.push(42), 42) && is-now(42), 'unshift' => same($ib.unshift(666), 666) && is-now(666, 42), 'BIND-POS' => same($ib.BIND-POS(2, 137), 137) && is-now(666, 42, 137),
+     'List, Slip, Seq' => $ib.List.WHAT === List && $ib.Slip.WHAT === Slip && $ib.Seq.WHAT === Seq && alike($ib.Slip.List, (666, 42, 137)) && alike($ib.Seq.List, (666, 42, 137)),
+     'append' => $ib.append($ib2) =:= $ib && is-now(|@all[3 .. *]), 'prepend' => $ib.prepend($ib2) =:= $ib && is-now(|@all), 'clear' => $ib.clear === Nil && is-now()) };
+
 done-laws;

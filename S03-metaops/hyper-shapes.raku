@@ -44,12 +44,12 @@ law 'an endless list fits itself to a finite one when its side may, and is refus
     sub refused(&code, $side) { my $x = exception-of(&code); $x ~~ X::HyperOp::Infinite && $x.side eq $side || Mismatch.new(got => $x, want => $side) }
     ('left' => $way eq '««' ?? alike(op($e.value.(), $l.List).List, $want) !! refused({ op($e.value.(), $l.List) }, 'left'), 'right' => $way eq '»»' ?? alike(op($l.List, $e.value.()).List, $want) !! refused({ op($l.List, $e.value.()) }, 'right'),
      'both' => refused({ op($e.value.(), $e.value.()) }, 'both')) };
-law 'a list that ends in * goes on with its last element', pairs-of(int-lists(:n(60), :max(5)).grep(*.elems).List, int-lists(:n(60), :max(5)).grep(*.elems).List), -> $p, $q { my $pl := $p.List; my $ql := $q.List;
-    sub at($l, $i) { $l[min($i, $l.end)] }; sub joined($n) { (^$n).map({ at($p, $_) ~ at($q, $_) }).List }
+law 'a list that ends in * goes on with its last element', (|((<A B C D E>, (1, 2, 3)), ((1, 2, 3), <A B C D E>), ((1, 2), (4, 5)), ((1, 2), (4, 5, 6)), (<a b c d>, ('x', 'z')), ((1, 2, 3), (10, 20, 30, 40, 50)), ((2, 10), (3, 4, 5))), |pairs-of(int-lists(:n(60), :max(5)).grep(*.elems).List, int-lists(:n(60), :max(5)).grep(*.elems).List)).List, -> $p, $q { my $pl := $p.List; my $ql := $q.List; my $sums = so (|$p, |$q).all ~~ Int;
+    sub at($l, $i) { $l[min($i, $l.end)] }; sub times($a, $b) { my $s = 0; $s = $s + $a for ^$b.abs; $b < 0 ?? -$s !! $s }; sub joined($n) { (^$n).map({ (at($p, $_), at($q, $_)).join }).List }
     ('p »~» q*' => alike(($pl »~» (|$q, *)).List, joined(+$p)), 'p «~» q*' => +$p < +$q || alike(($pl «~» (|$q, *)).List, joined(+$p)), 'p* «~« q' => alike(((|$p, *) «~« $ql).List, joined(+$q)), 'p* «~» q' => +$q < +$p || alike(((|$p, *) «~» $ql).List, joined(+$q)),
      'p* «~» q*' => alike(((|$p, *) «~» (|$q, *)).List, joined(max(+$p, +$q))), 'p Z q*' => alike(($pl Z (|$q, *)).List, (^$p).map({ ($p[$_], at($q, $_)) }).List), 'p* Z q' => alike(((|$p, *) Z $ql).List, (^$q).map({ (at($p, $_), $q[$_]) }).List),
-     'p Z~ q*' => alike(($pl Z~ (|$q, *)).List, joined(+$p)), 'p* Z+ q' => alike(((|$p, *) Z+ $ql).List, (^$q).map({ at($p, $_) + $q[$_] }).List),
-     'p* Z q*' => alike(((|$p, *) Z (|$q, *)).head(9).List, (^9).map({ (at($p, $_), at($q, $_)) }).List), 'p* Z* q*' => alike(((|$p, *) Z* (|$q, *)).head(9).List, (^9).map({ at($p, $_) * at($q, $_) }).List)) };
+     'p Z~ q*' => alike(($pl Z~ (|$q, *)).List, joined(+$p)), 'p* Z+ q' => !$sums || alike(((|$p, *) Z+ $ql).List, (^$q).map({ at($p, $_) - -$q[$_] }).List),
+     'p* Z q*' => alike(((|$p, *) Z (|$q, *)).head(9).List, (^9).map({ (at($p, $_), at($q, $_)) }).List), 'p* Z* q*' => !$sums || alike(((|$p, *) Z* (|$q, *)).head(9).List, (^9).map({ times(at($p, $_), at($q, $_)) }).List)) };
 
 # deepmap: the same way down, with a function.
 sub deep($v, &f) { $v ~~ Associative ?? %($v.map({ .key => deep(.value, &f) })) !! $v ~~ Positional ?? [$v.map({ deep($_, &f) })] !! f($v) }
@@ -65,7 +65,7 @@ law 'on a list of pairs it works on the values, and on a Map too, which stays a 
      'Map method' => alike($map>>.Str, Map.new(@p.map({ .key => .value.Str }))) && $map».Str.WHAT === Map) };
 law 'on a typed array the result is an array of that type when the values fit, else a List', pairs-of(int-lists(:n(40)).grep(*.elems).List, (1 .. 9).list), -> $l, $x { my Int @a = $l.list; my Int @want = $l.map(* * $x); my $r = @a >>*>> $x; my $q = @a >>/>> 4;
     ('fits' => alike($r, @want) && $r.of === Int, 'does not fit' => alike($q, $l.map(* / 4).List)) };
-law 'a hyper assignment to a list of variables assigns each one', triples-of(words-domain(:n(40)), words-domain(:n(40)), words-domain(:n(40))), -> $x, $y, $z { my ($a, $b, $c) = $x, $y, $z; my @r = ($a, $b, $c) »~=» ('p', 'q'); my @want = $x ~ 'p', $y ~ 'q', $z ~ 'p'; alike(@r, @want) && alike([$a, $b, $c], @want) };
+law 'a hyper assignment to a list of variables assigns each one', (|(('apple', 'blueberry', 'cherry'),), |triples-of(words-domain(:n(40)), words-domain(:n(40)), words-domain(:n(40)))).List, -> $x, $y, $z { my ($a, $b, $c) = $x, $y, $z; my @r = ($a, $b, $c) »~=» ('p', 'q'); my @want = ($x, 'p').join, ($y, 'q').join, ($z, 'p').join; alike(@r, @want) && alike([$a, $b, $c], @want) };
 law 'a hyper junction operator gives a junction for each pair', pairs-of(int-lists(:n(60)).grep(*.elems == 3).List, int-lists(:n(60)).grep(*.elems == 3).List), -> $p, $q { my @a = $p.list; my @b = $q.list; my $or := @a »|« @b; my $and := @a >>&<< @b;
     ?(@a »|« @b) && ?(@a >>|<< @b) && ?(@a »&« @b) && ?(@a >>&<< @b) && equal($or.elems, 3) && equal($and.elems, 3) && so((^3).map(-> $i { (so($or[$i] == 1) === (@a[$i] == 1 || @b[$i] == 1)) && (so($and[$i] == 1) === (@a[$i] == 1 && @b[$i] == 1)) }).all) };
 

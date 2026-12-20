@@ -1,0 +1,211 @@
+S12-class/anonymous.t
+  10,11: S12-class/basic.raku#13
+  13: S12-class/inside.raku#19
+  18,19,24,28,32,33,36,44,45: S12-class/basic.raku#13
+  61,62,64,65: S12-class/basic.raku#15
+  69: S12-class/cases.raku#10
+  74: S12-class/basic.raku#14
+
+S12-class/attributes-required.t
+  9,12,19: S12-class/basic.raku#16
+  26,29: S12-class/basic.raku#18
+  34: S12-class/basic.raku#16
+  46,51: S12-class/inside.raku#1
+  59,62,64: S12-class/basic.raku#17
+  66,68: S12-class/inside.raku#3
+  77,80,82: S12-class/basic.raku#17
+  84,86: S12-class/inside.raku#3
+  98: S12-class/inside.raku#1,#2
+
+S12-class/attributes.t
+  15: S12-attributes/attributes.raku#4
+  17,19: S12-class/inside.raku#4
+  30: S12-class/inside.raku#5
+  51,52: S12-attributes/more.raku#16
+  53: S12-class/inside.raku#5
+  54,55: S12-attributes/more.raku#16
+  65,67,69,71,81,83,84,86,87,89: S12-attributes/more.raku#17
+  101: S12-attributes/attributes.raku#7
+  106: S12-class/more.raku#14
+  118: S12-class/basic.raku#20 S12-class/cases.raku#6
+  123,125,131: S12-class/cases.raku#4
+  142,143,144,145,151,152,153: S12-class/inside.raku#6
+  164,171: S12-class/basic.raku#19 S12-class/cases.raku#6
+  180,181: S12-class/inside.raku#7
+  187,191: S12-class/inside.raku#8
+  201: S12-class/basic.raku#20 S12-class/cases.raku#6
+  218,219,221,222,223: S12-class/more.raku#7
+
+S12-class/augment-supersede.t
+  17,18: S12-class/open.raku#8
+  20: S12-class/cases.raku#8
+  28: S12-class/inside.raku#16
+  36: S12-class/more.raku#11
+  40: S12-class/cases.raku#8
+  46: S12-class/cases.raku#7
+  65,66: S12-class/one-engine.raku#1
+  71: S12-class/cases.raku#7
+  86: S12-class/open.raku#2
+  96,102: S12-class/more.raku#3
+  105: S12-class/cases.raku#7
+  112: S12-class/open.raku#5
+
+S12-class/basic.t
+  14: S12-class/basic.raku#1
+  15: S12-class/more.raku#1
+  18,23: S12-class/basic.raku#3
+  24: S12-class/more.raku#1
+  25,26: S12-class/basic.raku#3
+  30: S12-class/more.raku#6
+  34: S12-class/basic.raku#3
+  36: S12-class/more.raku#17
+  37: S12-class/basic.raku#3
+  42,44,45: S12-class/more.raku#16
+  51,54,55,56,57: S12-class/mro.raku#4
+  61,62,63,64: S12-class/more.raku#6
+  70,72,73: S12-class/cases.raku#5
+  84: S12-class/cases.raku#1
+  88: S12-class/inside.raku#14
+  95: S12-class/cases.raku#1
+  96: S12-class/cases.raku#10
+  98: S12-class/cases.raku#1
+  104: S12-class/cases.raku#3
+  110: S12-class/cases.raku#1
+  114: S12-class/more.raku#5
+  118: S12-class/cases.raku#10
+  122: S12-class/cases.raku#1
+  128: S12-class/more.raku#17
+  133: S12-class/cases.raku#3
+  145,149: S12-class/cases.raku#2
+  153,157: S12-class/inside.raku#13
+  161: S12-introspection/introspection.raku#17
+
+S12-class/declaration-order.t
+  15,16: S12-class/basic.raku#11
+
+S12-class/extending-arrays.t
+  12,16,18,25,29,32,34,39: S12-class/more.raku#11
+  43,47: S12-class/more.raku#12
+  58: S12-class/open.raku#4
+  67,68: S12-class/inside.raku#18
+
+S12-class/inheritance-class-methods.t
+  13,14,15,16,17: S12-class/more.raku#18 S12-class/mro.raku#15
+
+S12-class/inheritance.t
+  26: S12-class/more.raku#16
+  28,29,31,32: S12-class/more.raku#19
+  34,36: S12-attributes/attributes.raku#8
+  38: S12-class/mro.raku#5
+  40: S12-class/mro.raku#11
+  41: S12-class/mro.raku#5
+  43,44: S12-class/more.raku#20
+  46: S12-class/more.raku#19
+  49,50: S12-class/more.raku#20
+  52,53: S12-class/mro.raku#11
+  59,60,61,62: S12-class/more.raku#16
+  70,84,85: S12-class/more.raku#20
+  100: S12-class/cases.raku#5
+  101: S12-class/more.raku#19
+  115,116,117: S12-class/more.raku#16
+  121,124,125: S12-class/mro.raku#13
+  128: S12-class/cases.raku#9
+  140,141: S12-class/mro.raku#14
+  145: S12-class/more.raku#23
+  162: S12-class/more.raku#21
+  168,170: S12-class/cases.raku#5
+  175: S12-class/cases.raku#9
+  183: S12-class/inside.raku#17
+
+S12-class/instantiate.t
+  9: S12-class/basic.raku#3
+  20: S12-attributes/attributes.raku#1
+  25,26: S12-class/basic.raku#12
+  30,32: S12-class/more.raku#4
+  42: S12-class/more.raku#2
+
+S12-class/interface-consistency.t
+  16: S12-class/basic.raku#24
+  17: S12-class/basic.raku#25
+  18: S12-class/basic.raku#24
+  19: S12-class/basic.raku#25
+  27,28,37,51: S12-class/more.raku#9
+  54,60: S12-class/more.raku#10
+
+S12-class/lexical.t
+  14: S12-class/basic.raku#6
+  15: S12-class/basic.raku#7
+  17: S12-class/basic.raku#6
+  19: S12-class/basic.raku#7
+  28: S12-class/more.raku#15
+  29: S12-attributes/attributes.raku#26
+  30: S12-class/mro.raku#5
+  31: S12-class/basic.raku#6
+  36,38,39: S12-class/mro.raku#4
+  40: S12-class/mro.raku#5
+  41: S12-attributes/attributes.raku#26
+  56: S12-class/cases.raku#2
+
+S12-class/literal.t
+  12,19: S12-class/cases.raku#1
+
+S12-class/magical-vars.t
+  37,39,41,43,50: S12-class/basic.raku#22
+  58,60,62,64,71,78: S12-class/inside.raku#9
+  83: S12-class/basic.raku#22
+  85,87: S12-class/inside.raku#9
+  113,115: S12-class/basic.raku#22
+  120: S12-class/basic.raku#23
+  132: S12-class/cases.raku#3
+
+S12-class/mro-6e.t
+  57,66,74,82,83,92,102,111,121,130: S12-class/six-e.raku#7,#1,#2
+
+S12-class/namespaced.t
+  19,33,34,35,36,37,38,39,40: S12-class/cases.raku#1
+  41: S12-class/basic.raku#8
+  51,52,53: S12-class/inside.raku#15
+  60: S12-class/cases.raku#1
+
+S12-class/open.t
+  15,31,32: S12-class/open.raku#8
+  34,35: S12-class/open.raku#7
+  47: S12-class/open.raku#3
+  55: S12-class/open.raku#1
+  66: S12-class/open.raku#4
+  69,72: S12-class/cases.raku#8
+
+S12-class/open_closed.t
+  17: S12-class/one-engine.raku#4
+  28,29: S12-class/one-engine.raku#2
+  42,43,55,56: S12-class/one-engine.raku#3
+  61,62: S12-class/cases.raku#9
+
+S12-class/parent_attributes.t
+  27: S12-attributes/attributes.raku#1
+  33: S12-construction/one-engine.raku#2
+  35: S12-class/cases.raku#5
+
+S12-class/rw.t
+  13,26,28: S12-class/more.raku#8
+  31,33: S12-class/basic.raku#21
+  48,49,50,51,52,53: S12-class/more.raku#22
+
+S12-class/self-inheritance.t
+  13: S12-class/cases.raku#9
+  14: S12-class/basic.raku#11
+
+S12-class/stubs.t
+  9: S12-class/basic.raku#9
+  11: S12-class/basic.raku#10
+  13,17: S12-class/inside.raku#11,#12
+  20,25: S12-class/basic.raku#10
+  28: S12-class/cases.raku#9
+  39,40,41,42,47,48,49,50: S12-class/basic.raku#10
+  56: S12-class/cases.raku#1
+
+S12-class/type-object.t
+  5: S12-class/basic.raku#2
+  6: S02-types/undefined.raku#3
+  7,10,12: S12-class/basic.raku#1
+  14: S12-class/more.raku#17

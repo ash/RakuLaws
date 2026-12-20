@@ -48,8 +48,8 @@ law 'leg compares numbers as strings',      pairs-of(naturals(:n(80)), naturals(
 law 'chained string comparisons',           triples-of(@s, @s, @s), -> $a, $b, $c { same($a lt $b lt $c, $a lt $b && $b lt $c) && same($a le $b eq $c, $a le $b && $b eq $c) };
 
 # cmp: by number for numbers, by string for strings, by element for lists.
-law 'cmp on numbers is <=>',                pairs-of(@x, @x), -> $a, $b { same($a cmp $b, $a <=> $b) };
-law 'cmp on strings is leg',                pairs-of(@s, @s), -> $a, $b { same($a cmp $b, $a leg $b) };
+law 'cmp on numbers is <=>',                ((3, 3), (2, 3), (3, 4), |pairs-of(@x, @x)).List, -> $a, $b { same($a cmp $b, $a <=> $b) };
+law 'cmp on strings is leg',                (('a', 'a'), ('a', 'b'), ('b', 'a'), |pairs-of(@s, @s)).List, -> $a, $b { same($a cmp $b, $a leg $b) };
 law 'before and after are cmp',             pairs-of((flat @x, @s), (flat @x, @s)), -> $a, $b { my $o = $a cmp $b;
     same($a before $b, $o === Less) && same($a after $b, $o === More) && same($a !before $b, $o !=== Less) && same($a !after $b, $o !=== More) };
 law 'a cmp b is the reverse of b cmp a, for any two values', pairs-of((flat @x, @s), (flat @x, @s)), -> $a, $b { same(($a cmp $b).value, -($b cmp $a).value) };

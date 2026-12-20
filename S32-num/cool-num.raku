@@ -3,8 +3,8 @@ use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 
 # A string that holds a number behaves as that number.
-my @n = flat ints(:n(60)).grep(*.abs < 2 ** 60), (^80).map({ (rnd(20001) - 10000) / 100 });
-my @p = @n.map(*.abs + 1).list;
+my @n = flat ints(:n(60)).grep(*.abs < 2 ** 60), (^80).map({ (rnd(20001) - 10000) / 100 }), 17, -17, 0, 3, 17.25;
+my @p = (|@n.map(*.abs + 1), 3, 17).list;
 
 law 'abs, sign and conj of a numeric string',  @n, -> $x {
     ('abs' => equal((~$x).abs, $x.abs), 'sign' => equal((~$x).sign, $x.sign), 'conj' => equal((~$x).conj, $x)) };
@@ -14,8 +14,8 @@ law 'the rounders of a numeric string',        @n, -> $x {
 law 'sqrt, log and exp of a numeric string',   @p.grep(* < 500).list, -> $x {
     ('sqrt' => near((~$x).sqrt, $x.sqrt), 'log' => near((~$x).log, $x.log), 'exp' => near((~$x).exp, $x.exp),
      'log10' => near((~$x).log10, $x.log10)) };
-law 'two-argument forms take strings',         pairs-of(@p.grep(* < 50), (2 .. 9)), -> $x, $b {
-    ('log' => near((~$x).log(~$b), $x.log($b)), 'exp' => near((~$x).exp(~$b), $x.exp($b)),
+law 'two-argument forms take strings',         (|pairs-of(@p.grep(* < 50), (2 .. 9)), (3, 2), (17, 17), (42, 23)).List, -> $x, $b {
+    ('log' => near((~$x).log(~$b), $x.log / $b.log) && near(log(~$x, ~$b), $x.log / $b.log), 'exp' => near((~$x).exp(~$b) / ($x * $b.log).exp, 1) ,
      'roots' => near((~$x).roots(~$b)[0], $x.roots($b)[0])) };
 law 'arithmetic on numeric strings',           pairs-of(@n, @n), -> $a, $b {
     ('+' => equal(~$a + ~$b, $a + $b), '*' => equal(~$a * ~$b, $a * $b), '-' => equal(~$a - ~$b, $a - $b)) };

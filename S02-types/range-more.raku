@@ -34,10 +34,10 @@ law 'the count of a range whose end is broken is the whole steps inside', (|pair
     ('..' => equal(+($a .. $b), members($a, $b, False, False).elems), '..^' => equal(+($a ..^ $b), members($a, $b, False, True).elems), 'from broken' => equal(+($b .. $a), members($b, $a, False, False).elems), 'list' => alike(($a ..^ $b).list.List, members($a, $b, False, True))) };
 law 'the type Range counts nothing',      (1,), -> $ { my $n; { CONTROL { when CX::Warn { .resume } }; $n = +Range }; same($n, 0) };
 law 'the ends of a range are as they were given', @kinds, -> $a, $b, $xa, $xb { my $r = range-of($a, $b, $xa, $xb); same($r.min, $a) && same($r.max, $b) && alike($r.bounds, ($a, $b)) && $r.excludes-min === $xa && $r.excludes-max === $xb };
-law 'a range from a digit string to an Int is a range of strings', pairs-of((0 .. 9).list, (0 .. 9).list, :n(60)), -> $a, $b { my @a = $a.Str .. $b; alike(@a.List, members($a, $b, False, False).map(~*).List) };
+law 'a range from a digit string to an Int is a range of strings', (|((1, 9),), |pairs-of((0 .. 9).list, (0 .. 9).list, :n(60))).List, -> $a, $b { my @a = $a.Str .. $b; alike(@a.List, members($a, $b, False, False).map(~*).List) };
 law 'a range of characters completes, whatever lies between them', (('A', 'a'), ("\0", '~'), ('!', '/'), ('0', 'z'), (' ', 'Z'), ("\x[1]", "\x[7f]")).List, -> $a, $b { alike(($a .. $b).list.List, ($a.ord .. $b.ord).map(*.chr).List) };
 law 'a range of whole numbers with something in it is true', @whole.grep({ members(|$_).elems }).List, -> $a, $b, $xa, $xb { range-of($a, $b, $xa, $xb).Bool === True && ($a .. *).Bool === True && ('a' .. 'a').Bool === True && (1 ^.. 2).Bool === True && (1 ..^ 2).Bool === True };
-law 'a range matches what lies between its ends, as a matcher for grep too', pairs-of(@whole, int-lists(:n(40)), :n(60)), -> $k, $l { my $r = range-of(|$k); my ($a, $b, $xa, $xb) = |$k; my @in = $l.grep({ ($xa ?? $_ > $a !! $_ >= $a) && ($xb ?? $_ < $b !! $_ <= $b) });
+law 'a range matches what lies between its ends, as a matcher for grep too', (|(((1, 3, False, False), (0, 1, 2, 3, 4, 5)),), |pairs-of(@whole, int-lists(:n(40)), :n(60))).List, -> $k, $l { my $r = range-of(|$k); my ($a, $b, $xa, $xb) = |$k; my @in = $l.grep({ ($xa ?? $_ > $a !! $_ >= $a) && ($xb ?? $_ < $b !! $_ <= $b) });
     alike($l.grep($r).List, @in.List) && alike((grep $r, $l.list).List, @in.List) && alike((grep $r, -15 .. 15).List, members($a, $b, $xa, $xb)) };
 
 # Not to be changed.
@@ -46,7 +46,7 @@ law 'no end and no exclusion of a range can be assigned', (1,), -> $ { my $r = 1
     ('min' => throws-a({ $r.min = 2 }, X::Assignment::RO), 'max' => throws-a({ $r.max = 4 }, X::Assignment::RO), 'excludes-min' => throws-a({ $r.excludes-min = True }, X::Assignment::RO), 'excludes-max' => throws-a({ $r.excludes-max = True }, X::Assignment::RO), 'as it was' => alike($r, 1 .. 5)) };
 
 # Subscripts.
-law 'a starred subscript counts from the end, and before the start is out of range', pairs-of(@whole, (1 .. 30).list), -> $k, $i { my $r = range-of(|$k); my @m = members(|$k); $i <= @m ?? same($r[*-$i], @m[@m - $i]) !! throws-a({ $r[*-$i] }, X::OutOfRange) };
+law 'a starred subscript counts from the end, and before the start is out of range', (|(((1, 8, False, False), 1),), |pairs-of(@whole, (1 .. 30).list)).List, -> $k, $i { my $r = range-of(|$k); my @m = members(|$k); $i <= @m ?? same($r[*-$i], @m[@m - $i]) !! throws-a({ $r[*-$i] }, X::OutOfRange) };
 law 'past the end of a range there is Nil, whatever its numbers are', triples-of((2, 2.1, 2e0, 3, 0.5).list, (0 .. 4).list, (0 .. 6).list), -> $a, $n, $i { my $empty = $a .. $a - 1; my $r = $a ..^ $a + $n; my int $one = $n + $i; my int $two = $n + $i + 3; my int $zero = 0;
     ('slice' => alike($empty[^2], (Nil, Nil)), 'one' => $r[$n + $i] === Nil, 'native index' => alike($empty[$i == 0 ?? 1 !! $one, $two], (Nil, Nil)) && $r[$one] === Nil && alike($r[$one, $two], (Nil, Nil))) };
 

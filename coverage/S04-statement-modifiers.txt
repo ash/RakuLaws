@@ -1,0 +1,53 @@
+S04-statement-modifiers/for.t
+  11,18,24,30,37,47,53,59,65,71,79,80,89,90,96: S04-statement-modifiers/cases.raku#1
+  99: S04-statement-modifiers/cases.raku#2
+  104,106,110,116,120,127,134,141,149: S04-statement-modifiers/cases.raku#1
+  154: S04-statement-modifiers/modifiers.raku#30
+  159,165,172: S04-statement-modifiers/cases.raku#1
+
+S04-statement-modifiers/given.t
+  11,18,24,31,39,40,47,54: S04-statement-modifiers/cases.raku#3,#9
+  60,66: S04-statement-modifiers/modifiers.raku#28
+  73,78: S04-statement-modifiers/cases.raku#3,#9
+
+S04-statement-modifiers/if.t
+  11,17,25,26,34,35: S04-statement-modifiers/cases.raku#4,#9
+  43: S04-statement-modifiers/modifiers.raku#31
+  56,62,63,69,75: S04-statement-modifiers/cases.raku#4,#9
+  82: S04-statement-modifiers/modifiers.raku#28
+  87,96,106: S04-statement-modifiers/cases.raku#4,#9
+
+S04-statement-modifiers/unless.t
+  11,17,25,26,34,35,41: S04-statement-modifiers/cases.raku#4,#9
+  47: S04-statement-modifiers/modifiers.raku#28
+  52,61: S04-statement-modifiers/cases.raku#4,#9
+
+S04-statement-modifiers/until.t
+  11,19,26,33,38: S04-statement-modifiers/cases.raku#7
+
+S04-statement-modifiers/values_in_bool_context.t
+  23,24,25,26,27,28,29,30,49,50,51,52,53,54,55,56,78,79,80,81,82,83,84,85: S04-statement-modifiers/cases.raku#5,#6
+
+S04-statement-modifiers/while.t
+  11,18,26,33,40,45: S04-statement-modifiers/cases.raku#7
+
+S04-statement-modifiers/with.t
+  11,18,24,31: S04-statement-modifiers/cases.raku#3,#8,#9
+  39: S04-statement-modifiers/modifiers.raku#32
+  40,47,54: S04-statement-modifiers/cases.raku#3,#8,#9
+  60,66: S04-statement-modifiers/modifiers.raku#28
+  73,81,87,93,101,102,110,111,119,120: S04-statement-modifiers/cases.raku#3,#8,#9
+  131,132: S04-statement-modifiers/modifiers.raku#29
+  145,152,153,154,158: S04-statement-modifiers/cases.raku#3,#8,#9
+  164: S04-statement-modifiers/modifiers.raku#28
+  170: S04-statement-modifiers/cases.raku#3,#8,#9
+  176: S04-statement-modifiers/modifiers.raku#28
+  182,190,197: S04-statement-modifiers/cases.raku#3,#8,#9
+  203: S04-statement-modifiers/modifiers.raku#33
+  208: S04-statement-modifiers/cases.raku#3,#8,#9
+
+S04-statement-modifiers/without.t
+  10,16,22,29: S04-statement-modifiers/cases.raku#8,#9
+  38,39: S04-statement-modifiers/modifiers.raku#29
+  45,51: S04-statement-modifiers/modifiers.raku#28
+  56: S04-statement-modifiers/cases.raku#8,#9

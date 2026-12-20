@@ -1,0 +1,12 @@
+S03-feeds/basic.t
+  23,24: S03-feeds/basic.raku#1
+  37,38,39,40: S03-feeds/basic.raku#17
+  55,57,58: S03-feeds/basic.raku#18,#7
+  68,72: S03-feeds/basic.raku#10,#19
+  81,83: S03-feeds/basic.raku#20,#21
+  93: S03-feeds/double.raku#1
+  96: S03-feeds/double.raku#2
+  106: S03-feeds/double.raku#3
+  110: S03-feeds/double.raku#4
+  115: S03-feeds/basic.raku#22
+  123: S03-feeds/basic.raku#16

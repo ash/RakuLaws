@@ -1,0 +1,16 @@
+S12-traits/basic.t
+  28: S12-traits/cases.raku#2
+  30: S12-traits/traits.raku#8
+  31: no law: [old-form] trait_auxiliary:<is> is the name that trait_mod:<is> had before Raku 6.c, and $container: marks an invocant at the second parameter, which is no signature; trait_mod has its laws
+  32: S12-traits/traits.raku#8
+  36: S12-traits/cases.raku#2
+  37: no law: [old-form] trait_auxiliary:<is> is the name that trait_mod:<is> had before Raku 6.c, and $container: marks an invocant at the second parameter, which is no signature; trait_mod has its laws
+  39: S12-traits/cases.raku#2
+  40: S12-traits/traits.raku#8
+  42: S12-traits/cases.raku#3
+
+S12-traits/parameterized.t
+  23,24,25,28,29,30: S12-traits/cases.raku#1
+
+S12-traits/precomp.t
+  8: S12-traits/cases.raku#4

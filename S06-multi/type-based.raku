@@ -59,10 +59,15 @@ my multi wins(Paper $, Rock $)     { 1 }
 my multi wins(Scissors $, Paper $) { 1 }
 my multi wins(::T $, T $)          { 0 }
 my multi wins($, $)                { -1 }
-law 'dispatch on two types, with a type capture for the equal ones', pairs-of((0 .. 2).list, (0 .. 2).list, :n(40)), -> $i, $j {
+my multi wins-named(Rock $x, Scissors $y)  { 1 }
+my multi wins-named(Paper $x, Rock $y)     { 1 }
+my multi wins-named(Scissors $x, Paper $y) { 1 }
+my multi wins-named(::T $x, T $y)          { 0 }
+my multi wins-named($x, $y)                { -1 }
+law 'dispatch on two types, with a type capture for the equal ones', (|pairs-of((0 .. 2).list, (0 .. 2).list, :n(40)), |(^3 X ^3).map(*.List)).List, -> $i, $j {
     my @t = Rock, Paper, Scissors;
     my $want = (0, -1, 1)[($j - $i) % 3];
-    ('objects' => equal(wins(@t[$i].new, @t[$j].new), $want), 'types' => equal(wins(@t[$i], @t[$j]), $want), 'against' => equal(wins(@t[$j], @t[$i]), -$want)) };
+    ('objects' => equal(wins(@t[$i].new, @t[$j].new), $want), 'types' => equal(wins(@t[$i], @t[$j]), $want), 'parameters with names' => equal(wins-named(@t[$i].new, @t[$j].new), $want) && equal(wins-named(@t[$i], @t[$j]), $want), 'against' => equal(wins(@t[$j], @t[$i]), -$want)) };
 law 'a candidate narrower in one place and wider in another is ambiguous', @ints, -> $x {
     my multi f(Int $, Any $) { 1 }
     my multi f(Any $, Int $) { 2 }
@@ -88,7 +93,7 @@ my multi fizz(Int $ where * %% 3)  { 'Fizz' }
 my multi fizz(Int $n)              { $n }
 law 'of candidates with where clauses, the first declared that matches', (1 .. 100).list, -> $n {
     same-str(~fizz($n), ($n %% 3 ?? 'Fizz' !! '') ~ ($n %% 5 ?? 'Buzz' !! '') || ~$n) };
-law 'a where clause may use an earlier parameter', pairs-of(int-lists, int-lists, :n(100)), -> @a, @b {
+law 'a where clause may use an earlier parameter', (([1, 2], [3, 4]), ([1], [2, 3, 4]), |pairs-of(int-lists, int-lists, :n(100))).List, -> @a, @b {
     my multi f(@p, @q where { @p.elems == @q.elems }) { 'same length' }
     my multi f(@p, @q)                                { 'other' }
     same-str(f(@a, @b), @a.elems == @b.elems ?? 'same length' !! 'other') };

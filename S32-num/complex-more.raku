@@ -14,7 +14,7 @@ sub power($z, $n) { my $p = Complex.new(1e0, 0e0); $p = Complex.new($p.re * $z.r
 # Making one, and the postfix i.
 class Custom does Numeric { has $.v; multi method Numeric { $!v } }
 class Cooled is Cool { has $.v; method Numeric { $!v } }
-law 'x\\i is x times i, and a Complex, for a number, a numeric string and a Cool class', (|@z, 3, 2.5, 0, -7, 3e0, 17).List, -> $x { my $want = i-times($x.Complex);
+law 'x\\i is x times i, and a Complex, for a number, a numeric string and a Cool class', (|@z, 3, 2.5, 0, -7, 3e0, 17, 42).List, -> $x { my $want = i-times($x.Complex);
     ('(x)i' => equal(($x)i, $want) && ($x)i ~~ Complex, 'x\\i' => equal($x\i, $want), 'postfix:<i>' => equal(postfix:<i>($x), $want), 'Str' => equal((~$x)i, $want), 'Cool' => equal((Cooled.new(v => $x))i, $want), 'Numeric' => equal(postfix:<i>(Custom.new(v => $x)), $want)) };
 law 'a literal makes a Complex with those parts', (('2i', 0, 2), ('1 + 2i', 1, 2), ('i', 0, 1), ('-i', 0, -1), ('1 - i', 1, -1), ('(3)i', 0, 3), ('3\\i', 0, 3), ('(2i)i', -2, 0), ('(2i + 3)i', -2, 3), ('<3-4i>', 3, -4), ('2i * i', -2, 0), ('1i', 0, 1)).list, -> $code, $re, $im { my $z = EVAL($code); $z ~~ Complex && equal($z.re, $re) && equal($z.im, $im) };
 law 'negating gives a zero without a sign',       (1, 2.5, -3, 1e0).list, -> $y { my $z = $y\i; alike((-$z).reals.List, (0e0, -$y.Num)) && alike((-i).reals.List, (0e0, -1e0)) };
@@ -51,9 +51,9 @@ law 'round to a scale rounds both parts to it',   pairs-of((5.123456789+3.987654
     ('Complex' => $r ~~ Complex, 're' => fits($r.re, $z.re), 'im' => fits($r.im, $z.im)) };
 
 # Powers.
-law 'z ** n is z times itself n times',           ((|@tame.head(20), 4+0i, 1i, 5i, 3i, -3i).list X (0 .. 7)).map(*.List).List, -> $z, $n { my $want = power($z, $n); my $r = $z ** $n; ('type' => $r ~~ Complex, 'value' => ($r - $want).abs <= 1e-9 * (1 max $want.abs), 'Complex n' => (($z ** ($n + 0i)) - $want).abs <= 1e-8 * (1 max $want.abs)) };
+law 'z ** n is z times itself n times',           ((|@tame.head(20), 4+0i, 1i, 5i, 3i, -3i, |(1, 5, 9, 13).map({ Complex.new(1.681792830507429e0 * cos($_ * pi / 8), 1.681792830507429e0 * sin($_ * pi / 8)) })).list X (0 .. 7)).map(*.List).List, -> $z, $n { my $want = power($z, $n); my $r = $z ** $n; ('type' => $r ~~ Complex, 'value' => ($r - $want).abs <= 1e-9 * (1 max $want.abs), 'Complex n' => (($z ** ($n + 0i)) - $want).abs <= 1e-8 * (1 max $want.abs)) };
 law 'z ** w is exp(w log z), from size and angle', pairs-of(@tame, (|@tame, 0.5, 3.0, -1.5e0)), -> $z, $w { my $l = Complex.new($z.abs.log, atan2($z.im, $z.re)); my $want = exp($w * $l); my $d = 1e-7 * (1e-3 max $want.abs); $want.abs > 1e200 || (('**' => ($z ** $w - $want).abs <= $d, 'exp' => (exp($w * log($z)) - $want).abs <= $d)).map(*.value).all.so };
-law 'a real to a Complex power turns by its logarithm', pairs-of((2, 10, 0.5, 2.5e0, exp(1)).list, (|@tame.grep(*.abs < 5), pi * 1i)), -> $x, $w { my $want = Complex.new(cos($w.im * $x.log), sin($w.im * $x.log)) * ($x.log * $w.re).exp; ($x ** $w - $want).abs <= 1e-8 * (1 max $want.abs) };
+law 'a real to a Complex power turns by its logarithm', (|pairs-of((2, 10, 0.5, 2.5e0, exp(1)).list, (|@tame.grep(*.abs < 5), pi * 1i)), (exp(1), pi * 1i)).List, -> $x, $w { my $want = Complex.new(cos($w.im * $x.log), sin($w.im * $x.log)) * ($x.log * $w.re).exp; ($x ** $w - $want).abs <= 1e-8 * (1 max $want.abs) };
 law 'zero to a power, when one of them is Complex', (2, 2.5, 1, 3e0, 2+0i, 1.5+0i).list, -> $w { my $z = 0+0i; my $r = 0 ** $w.Complex;
     ('0i ** w' => near($z ** $w, 0), '0 ** w' => near($r, 0), 'to zero' => same($z ** 0, 1+0i) && same($z ** $z, 1+0i) && same(0 ** $z, 1+0i)) };
 law 'z ** 0.5 is sqrt(z): half the angle, so the right half of the plane', (|@nz, 4+0i, -1+0i, -4+0i, 1i, -9+0i).List, -> $z { my $r = $z.abs.sqrt; my $t = atan2($z.im, $z.re) / 2; my $want = Complex.new($r * cos($t), $r * sin($t)); ('sqrt' => near(sqrt($z), $want), '** 0.5' => near($z ** 0.5, $want), 'method' => near($z.sqrt, $want)) };
@@ -81,7 +81,14 @@ my @odd = (0, 1, 100, Inf, -Inf, NaN, -8, 2.5).List;
 law 'roots(x, n) for n below 1 is one NaN',       (@odd X (0, -1, -3)).map(*.List).List, -> $x, $n { my @r = roots($x, $n); @r == 1 && @r[0] ~~ NaN };
 law 'the first root of x is x itself, for Inf, NaN and zero too', @odd, -> $x { my @r = roots($x, 1); equal(+@r, 1) && ($x != $x ?? @r[0] ~~ NaN !! @r[0] ~~ $x || near(@r[0], $x)) };
 law 'zero has n roots, all zero',                 ((0, 0e0, 0.0).list X (1 .. 6)).map(*.List).List, -> $x, $n { my @r = $x.roots($n); equal(+@r, $n) && so(@r.map({ .abs < 1e-12 }).all) };
-law 'the roots of any number, from its size and angle', pairs-of((4, -1, 16, -8, 8.5, 1i, 1+1i, -8e0, |@tame).List, (1 .. 6).list), -> $x, $n { my $l = ln($x); my @r = roots($x, $n);
-    equal(+@r, $n) && so((^$n).map(-> $k { my $want = exp(($l + 2i * pi * $k) / $n); @r.grep({ ($_ - $want).abs < 1e-6 }) == 1 }).all) };
+law 'the roots of any number, from its size and angle', (|pairs-of((4, -1, 16, -8, 8.5, 1i, 1+1i, -8e0, |@tame).List, (1 .. 6).list), (4, 2), (-1, 2), (16, 4), (1i, 2), (1+1i, 2), (8, 3), (-8e0, 3), (8.5, 4), (8i, 4)).List, -> $x, $n { my $l = ln($x); my @r = roots($x, $n); my @m = $x.roots($n);
+    equal(+@r, $n) && equal(+@m, $n) && so(@m.map(-> $v { @r.grep({ ($_ - $v).abs < 1e-6 }) == 1 }).all) && so((^$n).map(-> $k { my $want = exp(($l + 2i * pi * $k) / $n); @r.grep({ ($_ - $want).abs < 1e-6 }) == 1 }).all) };
+
+law 'a Complex with a Complex in + - * /, worked out from the parts', (|(<+ - * />.list X ((3+4i, 2-1i), (1+1i, 1-1i), (2i, 1i), (0+0i, 2+3i), (1.5+0i, 0-2i))).map({ (.[0], |.[1]) }), |triples-of(<+ - * />.list, @tame, @nz)).List, -> $op, $a, $b { my ($p, $q, $r, $s) = $a.re, $a.im, $b.re, $b.im; my $size = $r * $r + $s * $s;
+    my ($re, $im) = $op eq '+' ?? ($p + $r, $q + $s) !! $op eq '-' ?? ($p - $r, $q - $s) !! $op eq '*' ?? ($p * $r - $q * $s, $p * $s + $q * $r) !! (($p * $r + $q * $s) / $size, ($q * $r - $p * $s) / $size);
+    my $got = $op eq '+' ?? $a + $b !! $op eq '-' ?? $a - $b !! $op eq '*' ?? $a * $b !! $a / $b; ('type' => $got ~~ Complex, 're' => near($got.re, $re, :tol(1e-8)), 'im' => near($got.im, $im, :tol(1e-8))) };
+law 'a numeric type makes its zero when it is given nothing', ((Complex, Complex.new(0, 0)), (Num, 0e0), (Rat, 0/1), (FatRat, FatRat.new(0, 1)), (Int, 0), (Duration, Duration.new(0))).list, -> $T, $zero { alike($T.new, $zero) && $T.new == 0 && $T.new.WHAT === $T };
+# Roast power.t:67. With the principal logarithm of -1, i pi, the answer is e ** pi.
+law 'a negative real to a Complex power turns by pi', (((-1), -1i), ((-1), 1i), (-1, 0.5+0i), (-2, 1i), (-2.5, 1+1i), (-3e0, 0.5-1i)).list, -> $x, $w { my $want = exp($w * Complex.new(log(-$x), pi)); near($x ** $w, $want, :tol(1e-8)) };
 
 done-laws;

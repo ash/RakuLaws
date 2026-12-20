@@ -32,7 +32,7 @@ law 'Int: Str, gist and raku are the same', ints, -> $n { $n.Str eq $n.gist && $
 law 'Rat: x.raku.EVAL is x',                rats, -> $x { EVAL($x.raku) === $x };
 law 'Rat: Str is gist',                     rats, -> $x { $x.Str eq $x.gist };
 law 'Rat: x.Str read back is within rounding of x', rats, -> $x { near $x.Str.Num, $x.Num, :tol(1e-5) };
-law 'Complex: z.raku.EVAL is z',            complexes, -> $z { EVAL($z.raku) == $z };
+law 'Complex: z.raku.EVAL is z',            (|complexes, 1+3i, 1+0i, 3i, 0+3i, 1+Inf\i, <1180591620717411303424.0e0+1180591620717409992704e0i>).List, -> $z { EVAL($z.raku) == $z };
 law 'Complex: Str is gist',                 complexes, -> $z { $z.Str eq $z.gist };
 law 'Complex: Str is the two parts and an i', complexes, -> $z {
     $z.Str eq $z.re.Str ~ ($z.im < 0 || is-neg-zero($z.im) ?? '' !! '+') ~ $z.im.Str ~ 'i' };

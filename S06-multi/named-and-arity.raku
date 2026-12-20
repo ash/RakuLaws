@@ -38,10 +38,10 @@ law 'a required name makes a candidate narrower than a slurpy one', @lists, -> @
     my multi catch(*@all)           { 'all '  ~ @all.elems }
     my multi catch(*@all, :$named!) { "named " ~ @all.elems }
     ('without' => same-str(catch(|@l), "all {+@l}"), 'with' => same-str(catch(|@l, :named), "named {+@l}"), 'with a false value' => same-str(catch(|@l, :!named), "named {+@l}")) };
-law 'a slurpy hash takes the names no candidate asks for', <key other b c>, -> $name {
+law 'a slurpy hash takes the names no candidate asks for', <key other b c unknown>, -> $name {
     my multi f(:$key!) { 'key' }
     my multi f(*%)     { 'unknown' }
-    same-str(f(|($name => 1)), $name eq 'key' ?? 'key' !! 'unknown') };
+    same-str(f(|($name => 1)), $name eq 'key' ?? 'key' !! 'unknown') && same-str(EVAL("f(:$name)"), $name eq 'key' ?? 'key' !! 'unknown') };
 law 'of candidates that all take the names, the first declared', [1], -> $ {
     my multi f(:$a!, *%) { 'first' }
     my multi f(:$b!, *%) { 'second' }
@@ -59,7 +59,9 @@ law 'an exact number wins over a slurpy, a slurpy takes the rest', @lists, -> @l
     my multi f()          { 'none' }
     my multi f($)         { 'one' }
     my multi f(*@x)       { "many {+@x}" }
-    same-str(f(|@l), @l.elems == 0 ?? 'none' !! @l.elems == 1 ?? 'one' !! "many {+@l}") };
+    my multi g()          { 'none' }
+    my multi g(*@x)       { "many {+@x}" }
+    same-str(f(|@l), @l.elems == 0 ?? 'none' !! @l.elems == 1 ?? 'one' !! "many {+@l}") && same-str(g(|@l), @l.elems == 0 ?? 'none' !! "many {+@l}") };
 law 'an exact number wins over optional parameters', @ints, -> $x {
     my multi f()          { 'none' }
     my multi f(Int $v?)   { 'Int' }
@@ -97,5 +99,10 @@ law 'a multi is Callable and is called through a variable or a &parameter like a
     my &alias = &f;
     ('Callable' => &f ~~ Callable, 'parameter' => same-str(call(&f), 'none') && same-str(call(&f, $x), "one $x"), 'variable' => same-str(alias($x), "one $x"),
      'map' => same-str(($x, $x).map(&f).join(','), "one $x,one $x")) };
+
+law 'the type of the first of two arguments chooses, the second may be anything', (('a_str', 42), (23, 42), ('', 'x'), (0, 'x'), ('7', Any), (-1, Any)), -> $x, $y {
+    my multi f(Str $v, $w) { 'Str' }
+    my multi f(Int $v, $w) { 'Int' }
+    same-str(f($x, $y), $x.^name) };
 
 done-laws;

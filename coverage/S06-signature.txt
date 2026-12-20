@@ -1,0 +1,354 @@
+S06-signature/arity.t
+  16,17,18,19,20,22,23,24,25,26,28,29,30,32,33,34,42,43,44,45,46: S06-signature/programs-in-full.raku#1
+  57,59,61,63,65,67,70,72,74,76,78,80: S06-signature/programs-in-full.raku#2
+  85,87,89,92,94,96,101,103,105,108,110,112: S06-signature/calls-in-full.raku#1
+  121,122: S06-signature/programs-in-full.raku#3
+  126: S06-signature/refused-in-full.raku#4
+  132,133: S06-signature/calls-in-full.raku#2
+  137,138: S06-signature/programs-in-full.raku#1
+  144,145: S06-signature/programs-in-full.raku#4
+  155,162: S06-signature/programs-in-full.raku#5
+
+S06-signature/closure-over-parameters.t
+  22,23,24,25: S06-signature/callables.raku#8
+
+S06-signature/closure-parameters.t
+  10,13,16,27: S06-signature/programs-in-full.raku#6
+  28: S06-signature/refused-in-full.raku#1
+  30: S06-signature/programs-in-full.raku#6
+  32: S06-signature/refused-in-full.raku#1
+  42: S06-signature/programs-in-full.raku#6
+  44,45,46: S06-signature/refused-in-full.raku#1
+  57,59,62,67: S06-signature/programs-in-full.raku#7
+  71: S06-signature/calls-in-full.raku#5
+  78: S06-signature/calls-in-full.raku#6
+  83: S06-signature/refused-in-full.raku#5
+  87: S06-signature/programs-in-full.raku#6
+  92: S06-signature/callables.raku#5
+  98: S06-signature/calls-in-full.raku#7
+  101: S06-signature/refused-in-full.raku#5
+  111,112: S06-signature/calls-in-full.raku#7
+  121,122,123: S06-signature/callables.raku#7
+  129,130: S06-signature/calls-in-full.raku#7
+
+S06-signature/code.t
+  18,21: S06-signature/programs-in-full.raku#6,#10
+  24,27: S06-signature/refused-in-full.raku#1
+  30: S06-signature/programs-in-full.raku#6,#10
+  35: S06-signature/refused-in-full.raku#2
+  46,48: S06-signature/refused-in-full.raku#3
+
+S06-signature/defaults.t
+  19,20,32,39,45,51,54,60,68: S06-signature/programs-in-full.raku#8
+  75,76,79,80,83,84,87,88: S06-signature/programs-in-full.raku#14
+
+S06-signature/definite-return.t
+  15,23: S06-signature/programs-in-full.raku#9
+  27,35: S06-signature/refused-in-full.raku#4,#5
+  48,49: S06-signature/programs-in-full.raku#9
+  57: S06-signature/calls-in-full.raku#31
+  68: S06-signature/return-variable.raku#1
+  81: S06-signature/return-variable.raku#2
+  87,93,99,100,105,110,115,122,127,132: S06-signature/programs-in-full.raku#9
+
+S06-signature/errors.t
+  12: S06-signature/programs-in-full.raku#15
+  14: S06-signature/calls-in-full.raku#10
+  16: S06-signature/refused-in-full.raku#8
+  21,27: S06-signature/refused-in-full.raku#4
+  32,33,34: S06-signature/refused-in-full.raku#7
+  38: S06-signature/refused-in-full.raku#5
+  46,47,48,49,56,57,58,59,66,67,68,69: S06-signature/refused-in-full.raku#7
+  72,73,74,75: S06-signature/binding.raku#10
+
+S06-signature/introspection.t
+  16,18,19: S06-signature/refused-in-full.raku#10
+  20,21,22: S06-signature/refused-in-full.raku#10,#12
+  24,25,26,27,28,29,30,31,37,38,39,40,41,42,43,44: S06-signature/refused-in-full.raku#10
+  46: S06-signature/refused-in-full.raku#11
+  47: S06-signature/refused-in-full.raku#10,#12
+  53,54: S06-signature/refused-in-full.raku#10
+  55: S06-signature/refused-in-full.raku#10,#12
+  61,62: S06-signature/refused-in-full.raku#11
+  64: no law: [unsettled] the text of a parameter with two names: the test wants :(:a(:b($a))) to lose the name a; Rakudo gives :(:b(:$a)) and Raku++ leaves it as it is written
+  70,71: S06-signature/refused-in-full.raku#12
+  74: no law: [unsettled] Roast calls it very dubious itself and skips it: the closure in a default is run after its call is over; Rakudo gives 2 with a warning and Raku++ does not know the variable
+  80,81,82,85,87,93: S06-signature/refused-in-full.raku#13
+  94: S06-signature/literals-and-text.raku#4
+  100: S06-signature/introspection.raku#10
+  101: S06-signature/refused-in-full.raku#8
+  107,108: S06-signature/literals-and-text.raku#11
+  113: S06-signature/refused-in-full.raku#10
+  114: S06-signature/literals-and-text.raku#8
+  116: S06-signature/refused-in-full.raku#10
+  117,123: S06-signature/literals-and-text.raku#8
+  129,130: S06-signature/literals-and-text.raku#13
+  131,132: S06-signature/refused-in-full.raku#10
+  220: S06-signature/refused-in-full.raku#14
+  224,225: S06-signature/refused-in-full.raku#9
+  231,233: S06-signature/literals-and-text.raku#8
+  239,241,245,246,248: S06-signature/literals-and-text.raku#8,#9
+  253: S06-signature/literals-and-text.raku#8
+  258,267,269: S06-signature/literals-and-text.raku#14
+  273,275,277,279,281,284,286,288,290,292: S06-signature/refused-in-full.raku#15
+  294: S06-signature/literals-and-text.raku#15
+  298: S06-signature/literals-and-text.raku#16
+  305,307: S06-signature/literals-and-text.raku#14
+  312: S06-signature/refused-in-full.raku#14
+  316,317,318: S06-signature/literals-and-text.raku#17
+
+S06-signature/mixed-placeholders.t
+  22,29: S06-signature/programs-in-full.raku#11
+  30: S06-signature/refused-in-full.raku#4
+  31: S06-signature/programs-in-full.raku#11
+  32: S06-signature/refused-in-full.raku#4
+  33: S06-signature/programs-in-full.raku#11
+  34: S06-signature/refused-in-full.raku#4
+
+S06-signature/multi-invocant.t
+  8: S06-signature/refused-in-full.raku#10 S06-signature/programs-in-full.raku#1 S06-signature/calls-in-full.raku#3,#4
+  14,16,22,23,29,30,31: S06-signature/calls-in-full.raku#3
+  37: S06-signature/refused-in-full.raku#10 S06-signature/programs-in-full.raku#1 S06-signature/calls-in-full.raku#3,#4
+  38: S06-signature/calls-in-full.raku#3
+  44: S06-signature/refused-in-full.raku#10 S06-signature/programs-in-full.raku#1 S06-signature/calls-in-full.raku#3,#4
+  45,46: S06-signature/calls-in-full.raku#3
+  52: S06-signature/refused-in-full.raku#10 S06-signature/programs-in-full.raku#1 S06-signature/calls-in-full.raku#3,#4
+  53,59,60,61,62,68,70,76,77,78,79: S06-signature/calls-in-full.raku#4
+
+S06-signature/multidimensional.t
+  14,15,16,23,24,35,36,37,44,45: S06-signature/programs-in-full.raku#17
+
+S06-signature/multiple-signatures.t
+  18,19: S06-signature/programs-in-full.raku#23
+  29,30,31,42,43,44: S06-signature/programs-in-full.raku#24
+  50,52,57: S06-signature/refused-in-full.raku#6
+
+S06-signature/named-parameters.t
+  12: S06-signature/programs-in-full.raku#8
+  13: S06-signature/refused-in-full.raku#4
+  20,22: S06-signature/programs-in-full.raku#12
+  23: S06-signature/refused-in-full.raku#4
+  42,43: S06-signature/named.raku#19
+  44: S06-signature/calls-in-full.raku#8
+  51,56: S06-signature/programs-in-full.raku#12
+  60: S06-signature/refused-in-full.raku#4
+  62,63,67: S06-signature/programs-in-full.raku#12
+  68,69: S06-signature/refused-in-full.raku#4
+  70,71,72,73,74,75,76,77,81,82,83,85: S06-signature/programs-in-full.raku#12
+  93,94,95: S06-signature/return-variable.raku#3,#4
+  104,105,106,107,108,109,110,111,113,115,116,117,118: no law: [contradiction] the test is wrong: its sub has a parameter :y without a sigil and uses @y, which is not declared, and :z is to count as a value of @x; that a named array collects the values of its name is return-variable.raku#3
+  127,128,135,136: S06-signature/named.raku#10
+  147,148,149,154,155,156,162,163,164: S06-signature/programs-in-full.raku#12
+  170: S06-signature/programs-in-full.raku#10
+  177,178,179,180,186,187,188,189,190: S06-signature/programs-in-full.raku#12
+  201,202: S06-signature/calls-in-full.raku#18
+  207,208: S06-signature/programs-in-full.raku#12
+  209: S06-signature/refused-in-full.raku#4
+  214,215: S06-signature/programs-in-full.raku#12
+  216: S06-signature/refused-in-full.raku#4
+  221: S06-signature/binding.raku#9
+  223: S06-signature/calls-in-full.raku#9
+  232: S06-signature/calls-in-full.raku#12
+  239,246: S06-signature/literals-and-text.raku#8
+  256,258,259,260: S06-signature/named.raku#18
+  265: S06-signature/calls-in-full.raku#9
+  268,269: S06-signature/programs-in-full.raku#12
+  270: S06-signature/calls-in-full.raku#13
+  277,279,281: S06-signature/programs-in-full.raku#12
+  288: S06-signature/refused-in-full.raku#4
+  296: S06-signature/calls-in-full.raku#14
+  302,305,314,315,316,317: S06-signature/named.raku#4
+  325,333,334,335: S06-signature/programs-in-full.raku#12
+  344: S06-signature/literals-and-text.raku#12
+
+S06-signature/named-placeholders.t
+  11,18,23: S06-signature/programs-in-full.raku#11
+
+S06-signature/named-renaming.t
+  9,10,11,12: S06-signature/named.raku#13
+  18,19,20: S06-signature/named.raku#14
+  25: S06-signature/programs-in-full.raku#12
+  26,27: S06-signature/refused-in-full.raku#4
+  33: S06-signature/programs-in-full.raku#12
+
+S06-signature/optional.t
+  9,10,18,19,20,28,29,30,34,35: S06-signature/programs-in-full.raku#13
+  39,43,45: S06-signature/refused-in-full.raku#5
+  51: S06-signature/refused-in-full.raku#4
+  60,72: S06-signature/refused-in-full.raku#5
+  80,81,82,83,88: S06-signature/programs-in-full.raku#13
+  89: S06-signature/calls-in-full.raku#20
+  92: S06-signature/programs-in-full.raku#13
+  93: S06-signature/calls-in-full.raku#20
+  97: S06-signature/refused-in-full.raku#5
+  103: S06-signature/programs-in-full.raku#13
+  107: S06-signature/refused-in-full.raku#4
+  116,122: S06-signature/programs-in-full.raku#13
+  127: S06-signature/refused-in-full.raku#8
+  133,137,145,147,149: S06-signature/refused-in-full.raku#5
+
+S06-signature/outside-subroutine.t
+  13,14: S06-signature/programs-in-full.raku#22
+  22,23: S06-signature/literals-and-text.raku#5
+  24: S06-signature/literals-and-text.raku#5,#6
+  25,26: S06-signature/literals-and-text.raku#5
+  30,31,32,33,35,41,42,43,44,45,49,50,51,52,53: S06-signature/literals-and-text.raku#5,#6
+  57,58: S06-signature/literals-and-text.raku#5
+  59: S06-signature/literals-and-text.raku#5,#6
+  60,61: S06-signature/literals-and-text.raku#5
+  66: S06-signature/refused-in-full.raku#8
+  69: S06-signature/literals-and-text.raku#7
+
+S06-signature/passing-arrays.t
+  15,16,17: S06-signature/programs-in-full.raku#10
+  25: S06-signature/calls-in-full.raku#18
+  31: S06-signature/programs-in-full.raku#10
+  32,35: S06-signature/refused-in-full.raku#4
+  44,53: S06-signature/programs-in-full.raku#10
+  63,64: S06-signature/calls-in-full.raku#19
+  82,83: S06-signature/calls-in-full.raku#21
+
+S06-signature/passing-hashes.t
+  18,24: S06-signature/programs-in-full.raku#10
+
+S06-signature/positional-placeholders.t
+  11,18,25: S06-signature/placeholders.raku#15
+  27,31: S06-signature/refused-in-full.raku#5
+  32: S06-signature/calls-in-full.raku#9
+  40: S06-signature/programs-in-full.raku#11
+  46: S06-signature/placeholders.raku#15
+  54: S06-signature/programs-in-full.raku#11
+  59,66: S06-signature/refused-in-full.raku#5
+
+S06-signature/positional.t
+  8,9,10: S06-signature/calls-in-full.raku#15
+  18: S06-signature/placeholders.raku#13
+  26: S06-signature/calls-in-full.raku#17
+  34,37: S06-signature/calls-in-full.raku#16
+  40,42,44,46,48,50: S06-signature/binding.raku#9
+
+S06-signature/scalar-type.t
+  12,14,16,18,20,22,24,26: S06-signature/programs-in-full.raku#10
+
+S06-signature/shape.t
+  6,7,8,9,10,11,12,15,16,17,18,19,20,21,22,23,24,27,28,29,32,33,34,35,38,39,40,41,42: S06-signature/shape.raku#1,#5
+  45,46,47,48,49: S06-signature/shape.raku#2,#6
+  51: S06-signature/calls-in-full.raku#23
+  54,58: S06-signature/programs-in-full.raku#22
+
+S06-signature/sigilless.t
+  19: S06-signature/programs-in-full.raku#20,#10 S06-signature/refused-in-full.raku#4
+  21,22: S06-signature/programs-in-full.raku#20
+  26,27,28: S06-signature/programs-in-full.raku#20,#10 S06-signature/refused-in-full.raku#4
+  36,37,38,41: S06-signature/programs-in-full.raku#20
+
+S06-signature/slurpy-and-interpolation.t
+  13,17,22: S06-signature/programs-in-full.raku#15
+  25: S06-signature/refused-in-full.raku#4
+  35,37: S06-signature/programs-in-full.raku#15
+  46: S06-signature/calls-in-full.raku#22
+  51: S06-signature/programs-in-full.raku#15
+  61: S06-signature/programs-in-full.raku#18
+
+S06-signature/slurpy-blocks.t
+  11,12,18,19,21,22: S06-signature/block-arguments.raku#1
+
+S06-signature/slurpy-params.t
+  12,13,15,16: S06-signature/slurpy.raku#20
+  20,21: S06-signature/programs-in-full.raku#15
+  22: S06-signature/refused-in-full.raku#4
+  28: S06-signature/slurpy.raku#20
+  29,30: S06-signature/calls-in-full.raku#24
+  38: S06-signature/programs-in-full.raku#15
+  49: S06-signature/programs-in-full.raku#11
+  69: S06-signature/programs-in-full.raku#15
+  76: S06-signature/refused-in-full.raku#4
+  90,92,94,96,101,103,105,107,119: S06-signature/programs-in-full.raku#15
+  121: S06-signature/refused-in-full.raku#4
+  128: S06-signature/programs-in-full.raku#15
+  130: S06-signature/refused-in-full.raku#4
+  151,153,155: S06-signature/programs-in-full.raku#15
+  169: S06-signature/calls-in-full.raku#24
+  179,182: S06-signature/slurpy.raku#21,#12
+  187,188,189,190,191,192,193,194,199,200,201,202,203,204,205,206: S06-signature/programs-in-full.raku#16
+  207: S06-signature/calls-in-full.raku#25
+  212,213,214,215,216,217,218,219,224,225,226,227,228,229,230,231: S06-signature/programs-in-full.raku#16
+  232: S06-signature/calls-in-full.raku#25
+  237,238: S06-signature/programs-in-full.raku#15
+  241,244,247,248: S06-signature/calls-in-full.raku#27
+  253,254,260: S06-signature/programs-in-full.raku#15
+  263: S06-signature/binding.raku#8
+  267,271: S06-signature/calls-in-full.raku#9,#11
+  281: S06-signature/calls-in-full.raku#24
+  286: S06-signature/programs-in-full.raku#15
+  291: S06-signature/calls-in-full.raku#26
+  295: S06-signature/slurpy.raku#13
+  301: S06-signature/programs-in-full.raku#15
+
+S06-signature/slurpy-placeholders.t
+  12,18,27,36: S06-signature/programs-in-full.raku#11
+
+S06-signature/sub-ref.t
+  26,27,28,29: S06-signature/programs-in-full.raku#19
+  30: S06-signature/refused-in-full.raku#4
+  35,36,37: S06-signature/programs-in-full.raku#19
+  38: S06-signature/refused-in-full.raku#4
+  43,44,45: S06-signature/programs-in-full.raku#19
+  46: S06-signature/refused-in-full.raku#4
+  58,59: S06-signature/block-arguments.raku#4
+  64,65,66,67,68,73,74,75,76: S06-signature/programs-in-full.raku#19
+  77,79: S06-signature/refused-in-full.raku#4
+  89,90,91,92: S06-signature/programs-in-full.raku#19
+
+S06-signature/tree-node-parameters.t
+  16,17,21,32,33,37,55,59: S06-signature/programs-in-full.raku#22
+  79,80,83: S06-signature/unpack-declaration.raku#1,#2
+  84: no law: [contradiction] the test is wrong: it wants the second part of the pair to be $point_a, where three lines before the same call gives $point_b for it
+
+S06-signature/type-capture.t
+  10,11,15,19: S06-signature/programs-in-full.raku#21
+  25: S06-signature/refused-in-full.raku#4
+  32: S06-signature/programs-in-full.raku#21
+  38: S06-signature/refused-in-full.raku#4
+  41: S06-signature/refused-in-full.raku#8
+  51,61,70,74: S06-signature/programs-in-full.raku#21
+  84,85: S06-signature/calls-in-full.raku#28
+  93,94: S06-signature/programs-in-full.raku#21
+  108,109,110: S06-signature/calls-in-full.raku#29
+  111,112: S06-signature/calls-in-full.raku#29,#30
+  114,119: S06-signature/calls-in-full.raku#30
+  124,131,132,141,142,149,150,153: S06-signature/calls-in-full.raku#29,#30
+
+S06-signature/types.t
+  9,10,13,15,16,20,21: S06-signature/types.raku#17
+  24: S06-signature/literals-and-text.raku#10,#1
+  30,36,38,40: S06-signature/refused-in-full.raku#5
+  47: S06-signature/literals-and-text.raku#10,#1
+  56: S06-signature/types.raku#17
+  58,59,60: S06-signature/literals-and-text.raku#18
+  64,65,66,67,68,69,71,72,73,74,75,77,78,79,80,81,82,83,85,86,87,89,90,91,92,94,95,96,97,99,100,101,102,104,105,106,107,109,110,111,112,113,115,116,117,118: S06-signature/literals-and-text.raku#1,#2
+  120,121: S06-signature/literals-and-text.raku#2,#3
+  123,124,125,127,128,129,131,133,134: S06-signature/literals-and-text.raku#1,#2
+  141,143,145: S06-signature/refused-in-full.raku#9
+
+S06-signature/unpack-array.t
+  11,17,18,19,25,26,27,28,29: S06-signature/unpack.raku#1
+  35,36: S06-signature/programs-in-full.raku#22
+  50,52: S06-signature/unpack.raku#12
+  56: S06-signature/calls-in-full.raku#32
+
+S06-signature/unpack-object.t
+  9,19,25,26: S06-signature/programs-in-full.raku#22
+
+S06-signature/unspecified.t
+  11: S06-signature/placeholders.raku#9
+  12: S06-signature/programs-in-full.raku#10
+  13,15: S06-signature/refused-in-full.raku#4
+  20: S06-signature/placeholders.raku#9
+  22,23: S06-signature/programs-in-full.raku#10
+  24,29: S06-signature/placeholders.raku#9
+  31,32: S06-signature/programs-in-full.raku#10
+  33: S06-signature/refused-in-full.raku#4
+  37: S06-signature/placeholders.raku#9
+  39,41,48,49,50: S06-signature/programs-in-full.raku#10
+  55: S06-signature/literals-and-text.raku#10

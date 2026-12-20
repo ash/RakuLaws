@@ -12,7 +12,7 @@ my @types  = (Any, Int, Str, Bool, Rat, Num, Numeric, Cool).List;
 # Parts of a pair.
 law 'key and value called with a colon after the pair', @kv, -> $k, $v { my $p = $k => $v; same(key($p:), $k) && same(value($p:), $v) };
 law 'kv as a sub, with and without parentheses', @kv, -> $k, $v { my $p = $k => $v; my @a = kv($p); my @b = kv $p; @a == 2 && same(@a[0], $k) && same(@a[1], $v) && @b == 2 && same(@b[0], $k) && same(@b[1], $v) };
-law 'the key of a pair cannot be assigned, and nothing changes when it is tried', pairs-of(@words, @words), -> $k, $v { my ($key, $val) = $k, $v; my $p = $key => $val; throws-a({ $p.key = 'KEY' }, X::Assignment::RO) && same($p.key, $k) && same($key, $k) && same($p.value, $v) };
+law 'the key of a pair cannot be assigned, and nothing changes when it is tried', (|(('key', 'value'),), |pairs-of(@words, @words)).List, -> $k, $v { my ($key, $val) = $k, $v; my $p = $key => $val; throws-a({ $p.key = 'KEY' }, X::Assignment::RO) && same($p.key, $k) && same($key, $k) && same($p.value, $v) };
 law 'a pair subscripted by a key it does not have gives Nil, by [0] itself, by [1] a Failure', @kv, -> $k, $v { my $p = $k => $v; my $one = $p[1]; my $failed = $one ~~ Failure; $one.so; ('other key' => $p{$k ~ 'x'} === Nil && (:42a)<foo> === Nil, '[0]' => $p[0] === $p && $p[0] ~~ Pair, '[1]' => $failed) };
 law 'the pairs of a hash, each subscripted as a list of one', lists-of(@words, :n(30)), -> $l { my %h = $l.map({ $_ => .chars }); my sub walk(%x) { my $n = 0; for %x.pairs -> $p { my $f = $p[1]; $n++ if $p ~~ Pair && $p[0] === $p && $f ~~ Failure; $f.so }; $n }; equal(walk(%h), $l.unique.elems) };
 law '.Pair of a pair is that pair, of the type the type', @kv, -> $k, $v { my $p = $k => $v; $p.Pair === $p && Pair.Pair === Pair };
@@ -20,7 +20,7 @@ law 'a clone is another pair: its WHICH is its own, whatever happens to the valu
 
 # A pair in other forms.
 law '%() makes a hash of one pair', @kv, -> $k, $v { my $p = $k => $v; %($p) ~~ Hash && alike(%($p), Hash.new(($k, $v))) && equal(%($p).elems, 1) };
-law 'the string of a pair with a list for its value', pairs-of(@words, int-lists(:n(40)), :n(80)), -> $k, $l { my $p = $k => [|$l]; same-str(~$p, $k ~ "\t" ~ $l.join(' ')) && same-str("$p", $k ~ "\t" ~ $l.join(' ')) };
+law 'the string of a pair with a list for its value', (|(('a', (1, 2, 3)),), |pairs-of(@words, int-lists(:n(40)), :n(80))).List, -> $k, $l { my $p = $k => [|$l]; same-str(~$p, $k ~ "\t" ~ $l.join(' ')) && same-str("$p", $k ~ "\t" ~ $l.join(' ')) };
 law 'a pair written out quotes a key that is not a name', ('$foo', '@a', 'a b', '1a', '', 'a"b', '%h<x>', '{x}', 'a\\b', '-', "a\nb").List, -> $k { my $s = ($k => 42).raku; my $quoted = $k.raku; same-str($s, $quoted ~ ' => 42') && alike(EVAL($s), $k => 42) };
 law 'the gist of a pair is the gists of its parts', (|(@types X @types).map({ .[0], .[1] }), (Mu, Mu), (Junction, Junction), (Mu, Any), (2.5, True)).List, -> Mu $k, Mu $v { my $p := Pair.new($k, $v); same-str($p.gist, $k.gist ~ ' => ' ~ $v.gist) };
 law 'Nil and junctions on both sides of =>', (1,), -> $ { ('Nil' => same-str(((Nil) => Nil).gist, 'Nil => Nil'), 'junctions' => same-str(((1|2|3) => 1&2&3).gist, 'any(1, 2, 3) => all(1, 2, 3)')) };
@@ -32,7 +32,7 @@ law '=> is looser than arithmetic and than ?? !!', pairs-of(@words, (-9 .. 9).li
     ('sum' => $p ~~ Pair && same($p.value, $n * 2 + 1), 'quotient' => $q ~~ Pair && $q.value == 25, 'choice' => same(%h{$k}, $n > 0 ?? 1 !! 2) && same(%h<Other>, 42) && %h == 2, 'the same' => alike(%h, %g)) };
 law 'the colon forms :@x, :%x, :&x and :$x name the pair after the variable', int-lists(:n(40)), -> $l { my @arr = |$l; my %hash = $l.map({ $_ => 1 }); my sub code { 42 }; my $y = $l.elems; my $p = (:$y); my $z := $y; $y := :$y;
     ('array' => alike((:@arr), (arr => @arr)) && (:@arr).value =:= @arr, 'hash' => alike((:%hash), (hash => %hash)), 'code' => alike((:&code), (code => &code)) && (:&code).value.() == 42, 'scalar' => alike($p, (y => $l.elems)), 'bound to its own pair' => alike($y, (y => $l.elems))) };
-law 'colon pairs one after another are a list of pairs, or a hash', triples-of(@values.grep(Int), @values.grep(Int), @values.grep(Int), :n(40)), -> $x, $y, $z { alike((:a($x) :b($y) :c($z)), (a => $x, b => $y, c => $z)) && alike({:a($x) :b($y) :c($z)}<a b c>, ($x, $y, $z)) && {:a($x) :b($y) :c($z)} ~~ Hash };
+law 'colon pairs one after another are a list of pairs, or a hash', (|((2, 3, 4),), |triples-of(@values.grep(Int), @values.grep(Int), @values.grep(Int), :n(40))).List, -> $x, $y, $z { alike((:a($x) :b($y) :c($z)), (a => $x, b => $y, c => $z)) && alike({:a($x) :b($y) :c($z)}<a b c>, ($x, $y, $z)) && {:a($x) :b($y) :c($z)} ~~ Hash };
 law '.= new with named arguments, inside another call', @kv, -> $k, $v { my Pair $p; alike(($p .= new :key($k) :value($v)), $k => $v) && alike($p, $k => $v) };
 
 # A pair of containers.

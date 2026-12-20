@@ -98,4 +98,9 @@ law 'a native int index with the adverbs',                  @any, -> $l, $i { my
     ('exists' => (@a[$n]:exists) === (@a[$i]:exists), 'k' => alike(@a[$n]:k, @a[$i]:k), 'kv' => alike(@a[$n]:kv, @a[$i]:kv),
      'p' => alike(@a[$n]:p, @a[$i]:p), 'v' => alike(@a[$n]:v, @a[$i]:v)) };
 
+# Roast's arrays, each with the indices that go one after the other. A range goes as one.
+law 'elements deleted one after the other: what each gives, the holes and the length', ((<a b c d>, (2, 3)), (<a b c d e f>, (2 .. 4,)), (<a b c d e f>, (2 ^.. 4,)), (<a b c d e f>, (5, 3, 4)), ((1 .. 10).List, (3, 9, 8))).List, -> $l, $gone { my @a = $l.list; my @b = $l.list; my @seen; my @got = $gone.map({ $_ ~~ Range ?? (@a[$_.list]:delete) !! (@a[$_]:delete) });
+    my @at = $gone.map({ |$_.list }); @b[*-(@b - $_)]:delete for @at; my $want = (^length-after($l, @at)).map({ $_ (elem) @at ?? 'Any()' !! $l[$_] }).join(' ');
+    ('gives' => same-str(~@got, ~$l[@at]), 'left' => same-str(@a.map({ $_ // 'Any()' }).join(' '), $want), 'from the end' => same-str(@b.map({ $_ // 'Any()' }).join(' '), $want), 'length' => equal(+@a, length-after($l, @at))) };
+
 done-laws;

@@ -8,7 +8,7 @@ use MONKEY-SEE-NO-EVAL;
 my @x = flat ints(:n(20)), strings(:n(20), :max(8));
 my @five = (^200).map({ [(^5).map({ one-of(@x) })] }).List;          # an initial value and four to assign
 my @l = lists-of(@x, :n(60), :max(6)).grep(*.elems).List;
-my @at = triples-of(@l, (0 .. 5).list, @five, :n(300)).map(-> ($l, $k, $v) { ($l, $k % $l.elems, $v) }).List;       # a list, an index in it, values
+my @at = (|((<a b c>.List, 1, ['d', 'new_value', 'e', 'f', 'B']), (<a b c>.List, 1, ['d', 'e', 'f', 'B', 'c']), (<x y z>.List, 1, ['d', 'new_value', 'e', 'f', 'c']), (<x y z>.List, 1, ['e', 'f', 'd', 'c', 'B']), (<a b c>.List, 1, ['B', 'c', 'd', 'e', 'f']), (<a b>.List, 1, ['c', 'B', 'd', 'e', 'f'])), |triples-of(@l, (0 .. 5).list, @five, :n(300))).List.map(-> ($l, $k, $v) { ($l, $k % $l.elems, $v) }).List;       # a list, an index in it, values
 sub keyed(@l) { my %h = @l.kv.map(-> $i, $v { "k$i" => $v }); %h }
 sub with-at(@l, $i, $v) { my @c = @l.list; @c[$i] = $v; @c }                # a copy with one element changed
 

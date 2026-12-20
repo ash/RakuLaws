@@ -1,0 +1,214 @@
+S02-names/SETTING-6e.t
+  28,31,34,38: S02-names/six-e.raku#14
+
+S02-names/bare-sigil.t
+  7,8,9,11,12,13,19,21,27,28,32: S02-names/programs.raku#20
+
+S02-names/caller.t
+  11,25: S02-names/programs.raku#17
+  45,46: S02-names/pseudo-packages.raku#15
+  59: S02-names/programs.raku#17
+  68,74: S02-names/pseudo-packages.raku#16
+  81: S03-binding/read-only.raku#7
+  88,96: S02-names/programs.raku#17
+  106,108: S02-names/pseudo-packages.raku#17
+
+S02-names/dynamic-scope.t
+  5: S02-names/programs.raku#29
+  10,12,13: S02-names/pseudo-packages.raku#23
+  17: S02-names/programs.raku#29
+  22,24,26,27: S02-names/pseudo-packages.raku#23
+
+S02-names/identifier.t
+  10,11,14: S02-names/programs.raku#21
+  16,19,22,25: S02-names/programs.raku#22
+  28,35,41,47,52,57,62,67,72,78,86,92: S02-names/programs.raku#21
+  103,110,114: S02-names/pseudo-packages.raku#28
+
+S02-names/indirect.t
+  10,12,19,20,32,33,38,39,40,41: S02-names/programs.raku#23
+
+S02-names/is_default.t
+  13,14,15,16,17,18,19,20,23,24: S02-names/default-life.raku#1,#5
+  27,28,29,30,31,34,35: S02-names/default-life.raku#3
+  51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67: S02-names/default-life.raku#2,#4
+  73,74,82,83: S02-names/default-forms.raku#1,#2
+  89,90,91,92,93,94,95,96,99,100: S02-names/default-life.raku#1,#5
+  112,113,114,115,116,117,118,119,120,121: S02-names/default-life.raku#2,#4
+  127,128,129,130: S02-names/default-life.raku#1,#5
+  131,132: S02-names/default-life.raku#3
+  133,134,137,138: S02-names/default-life.raku#1,#5
+  141: S02-names/default-life.raku#3
+  142,143: S02-names/default-life.raku#1,#5
+  144,145,148,149: S02-names/default-life.raku#3
+  165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181: S02-names/default-forms.raku#3,#4
+  187,188,189,190,191,192,193,194,197,198: S02-names/default-life.raku#1,#5
+  210,211,212,213,214,215,216,217,218,219: S02-names/default-forms.raku#3,#4
+  256,257,258,259,260,261,262,263,264,265,266: S02-names/default-life.raku#1,#5
+  268,269: S02-names/default-forms.raku#7
+  274,275,276,277,278,279: S02-names/default-forms.raku#8
+  281,282: S02-names/default-forms.raku#8 S02-names/default-life.raku#6
+  342,343,344,345,346,347,348,349,350,351,352,353,354: S02-names/default-forms.raku#6,#7
+  358,359,360,361,362,363,364,365: S02-names/default-life.raku#6
+  374,375,376,377,378,379,380,381: S02-names/default-life.raku#1,#5
+  384,385: S02-names/default-forms.raku#7
+  390,394,398,402,406,410: S02-names/default-life.raku#7,#8
+  415,419: S02-names/default-forms.raku#9,#11
+  427,431: S02-names/default-life.raku#9
+  436: S02-names/default-life.raku#10
+  443,444: S02-names/default-forms.raku#12
+  447,454,455,458: S02-names/default-forms.raku#14
+  463,465: S02-names/default-forms.raku#15
+  473,475,477: S02-names/default-life.raku#7,#8
+  483,485,487: S02-names/default-forms.raku#9,#11
+  498,500,502: S02-names/default-life.raku#12
+  508,509,511,513: S02-names/default-forms.raku#13
+  520,521: S02-names/default-forms.raku#10
+  536,537,538: S02-names/default-forms.raku#16
+
+S02-names/is_dynamic.t
+  8,10,12,18,20,22,28,29,31,33,39,40,42,44,50,51,53,55,61,62,64,66: S02-names/programs.raku#27
+  87,88,89,90: S02-names/pseudo-packages.raku#21
+
+S02-names/name.t
+  8,10,16,18,24,26,32,34,40,42,48,50,56,58,64: S02-names/programs.raku#24,#25,#26
+  71,72,73,74,75,78,81,84,87: S02-names/pseudo-packages.raku#29,#30
+  93: S02-names/programs.raku#24,#25,#26
+  94,95,96: S02-names/pseudo-packages.raku#31
+
+S02-names/our.t
+  8,10: S02-names/pseudo-packages.raku#5
+  13: S02-names/programs.raku#30
+  19,20,22: S02-names/pseudo-packages.raku#6
+  24: S02-names/more-lookups.raku#3
+  30,32: S02-names/pseudo-packages.raku#7
+  33: S02-names/programs.raku#30
+
+S02-names/pseudo-6d.t
+  19,23,24: S02-names/programs.raku#1
+  30: S02-names/programs.raku#2
+  43,44,45,46,50: S02-names/programs.raku#3
+  51: S02-names/more-lookups.raku#12
+  52: S02-names/programs.raku#3
+  53: S02-names/more-lookups.raku#12
+  60,61,62: S02-names/programs.raku#38
+  65: S02-names/programs.raku#3,#38
+  68,69,74,75: S03-binding/read-only.raku#8
+  84,85,86: S02-names/programs.raku#3
+  89,90: S02-names/more-lookups.raku#12
+  97,100: S02-names/pseudo-packages.raku#8
+  111,113: S02-names/more-lookups.raku#13
+  119,120,122: S02-names/programs.raku#3
+  125,126: S02-names/more-lookups.raku#4
+  128: S02-names/lookup.raku#28
+  129: S02-names/more-lookups.raku#5
+  133,134,139,140: S02-names/programs.raku#3
+  153,155,156,158,161,165,166,167,168,169,170,173,174: S02-names/programs.raku#7
+  177,179: S02-names/pseudo-packages.raku#4 S02-names/programs.raku#7
+  183,188: S02-names/more-lookups.raku#6
+  193: S02-names/more-lookups.raku#7
+  200,201,202,206,207,208,210,211,212: S02-names/programs.raku#10
+  216,217,218,219,222,223,227,228,231,232: S02-names/pseudo-packages.raku#11,#12
+  239,240,241: S02-names/programs.raku#8
+  243: S02-names/pseudo-packages.raku#3
+  249,250,251,258,260: S02-names/pseudo-packages.raku#1,#2
+  273: S02-names/more-lookups.raku#8
+  274,275: S02-names/programs.raku#13
+  278,280: S02-names/more-lookups.raku#9
+  282: S02-names/more-lookups.raku#8
+  283,290: S02-names/programs.raku#13
+  291: S02-names/programs.raku#43
+  293,294,295,296: S02-names/pseudo-packages.raku#18,#19,#20
+  302,303: S02-names/programs.raku#42
+  308,309,312,313: S02-names/pseudo-packages.raku#18,#19,#20
+  314: S02-names/more-lookups.raku#8
+  315: S02-names/pseudo-packages.raku#20
+  317,319: S02-names/programs.raku#43
+  330,331,332,334,335,338,339,343,344,354,355,356,358,359,362,363,367,368: S02-names/programs.raku#14,#15
+  383,384,385,390,391,393,394,397,398,401,406,407: S02-names/programs.raku#16
+  415,416,417,418,420,421,428,429,431,432,434,435: S02-names/pseudo-packages.raku#13,#14
+  443,446: S02-names/programs.raku#6
+  452: S02-names/pseudo-packages.raku#10
+  461,462,466,469: S02-names/pseudo-packages.raku#22
+  474,477,480,483: S02-names/programs.raku#12
+
+S02-names/pseudo-6e.t
+  20,24,25: S02-names/programs.raku#1
+  31,32: S02-names/programs.raku#2
+  35,40,41,42: S02-names/six-e.raku#5
+  50,51,52,53,57,58: S02-names/programs.raku#3
+  59,62: S02-names/six-e.raku#1
+  71,72,73: S02-names/programs.raku#3
+  76: S02-names/six-e.raku#1
+  81,84: S02-names/six-e.raku#2
+  91,92,94: S02-names/programs.raku#3
+  99,100: S02-names/more-lookups.raku#4
+  105,106,111,112: S02-names/programs.raku#3
+  121,122,123,124,128,129,130,131: S02-names/programs.raku#4
+  138,139,140,143: S02-names/programs.raku#5
+  148,149,154,155: S03-binding/read-only.raku#8
+  165,166,167,170,171: S02-names/programs.raku#4
+  178,181: S02-names/pseudo-packages.raku#8
+  192: S02-names/programs.raku#4
+  194: S02-names/lookup.raku#29
+  200,201: S02-names/programs.raku#4
+  203: S02-names/programs.raku#5
+  208,209: S02-names/more-lookups.raku#4
+  212,213,217,218,223,224: S02-names/programs.raku#4
+  237,239,240,242,245,249,250,251,252,253,254,257,258: S02-names/programs.raku#7
+  261,263: S02-names/pseudo-packages.raku#4 S02-names/programs.raku#7
+  267,272: S02-names/more-lookups.raku#6
+  277: S02-names/more-lookups.raku#7
+  284,285,286,290,291,292,294,295,296: S02-names/programs.raku#10
+  300,301,302,303,306,307,311,312,315,316: S02-names/pseudo-packages.raku#11,#12
+  323,324,325: S02-names/programs.raku#8
+  327: S02-names/pseudo-packages.raku#3
+  333,334,335,342,344: S02-names/pseudo-packages.raku#1,#2
+  357: S02-names/more-lookups.raku#8
+  358,359: S02-names/programs.raku#13
+  362,364: S02-names/more-lookups.raku#9
+  366: S02-names/more-lookups.raku#8
+  367,374: S02-names/programs.raku#13
+  375: S02-names/programs.raku#43
+  377,378,379,380: S02-names/pseudo-packages.raku#18,#19,#20
+  386,387: S02-names/programs.raku#42
+  392,393,396,397,398,399: S02-names/pseudo-packages.raku#18,#19,#20
+  401,403: S02-names/programs.raku#43
+  414,415,416,418,419,422,423,427,428,438,439,440,442,443,446,447,451,452: S02-names/programs.raku#14,#15
+  467,468,469,474,475,477,478,481,482,485,490,491: S02-names/programs.raku#16
+  499,500,501,502,504,505: S02-names/pseudo-packages.raku#13
+  513,516: S02-names/programs.raku#6
+  522: S02-names/pseudo-packages.raku#10
+  531,532,536,539: S02-names/pseudo-packages.raku#22
+  544,547,550,553: S02-names/six-e.raku#8
+  578,579: S02-names/six-e.raku#12
+  589,590,595,596: S02-names/six-e.raku#11
+  601: S02-names/programs.raku#39
+  609: S02-names/six-e.raku#9
+  613,614: S02-names/six-e.raku#10
+  627,632,636: S02-names/six-e.raku#13
+  643,650: S02-names/six-e.raku#7
+  655: S02-names/programs.raku#41
+  725,726: S02-names/programs.raku#40
+  782,783,784: S02-names/programs.raku#44
+
+S02-names/strict.t
+  8,12,15: S02-names/programs.raku#32
+  19: S02-names/programs.raku#33
+  24: S02-names/programs.raku#34
+  29: S02-names/programs.raku#32
+  39,40: S02-names/pseudo-packages.raku#24
+  42,43: S02-names/programs.raku#32
+
+S02-names/symbolic-deref.t
+  14,15,16,18,25,27,29,36,43,50,51,52,54,55,57,59,69,70,79,80: S02-names/programs.raku#35
+  81: S02-names/programs.raku#37
+  95,101: S02-names/programs.raku#35
+  110: S02-names/more-lookups.raku#10
+  114: S02-names/programs.raku#35
+  121: S02-names/programs.raku#36
+  124,126,128,134,141: S02-names/programs.raku#35
+  149,152: S02-names/pseudo-packages.raku#25,#26
+  160: S02-names/programs.raku#35
+  163: S02-names/pseudo-packages.raku#27
+  169: S02-names/programs.raku#37

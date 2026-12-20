@@ -27,14 +27,14 @@ law 'white space around the numbers in \x[ ], \o[ ] and \c[ ] does not matter, a
 my @arrays = flat int-lists(:n(40)), lists-of(('a', 'b ', ' b', "a\t", '', "c\nd", 'x y').List, :n(60), :max(4));
 law '~@a, "@a[]" and "@a.[]" are the elements as they are, with one space between', @arrays, -> $l { my @a = $l.list; my $want = ''; for @a.kv -> $i, $x { $want ~= ' ' if $i; $want ~= $x }
     ('~' => str-is(~@a, $want), '[]' => str-is("@a[]", $want), '.[]' => str-is("@a.[]", $want), 'in text' => str-is("<@a.[]>@a[]", "<$want>$want")) };
-law 'an array inside an array adds its own elements to the string', pairs-of(@arrays, @arrays.grep(*.elems).List), -> $p, $q { my @a = $p.list; @a.push([$q.list]); my $want = (|$p, |$q).join(' ');
+law 'an array inside an array adds its own elements to the string', (|((<a b c d>.List, <e f g h>.List),), |pairs-of(@arrays, @arrays.grep(*.elems).List)).List, -> $p, $q { my @a = $p.list; @a.push([$q.list]); my $want = (|$p, |$q).join(' ');
     ('~' => str-is(~@a, $want), '[]' => str-is("@a[]", $want), '.[]' => str-is("@a.[]", $want)) };
 
 # ---- hashes ----
 my @hashes = lists-of(words-domain(:n(40)), :n(80), :max(6));
 law '"%h[]", "%h<>" and "%h{}" are a line for each pair, key, tab and value, sorted by key', @hashes, -> $ks { my %h = $ks.kv.map(-> $i, $k { $k => $i }); my $want = %h.keys.sort.map({ "$_\t" ~ %h{$_} }).join("\n");
     ('[]' => str-is("%h[]", $want), '<>' => str-is("%h<>", $want), '{}' => str-is("%h{}", $want), 'in a block' => str-is("{%h[]}", $want), 'in text' => str-is("<%h<>>", "<$want>")) };
-law 'a key in a string: a literal, a variable, a call or a string of its own, in every subscript', pairs-of(words-domain(:n(40)), ints(:n(20))), -> $k, $v { my %h = $k => $v, zz => 1; my $foo = $k; my sub key { $k }; my $want = "a $v b";
+law 'a key in a string: a literal, a variable, a call or a string of its own, in every subscript', (|(('a', 42), ('b', 2)), |pairs-of(words-domain(:n(40)), ints(:n(20)))).List, -> $k, $v { my %h = $k => $v, zz => 1; my $foo = $k; my sub key { $k }; my $want = "a $v b";
     ('<<$k>>' => str-is("a %h<<$foo>> b", $want), '«$k»' => str-is("a %h«$foo» b", $want), '{call}' => str-is("a %h{key} b", $want), '{"k"}' => str-is("a %h{"$k"} b", $want), '{$k}' => str-is("a %h{$foo} b", $want),
      'literal' => str-is(%h<<zz>> ~ "%h<<zz>>%h«zz»%h{'zz'}%h{"zz"}", '11111')) };
 
@@ -61,13 +61,13 @@ law 'sigils in a row with nothing to interpolate are text, and a variable after 
     each-is($row.map({ |('"' ~ $_ ~ '"', '"' ~ $_ ~ '$dx"') }).List, $row.map({ |($_, $_ ~ 'DX') }).List) };
 
 # ---- calls ----
-law 'a call without arguments, with one, with two and with a name, in every spelling', pairs-of((0 .. 30).list, (0 .. 30).list, :n(40)), -> $a, $b { my sub foo(*@p, *%n) { "@p[]|" ~ %n.sort.map({ .key ~ .value }).join(',') };
+law 'a call without arguments, with one, with two and with a name, in every spelling', (|((1, 2),), |pairs-of((0 .. 30).list, (0 .. 30).list, :n(40))).List, -> $a, $b { my sub foo(*@p, *%n) { "@p[]|" ~ %n.sort.map({ .key ~ .value }).join(',') };
     ('none' => (foo, foo(), &foo(), &foo.(), &foo\ .(), &foo\.()) eqv ('|' xx 6).List, 'one' => (foo($a), (foo $a), &foo.($a), &foo\ .($a)) eqv ("$a|" xx 4).List, 'two' => ((foo $a, $b), foo($a, $b), &foo.($a, $b), &foo\ .($a, $b)) eqv ("$a $b|" xx 4).List,
      'named' => ((foo :bar), foo(:bar), &foo.(:bar), &foo\.(:bar), &foo\ .(:bar)) eqv ('|barTrue' xx 5).List) };
 law 'a name with a quote or a colon pair written straight after it is no call', ("foo'...'", 'foo"x"', 'foo:bar', 'foo:bar<x>').List, -> $src { throws-a({ EVAL 'sub foo(*@a, *%n) { 1 }; ' ~ $src ~ ';' }, X::Comp) };
-law 'f.method calls f and then the method; f .method calls the method of $_ for it', pairs-of(words-domain(:n(20)), words-domain(:n(20)), :n(40)), -> $v, $w { my sub first { $v }; my sub one($x) { "<$x>" }; $_ = $w;
+law 'f.method calls f and then the method; f .method calls the method of $_ for it', (|(('First', 'second'), ('a', 'b')), |pairs-of(words-domain(:n(20)), words-domain(:n(20)), :n(40))).List, -> $v, $w { my sub first { $v }; my sub one($x) { "<$x>" }; $_ = $w;
     ('f.uc' => str-is(first.uc, $v.uc), 'f.uc.chars' => equal(first.uc.chars, $v.uc.chars), 'f .uc' => str-is((one .uc), "<{$w.uc}>")) };
-law 'f .(x) calls $_ with x, and its result is what f gets', pairs-of((1 .. 20).list, (2 .. 20).list, :n(60)), -> $a, $b { my sub up($x) { $x + 1 }; $_ = sub ($x) { $x - 1 };
+law 'f .(x) calls $_ with x, and its result is what f gets', (|((1, 30),), |pairs-of((1 .. 20).list, (2 .. 20).list, :n(60))).List, -> $a, $b { my sub up($x) { $x + 1 }; $_ = sub ($x) { $x - 1 };
     ('f (x) * y' => equal((up ($a + 2) * $b), ($a + 2) * $b + 1), 'f(x) * y' => equal(up($a + 2) * $b, ($a + 3) * $b), 'f .(x) * y' => equal((up .($a + 2) * $b), ($a + 1) * $b + 1)) };
 
 done-laws;

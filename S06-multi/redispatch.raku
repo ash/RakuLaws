@@ -71,4 +71,8 @@ law 'redispatch passes the where candidates that do not match', (0 .. 60).list, 
     f($n);
     same-str(@log.join(' '), (|(2, 3, 5).grep($n %% *), 'Int').join(' ')) };
 
+law 'outside of a routine there is nothing to go on to: the exception is in $!', (<callsame nextsame callwith(1) nextwith(1)> X ('try { CALL }; $!', '{ try { CALL }; $! }()', 'my $e; for 1 { try { CALL }; $e = $! }; $e')).map(*.List).List, -> $call, $program {
+    my $e = EVAL $program.subst('CALL', $call);
+    $e ~~ X::NoDispatcher || Mismatch.new(got => $e.^name, want => 'X::NoDispatcher') };
+
 done-laws;

@@ -1,0 +1,182 @@
+S32-exceptions/misc.t
+  8: S32-exceptions/compile-errors.raku#1
+  10: S32-exceptions/compile-errors.raku#17 S32-exceptions/misc.raku#6
+  15: S32-exceptions/compile-errors.raku#1
+  19: S32-exceptions/compile-errors.raku#4
+  24: S32-exceptions/run-time-errors.raku#2 S32-exceptions/compile-errors.raku#6
+  29: S32-exceptions/declaration-errors.raku#4
+  32: S32-exceptions/run-time-errors.raku#11
+  38: S32-exceptions/suggestions.raku#1
+  43,45,49,56,63: S32-exceptions/run-time-errors.raku#1
+  71: S32-exceptions/run-time-errors.raku#2
+  75,80: S32-exceptions/compile-errors.raku#4,#5
+  85,92,98: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  102: S32-exceptions/compile-errors.raku#7,#8 S32-exceptions/declaration-errors.raku#14
+  107,110: S32-exceptions/declaration-errors.raku#11
+  113,118: S32-exceptions/compile-errors.raku#12
+  123: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  128,134: S32-exceptions/compile-errors.raku#7,#8 S32-exceptions/declaration-errors.raku#14
+  138: S32-exceptions/run-time-errors.raku#17 S32-exceptions/misc.raku#7
+  142,143: S32-exceptions/declaration-errors.raku#13
+  147: S32-exceptions/compile-errors.raku#17
+  150: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  154: S32-exceptions/compile-errors.raku#1
+  161: S32-exceptions/run-time-errors.raku#2
+  167: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  170: S32-exceptions/compile-errors.raku#7,#8 S32-exceptions/declaration-errors.raku#14
+  176: S32-exceptions/misc.raku#34
+  180: S32-exceptions/suggestions.raku#7,#9
+  185,190: S32-exceptions/suggestions.raku#9
+  194: S32-exceptions/run-time-errors.raku#15
+  201: S32-exceptions/run-time-errors.raku#11
+  204: S32-exceptions/compile-errors.raku#1
+  208: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  213: S32-exceptions/misc.raku#3
+  214: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  217: S32-exceptions/declaration-errors.raku#12
+  226,227: S32-exceptions/declaration-errors.raku#4
+  230,231: S32-exceptions/compile-errors.raku#1
+  234: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  236: S32-exceptions/compile-errors.raku#18
+  240: S32-exceptions/declaration-errors.raku#2
+  242: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  244,246,250: S32-exceptions/declaration-errors.raku#2
+  254: S32-exceptions/declaration-errors.raku#1
+  257,260,263: S32-exceptions/compile-errors.raku#1,#4 S32-exceptions/declaration-errors.raku#4
+  266: S32-exceptions/declaration-errors.raku#1
+  267: S32-exceptions/misc.raku#11
+  268,269,270: S32-exceptions/declaration-errors.raku#1
+  273: S32-exceptions/run-time-errors.raku#8
+  276: S32-exceptions/compile-errors.raku#1,#4 S32-exceptions/declaration-errors.raku#4
+  279,282,283,284: S32-exceptions/run-time-errors.raku#6
+  287,289,290: S32-exceptions/compile-errors.raku#6
+  291: S32-exceptions/run-time-errors.raku#2 S32-exceptions/compile-errors.raku#6
+  292: S32-exceptions/compile-errors.raku#6
+  295,296,297,300,301,302: S32-exceptions/declaration-errors.raku#3
+  308,309,311,315,316: S32-exceptions/run-time-errors.raku#12,#13
+  320: S32-exceptions/run-time-errors.raku#3
+  327,328,329,330: S32-exceptions/compile-errors.raku#2,#3
+  334,335,336,337,338: S32-exceptions/run-time-errors.raku#10
+  342,345,348,354: S32-exceptions/compile-errors.raku#7,#8 S32-exceptions/declaration-errors.raku#14
+  358,359,364: S32-exceptions/run-time-errors.raku#4 S32-exceptions/declaration-errors.raku#4
+  368,369,370,371,372,373,374,375,376,377,378,379,380,381,382,383,384,385,386,387,388,389,390,391,392,393,394,395,397,401,404,408: S32-exceptions/suggestions.raku#7,#8,#9
+  423,429,436: S32-exceptions/run-time-errors.raku#14
+  440,441: S32-exceptions/compile-errors.raku#1
+  444,446,447,448,449: S32-exceptions/declaration-errors.raku#7,#14
+  452: S32-exceptions/compile-errors.raku#1
+  455: S32-exceptions/compile-errors.raku#4,#5
+  458: S32-exceptions/run-time-errors.raku#4
+  468,469,470,478,484,499,500,501: S32-exceptions/suggestions.raku#6,#11
+  516: S32-exceptions/compile-errors.raku#20
+  521: S32-exceptions/run-time-errors.raku#2
+  528: S32-exceptions/suggestions.raku#1
+  535: S32-exceptions/suggestions.raku#10
+  546,547,548,549,550,551,552,553: S32-exceptions/compile-errors.raku#2,#3
+  557,561: S32-exceptions/declaration-errors.raku#10
+  591: S32-exceptions/compile-errors.raku#19
+  604: S32-exceptions/compile-errors.raku#8
+
+S32-exceptions/misc2.t
+  7: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  10: S32-exceptions/run-time-errors.raku#9
+  11,14: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  19,20,21: S32-exceptions/compile-errors.raku#13
+  23: S32-exceptions/misc.raku#34
+  25: S32-exceptions/declaration-errors.raku#8
+  27,28: S32-exceptions/misc.raku#37
+  29: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  31,33: S32-exceptions/misc.raku#37
+  35,37: S32-exceptions/compile-errors.raku#11
+  39,40: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  41: S32-exceptions/compile-errors.raku#10
+  42,45,48,52: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  53: S32-exceptions/compile-errors.raku#10
+  60,62,63: S32-exceptions/misc.raku#10
+  64,65: S32-exceptions/misc.raku#11
+  66: S32-exceptions/misc.raku#12
+  68,69: S32-exceptions/declaration-errors.raku#1
+  71: S32-exceptions/misc.raku#11
+  73,75: S32-exceptions/declaration-errors.raku#1
+  78: S32-exceptions/run-time-errors.raku#2
+  84: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  88: S32-exceptions/misc.raku#23
+  89,90: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  91,92: S32-exceptions/misc.raku#24
+  95,98,101: S32-exceptions/compile-errors.raku#13
+  105: S32-exceptions/declaration-errors.raku#8
+  108: S32-exceptions/compile-errors.raku#13
+  110: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  111,112: S32-exceptions/misc.raku#32
+  113,114: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  115,116: S32-exceptions/compile-errors.raku#17
+  117,118: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  120: S32-exceptions/compile-errors.raku#8,#9 S32-exceptions/declaration-errors.raku#2,#5 S32-exceptions/run-time-errors.raku#5
+  122: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  124: S32-exceptions/compile-errors.raku#8,#9 S32-exceptions/declaration-errors.raku#2,#5 S32-exceptions/run-time-errors.raku#5
+  125: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  126: S32-exceptions/misc.raku#1
+  128: S32-exceptions/compile-errors.raku#1
+  129: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  130,132: S32-exceptions/compile-errors.raku#8,#9 S32-exceptions/declaration-errors.raku#2,#5 S32-exceptions/run-time-errors.raku#5
+  134: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  135: S32-exceptions/compile-errors.raku#8,#9 S32-exceptions/declaration-errors.raku#2,#5 S32-exceptions/run-time-errors.raku#5
+  137,138,139: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  140,142: S32-exceptions/compile-errors.raku#8,#9 S32-exceptions/declaration-errors.raku#2,#5 S32-exceptions/run-time-errors.raku#5
+  143: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  144,145,146: S32-exceptions/compile-errors.raku#8,#9 S32-exceptions/declaration-errors.raku#2,#5 S32-exceptions/run-time-errors.raku#5
+  148,150,151: S32-exceptions/compile-errors.raku#16
+  154,155,156,157,158,160,161,163,165: S32-exceptions/misc.raku#36
+  168,171,174,178: S32-exceptions/compile-errors.raku#15
+  184,188: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  196: S32-exceptions/compile-errors.raku#14
+  200: S32-exceptions/compile-errors.raku#4,#7,#8,#9 S32-exceptions/declaration-errors.raku#5,#6,#8,#9,#14
+  202: S32-exceptions/compile-errors.raku#14
+  204,207,209: S32-exceptions/compile-errors.raku#4,#7,#8,#9 S32-exceptions/declaration-errors.raku#5,#6,#8,#9,#14
+  211: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  212: S32-exceptions/compile-errors.raku#4,#7,#8,#9 S32-exceptions/declaration-errors.raku#5,#6,#8,#9,#14
+  215,216,217,218,221: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  223: S32-exceptions/compile-errors.raku#4,#7,#8,#9 S32-exceptions/declaration-errors.raku#5,#6,#8,#9,#14
+  225,226,227: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  229: S32-exceptions/compile-errors.raku#4,#7,#8,#9 S32-exceptions/declaration-errors.raku#5,#6,#8,#9,#14
+  231: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  232,235: S32-exceptions/compile-errors.raku#17 S32-exceptions/misc.raku#41
+  237,238: S32-exceptions/misc.raku#40
+  239,240: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  241,242,243,244,247: S32-exceptions/compile-errors.raku#4,#7,#8,#9 S32-exceptions/declaration-errors.raku#5,#6,#8,#9,#14
+  250,251: S32-exceptions/compile-errors.raku#17
+  252,253: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  255: S32-exceptions/run-time-errors.raku#16
+  257,259,261: S32-exceptions/compile-errors.raku#4 S32-exceptions/run-time-errors.raku#2,#7,#8,#9
+  266,267: S32-exceptions/misc.raku#15
+  270: S32-exceptions/run-time-errors.raku#17
+  273: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  275: S32-exceptions/compile-errors.raku#4 S32-exceptions/run-time-errors.raku#2,#7,#8,#9
+  276: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  277: S32-exceptions/compile-errors.raku#4 S32-exceptions/run-time-errors.raku#2,#7,#8,#9
+  278,280,282: S32-exceptions/compile-errors.raku#1,#4,#5,#7,#8,#9,#10,#11 S32-exceptions/declaration-errors.raku#2,#4,#5,#6,#7,#8,#10,#12,#14 S32-exceptions/run-time-errors.raku#5,#7
+  283,285,287,288,289: S32-exceptions/compile-errors.raku#4 S32-exceptions/run-time-errors.raku#2,#7,#8,#9
+  291,292: S32-exceptions/run-time-errors.raku#2
+  293: S32-exceptions/run-time-errors.raku#17
+  299: S32-exceptions/run-time-errors.raku#2
+  301,303: S32-exceptions/compile-errors.raku#4 S32-exceptions/run-time-errors.raku#2,#7,#8,#9
+  309,310: S32-exceptions/compile-errors.raku#4,#8 S32-exceptions/declaration-errors.raku#1,#4,#7 S32-exceptions/run-time-errors.raku#2,#4,#5,#6,#7,#8,#11
+  317: S32-exceptions/run-time-errors.raku#18
+  320,321,323,324: S32-exceptions/compile-errors.raku#4,#8 S32-exceptions/declaration-errors.raku#1,#4,#7 S32-exceptions/run-time-errors.raku#2,#4,#5,#6,#7,#8,#11
+  325: S32-exceptions/run-time-errors.raku#17
+  326,327,328,330,331: S32-exceptions/compile-errors.raku#4,#8 S32-exceptions/declaration-errors.raku#1,#4,#7 S32-exceptions/run-time-errors.raku#2,#4,#5,#6,#7,#8,#11
+  332,333: S32-exceptions/run-time-errors.raku#17
+  335: S32-exceptions/compile-errors.raku#4,#8 S32-exceptions/declaration-errors.raku#1,#4,#7 S32-exceptions/run-time-errors.raku#2,#4,#5,#6,#7,#8,#11
+  337,338,340,341,342: S32-exceptions/misc.raku#21
+  344: S32-exceptions/run-time-errors.raku#2
+  345,347,350,352,354,357,359,363,368,370,374,378,382,384,385,389: S32-exceptions/compile-errors.raku#4,#8 S32-exceptions/declaration-errors.raku#1,#4,#7 S32-exceptions/run-time-errors.raku#2,#4,#5,#6,#7,#8,#11
+  391: S32-exceptions/run-time-errors.raku#19
+  401,405,408,412: S32-exceptions/compile-errors.raku#4,#8 S32-exceptions/declaration-errors.raku#1,#4,#7 S32-exceptions/run-time-errors.raku#2,#4,#5,#6,#7,#8,#11
+  422,423,425,427,428,429: S32-exceptions/suggestions.raku#1
+  433,434,439,440: S32-exceptions/suggestions.raku#2
+  444,445,448,449,452,453: S32-exceptions/suggestions.raku#4
+  455: S32-exceptions/suggestions.raku#1
+  459,460: S32-exceptions/suggestions.raku#5
+  461: S32-exceptions/suggestions.raku#1
+  466,467: S32-exceptions/suggestions.raku#3
+  470,472: S32-exceptions/suggestions.raku#1
+  477,478,483,491: S32-exceptions/compile-errors.raku#4,#8 S32-exceptions/declaration-errors.raku#1,#4,#7 S32-exceptions/run-time-errors.raku#2,#4,#5,#6,#7,#8,#11

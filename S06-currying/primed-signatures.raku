@@ -1,5 +1,5 @@
 # Laws behind roast/S06-currying/positional.t, named.t, slurpy.t and misc.t: the signature of what .assuming gives.
-# Not covered: misc.t lines 17, 19, 21, 23 (a captured type inside Array[T], which Rakudo does not support yet).
+# Not covered: misc.t lines 17, 21, 23 (Array[T] for a parameter that is left, which shall read Array[Int]: no engine puts the type in).
 use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 use MONKEY-SEE-NO-EVAL;
@@ -54,7 +54,7 @@ my @slurpy = ('*@b', '*@b', (), (1,), (1, *), (*, 2), (1, *, 2), (1, Nil), (Nil,
 my @slurpy-cases = EVAL('(' ~ @slurpy.map({ "(sub ({.[0]}) \{ \}, :({.[1]}))" }).join(', ') ~ ')').kv.map(-> $i, $s { |@slurpy[$i].skip(2).map(-> $a { ($s[0], $a, $s[1]).item }) }).eager.List;
 law 'priming leaves a slurpy parameter in the signature, however many arguments it was given', @slurpy-cases, -> &f, $given, $want { same-str(&f.assuming(|$given.list).signature.raku, $want.raku) };
 law 'a named parameter before slurpy hashes is primed like others', (<a> X ('', '!')).map(*.List.item).List, -> $t { my ($which, $mark) = $t.list; my sub text($primed) { <a b c>.map(-> $n { ":\$$n" ~ ($n eq $primed ?? ' = True' !! $mark) }).list.kv.map(-> $i, $p { $i < 2 ?? "$p, *\%{<B C>[$i]}" !! $p }).join(', ') }; my ($f, $want) = EVAL "sub ({text('')}) \{ \}, :({text($which)})"; same-str($f.assuming(|%( $which => True )).signature.raku, $want.raku) };
-law 'a one-argument slurpy: filled and given arguments make one list, and a single list is still taken apart', pairs-of(int-lists(:n(20)), int-lists(:n(20)), :n(12)), -> $p, $q { my sub one(+@x) { @x.raku }; my sub sorted(+@a, :$b) { (@a, $b) }; my &named = &sorted.assuming(:!b); my $nested := (1, 2, ($p.List, 3)); my @both = |$p.list, |$q.list;
+law 'a one-argument slurpy: filled and given arguments make one list, and a single list is still taken apart', ((['a', 'b'], ['c', 'd', 'e']), |pairs-of(int-lists(:n(20)), int-lists(:n(20)), :n(12))).List, -> $p, $q { my sub one(+@x) { @x.raku }; my sub sorted(+@a, :$b) { (@a, $b) }; my &named = &sorted.assuming(:!b); my $nested := (1, 2, ($p.List, 3)); my @both = |$p.list, |$q.list;
     ('both' => @both.elems < 2 || same-str(&one.assuming(|$p.list)(|$q.list), @both.raku), 'a single list' => alike(named($nested)[0].List, (1, 2, ($p.List, 3))) && named($nested)[1] === False, 'other slurpies' => alike((sub (*@a, :$b) { @a.List }).assuming(:!b)($nested), (1, 2, |$p.list, 3)) && equal((sub (**@a, :$b) { @a.elems }).assuming(:!b)($nested), 1)) };
 
 # ---- captures with signatures of their own ----
@@ -76,5 +76,8 @@ law 'a type captured by a filled parameter is that type in the rest of the signa
 law 'also when the parameters of that type are filled too', [1], -> $ { same-str((sub (::T $a, T $b, T :$c) { }).assuming(1, 1).signature.raku, :(Int :$c).raku) && same-str((sub (::T $a, T @b, T :@c) { }).assuming(1, Array[Int].new(1)).signature.raku, :(Int :@c).raku) };
 law 'a captured type is the type of the elements of an array or a hash after it', pairs-of(@ints, @words), -> $n, $w { my sub a(::T $a, T @b) { "$a:{@b.join(' ')}" }; my sub p(::T $a, Positional[T] $b) { "$a:{$b.join(' ')}" }; my sub h(::T $a, T %h) { "$a:%h<a b>" }; my sub s(::T $a, Associative[T] $h) { "$a:$h<a b>" }; my Int @i = $n, 137; my Str @s = $w, 'x'; my Int %i = a => $n, b => 137; my Str %s = a => $w, b => 'x';
     ('arrays' => same-str(a(42, @i), "42:$n 137") && same-str(a('y', @s), "y:$w x") && same-str(p(42, @i), "42:$n 137"), 'hashes' => same-str(h(42, %i), "42:$n 137") && same-str(h('y', %s), "y:$w x") && same-str(s(42, %i), "42:$n 137"), 'others' => throws-a({ a(42, @s) }) && throws-a({ a('y', @i) }) && throws-a({ h(42, %s) })) };
+
+law 'a captured type inside Array[T] is bound by the argument before it: what is left is the named parameter', (1, 42, -3), -> $n { my &f = sub (::T $a, Array[T] $b, Array[Int] :$c) { }; same-str(&f.assuming($n, $(Array[Int].new)).signature.raku, :(Array[Int] :$c).raku) };
+law 'with the captured type bound, what is left of Array[T] names the type that it is', (('Array[T] $b, Array[Int] :$c', 'Array[Int] $b, Array[Int] :$c'), ('Array[Array[T]] $b, Array[Array[Int]] :$c', 'Array[Array[Int]] $b, Array[Array[Int]] :$c'), ('Array[Positional[T]] $b, Array[Positional[Int]] :$c', 'Array[Positional[Int]] $b, Array[Positional[Int]] :$c'), ('Hash[T] $b', 'Hash[Int] $b')), -> $was, $is { my &f = EVAL "sub (::T \$a, $was) \{ }"; same-str(&f.assuming(1).signature.raku, (EVAL ":($is)").raku) };
 
 done-laws;

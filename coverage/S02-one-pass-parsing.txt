@@ -1,0 +1,6 @@
+S02-one-pass-parsing/less-than.t
+  13,14,16,21,22,23: S02-one-pass-parsing/programs.raku#1
+  25,26,27: S02-one-pass-parsing/less-than.raku#12
+
+S02-one-pass-parsing/misc.t
+  9: S02-one-pass-parsing/programs.raku#2

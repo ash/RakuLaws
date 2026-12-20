@@ -69,4 +69,8 @@ law 'GLOBAL:: holds the packages declared at the top', [1], -> $ { EVAL('class T
 law 'an undeclared variable is a compile-time error',   @nv, -> $n, $v { my $ran = False; my $r = try EVAL("\$ran = True; \$undeclared-$n = $v"); !$r.defined && !$ran && $! ~~ X::Undeclared };
 law 'no strict declares variables at first use',        @nv, -> $n, $v { EVAL("no strict; \$$n = $v; \$$n") === $v && !(try EVAL("\{ no strict; \${$n}-inner = 1 \}; \${$n}-inner")).defined };
 
+# The built-ins through MY::, and a dynamic variable bound through LEXICAL:: in a sub that does not have it.
+law 'MY:: finds the built-ins too: the same routine', <&say &uc &infix:<+> &sort &push>, -> $n { MY::{$n} === EVAL($n) };
+law 'LEXICAL::.{...} of a dynamic variable binds the one of the caller', @two.head(15).List, -> $x, $y { my sub bound($f is rw) { LEXICAL::.{'$*laws-k'} := $f }; my $*laws-k = $x; my $z = $y; bound($z); my $same = $*laws-k =:= $z; $z = $x + 1; $same && $*laws-k === $x + 1 };
+
 done-laws;

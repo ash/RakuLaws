@@ -28,24 +28,28 @@ law 'threads have numbers of their own, none of them 0', (1 .. 12), -> $n {
 law '$*THREAD is the thread the code runs in', (1 .. 12), -> $n {
     my $c = Channel.new;
     my @u = (^$n).map(-> $i { Thread.start({ $c.send($i => $*THREAD.id) }) }).eager;
+    my @before = @u.map(*.id).eager;
     .finish for @u;
     $c.close;
-    alike $c.list.sort.map(*.value).List, @u.map(*.id).List };
+    my @inside = $c.list.sort.map(*.value);
+    ('before' => alike(@inside.List, @before.List), 'after' => alike(@inside.List, @u.map(*.id).List)) };
 law 'only the first thread is the initial one', (1 .. 5), -> $n {
     my $c = Channel.new;
     my @t = (^$n).map({ Thread.start({ $c.send($*THREAD.is-initial-thread); $c.send(Thread.is-initial-thread) }) }).eager;
     .finish for @t;
     $c.close;
     ('here' => Thread.is-initial-thread && $*THREAD.is-initial-thread, 'there' => !$c.list.any) };
-law 'a thread keeps its name',                 words-domain(:n(20)), -> $w {
+law 'a thread keeps its name',                 ('My little thready', 'Magical threader', |words-domain(:n(20))).list, -> $w {
     my $t = Thread.start(:name($w), { 1 });
     my $before = $t.name;
+    my $text = $t.Str;
     $t.finish;
-    ('before' => same-str($before, $w), 'after' => same-str($t.name, $w), 'Str' => same-str(~$t, "Thread<{$t.id}>($w)")) };
+    ('before' => same-str($before, $w), 'Str before' => same-str($text, "Thread<{$t.id}>($w)"), 'after' => same-str($t.name, $w), 'Str' => same-str(~$t, "Thread<{$t.id}>($w)")) };
 law 'a thread without a name is <anon>',       (1 .. 3), -> $ {
     my $t = Thread.start({ 1 });
+    my @before = $t.name, $t.Str;
     $t.finish;
-    ('name' => same-str($t.name, '<anon>'), 'Str' => same-str(~$t, "Thread<{$t.id}>(<anon>)"), 'Numeric' => equal(+$t, $t.id)) };
+    ('before' => alike(@before.List, ('<anon>', "Thread<{$t.id}>(<anon>)")), 'name' => same-str($t.name, '<anon>'), 'Str' => same-str(~$t, "Thread<{$t.id}>(<anon>)"), 'Numeric' => equal(+$t, $t.id)) };
 law 'app_lifetime is remembered',              (True, False), -> $b {
     my $t = Thread.start({ 1 }, :app_lifetime($b)); $t.finish; same $t.app_lifetime, $b };
 law 'a thread may yield',                      [1], -> $ { Thread.yield; my $t = Thread.start({ Thread.yield }); $t.finish; True };

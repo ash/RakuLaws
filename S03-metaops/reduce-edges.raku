@@ -39,14 +39,14 @@ law 'running sums of running sums',          @ne, -> $l { my @once = running($l.
 law 'an operator that has no meaning with three sides is not a reduction operator', ('leg', 'cmp', '<=>', '..'), -> $o { throws-a({ EVAL "[$o] <a b c>" }, X::Syntax::CannotMeta) };
 
 # Lists of lists.
-sub all-joined(@lists) { @lists.reduce(-> $a, $b { $a.map(-> $x { |$b.map(-> $y { $x ~ $y }) }).List }).List }
+sub all-joined(@lists) { @lists.reduce(-> $a, $b { $a.map(-> $x { |$b.map(-> $y { ($x, $y).join }) }).List }).List }
 sub each-joined(@lists) { (^@lists.map(*.elems).min).map(-> $i { @lists.map(*[$i]).join }).List }
-law '[X~] and [Z~] join the elements of all the lists', triples-of(@words, @words, @words), -> $p, $q, $r { my @three = $p.List, $q.List, $r.List; alike(([X~] @three).List, all-joined(@three)) && alike(([Z~] @three).List, each-joined(@three)) };
-law '[\X~] and [\Z~] give what the first one, two and three lists come to; one list is joined by itself', triples-of(@words, @words, @words), -> $p, $q, $r { my \a = $p.List; my \b = $q.List; my \c = $r.List;
+law '[X~] and [Z~] join the elements of all the lists', (|((<a b>, <a b>, <a b>),), |triples-of(@words, @words, @words)).List, -> $p, $q, $r { my @three = $p.List, $q.List, $r.List; alike(([X~] @three).List, all-joined(@three)) && alike(([Z~] @three).List, each-joined(@three)) };
+law '[\X~] and [\Z~] give what the first one, two and three lists come to; one list is joined by itself', (|((<a b c>, <1 2 3>, <x y z>),), |triples-of(@words, @words, @words)).List, -> $p, $q, $r { my \a = $p.List; my \b = $q.List; my \c = $r.List;
     ('[\X~] of one' => alike([\X~](a), running(a, { (.join,).Seq }).Seq), '[\Z~] of one' => alike([\Z~](a), running(a, { (.join,).Seq }).Seq), '[\X~] of two' => alike([\X~](a, b), ((a.join,).Seq, all-joined((a, b)).Seq).Seq), '[\Z~] of two' => alike([\Z~](a, b), ((a.join,).Seq, each-joined((a, b)).Seq).Seq),
      '[\X~] of three' => alike([\X~](a, b, c), ((a.join,).Seq, all-joined((a, b)).Seq, all-joined((a, b, c)).Seq).Seq), '[\Z~] of three' => alike([\Z~](a, b, c), ((a.join,).Seq, each-joined((a, b)).Seq, each-joined((a, b, c)).Seq).Seq)) };
 sub span($v) { $v.min .. $v.max }
-law '[\minmax] gives the range seen so far', triples-of(@ne, @ne, @ne), -> $p, $q, $r { my \a = $p.List; my \b = $q.List; my \c = $r.List;
-    ('one' => alike([\minmax]((a)).List, running(a, &span)), 'two' => alike([\minmax](a, b).List, (span(a), span((|a, |b)))), 'three' => alike([\minmax](a, b, c).List, (span(a), span((|a, |b)), span((|a, |b, |c))))) };
+law '[\minmax] gives the range seen so far', (|(((1, 2, 3), (-1, -2, -3), (1, 10, 100)),), |triples-of(@ne, @ne, @ne)).List, -> $p, $q, $r { my \a = $p.List; my \b = $q.List; my \c = $r.List;
+    ('type' => [\minmax](a) ~~ Seq && [\minmax](a, b, c) ~~ Seq, 'one' => alike([\minmax]((a)).List, running(a, &span)), 'two' => alike([\minmax](a, b).List, (span(a), span((|a, |b)))), 'three' => alike([\minmax](a, b, c).List, (span(a), span((|a, |b)), span((|a, |b, |c))))) };
 
 done-laws;

@@ -1,0 +1,131 @@
+S05-modifier/continue.t
+  12,14,16,18: S05-modifier/cases.raku#14
+  23,25,27,33,35,37,42,44,46: S05-modifier/cases.raku#15
+  51: S05-modifier/cases.raku#16
+
+S05-modifier/counted-match.t
+  20,21,22: S05-modifier/cases.raku#1
+  25,26,29,30,33,34,37,38,40: S05-modifier/cases.raku#3
+  54,55,58,59,62,63,68,69: S05-modifier/cases.raku#7,#11
+  73,76: S05-modifier/cases.raku#11
+  79,82: S05-modifier/combined.raku#5
+  88,90,92: S05-modifier/cases.raku#12
+  99,100,101,102,105,106,107: S05-modifier/combined.raku#6
+
+S05-modifier/counted.t
+  25,26,27: S05-modifier/cases.raku#1
+  29,30,32,33,35,36,38,39,41,42,44,45,47,53,54: S05-modifier/cases.raku#3
+  59,60: S05-modifier/cases.raku#8
+  66,67,69,70,72,73,75,76,78,79,81,82,84,89,90,92,93,95,96,98,99,101,102,104,105,107,112,113,115,116,118,119,121,122,124,125,127,128,130,135,136,138,139,141,142,144,145,147,148,150,151,153: S05-modifier/cases.raku#4
+  161,162,163,164,165,166: S05-modifier/combined.raku#4
+  169,170,173,174,177,178,181,182,185,186,189,190,193,194: S05-modifier/cases.raku#5
+  200,201,203,204,206,207: S05-modifier/cases.raku#10
+  211,212: S05-modifier/cases.raku#9
+  226,227,230,231,234,235,238,239,242,243,246,247,250,251,254,255: S05-modifier/combined.raku#3
+
+S05-modifier/exhaustive.t
+  29,31,37,38,41,44,45: S05-modifier/cases.raku#20,#21
+  47,49: S05-modifier/cases.raku#20
+  54,55: S05-modifier/combined.raku#2
+  64,86,87,88,89,90,92,93,94,95,96,98,99,100,101,102,115,119,120,121,122,123,125,126,127,128,129,131,132,133,134,135: S05-modifier/combined.raku#1
+  138,139: S05-modifier/cases.raku#21
+
+S05-modifier/global.t
+  13,14,15,21,26,27,28,29,38: S05-modifier/cases.raku#28
+
+S05-modifier/ignorecase-and-ignoremark.t
+  16,17,18,19,20,21,22: S05-modifier/cases.raku#34
+  23: S05-modifier/letters.raku#13
+  24,25,26: S05-modifier/cases.raku#34
+  28,29,30,32: S05-modifier/cases.raku#29
+  38: S05-modifier/cases.raku#35
+  46,47,48,49: S05-modifier/letters.raku#14
+
+S05-modifier/ignorecase.t
+  19,20: S05-modifier/cases.raku#29
+  29,30,32,33,35,36,38,39: S05-modifier/cases.raku#29,#30
+  40: S05-modifier/cases.raku#29
+  46,47: S05-modifier/cases.raku#29,#47,#32
+  50,53,58,59,62: S05-modifier/cases.raku#29
+  63: S05-modifier/letters.raku#15
+  65,69,70: S05-modifier/cases.raku#29
+  76: S05-modifier/cases.raku#31
+  81,82,83,85,86: S05-modifier/cases.raku#29
+  87,88,89,90,91,92,93: S05-modifier/letters.raku#2,#3
+  94,95: S05-modifier/cases.raku#29
+  96,97,98: S05-modifier/letters.raku#2,#3
+  104,111: S05-modifier/cases.raku#29,#47,#32
+  118,119: S05-modifier/letters.raku#8
+  122: S05-modifier/cases.raku#29
+  136,137: S05-modifier/cases.raku#33
+  140,141: S05-modifier/cases.raku#29,#47,#32
+  144,145,148,149: S05-modifier/letters.raku#4,#5,#6,#7
+  150: S05-modifier/cases.raku#29,#47,#32
+  152,155: S05-modifier/letters.raku#4,#5,#6,#7
+
+S05-modifier/ignoremark.t
+  33,37,40,43: S05-modifier/cases.raku#34
+  44,46,47,48,50,53,57: S05-modifier/cases.raku#29
+  62,64,69,70,71,77,78,79,80,81,82: S05-modifier/letters.raku#8,#9,#10,#11,#12
+  86: S05-modifier/cases.raku#29
+  91,92,93,94,95,96,97,98,99,100,101,102,103,104,105: S05-modifier/letters.raku#1
+
+S05-modifier/ii.t
+  25: S05-modifier/cases.raku#36
+  49: S05-modifier/cases.raku#37
+  55: no law: [nothing-asked] the list this loop goes through is empty in the file, so the test never runs
+  61,66,68,70: S05-modifier/cases.raku#38
+
+S05-modifier/my.t
+  11,12,13: S05-modifier/cases.raku#44
+  21,22,23: S05-modifier/cases.raku#44,#40
+  31,32,34,35,36,46: S05-modifier/combined.raku#7,#8,#14
+  49: S05-modifier/our-and-pos.raku#1
+  56,57,58,60,61,62: S05-modifier/combined.raku#9
+  69: S05-modifier/combined.raku#10,#11
+  71: S05-modifier/cases.raku#52
+  73,74: S05-modifier/combined.raku#10,#11
+  79: S05-modifier/cases.raku#43
+
+S05-modifier/overlapping.t
+  28,30,33,34,35,39,44,45,46,52,53,54,59,60,61,62,63: S05-modifier/cases.raku#22,#23
+
+S05-modifier/pos.t
+  15,16,17,18: S05-modifier/cases.raku#18
+  24: S05-substitution/subst.raku#13
+  26: S05-modifier/our-and-pos.raku#2
+  32,34,40,43: S05-modifier/cases.raku#18
+  50,51: S05-modifier/cases.raku#19
+  53: S05-modifier/cases.raku#50
+  61: no law: [contradiction] todo in Roast, and both engines do otherwise: s:g:pos goes on to the words behind the gap as .subst with :p and :g does in subst.t, and $/.to is the end of the last match
+  67,68,69,70,73,74,75,78,79,80,81,82,83,89,90,91,92,95,96,97,100,101,102,103,104,105: S05-modifier/cases.raku#17
+
+S05-modifier/ratchet.t
+  11,12: S05-modifier/cases.raku#40
+  19: S05-modifier/cases.raku#51
+  21,24: S05-modifier/cases.raku#40,#51
+  29: S05-modifier/cases.raku#42
+
+S05-modifier/repetition-exhaustive.t
+  21: S05-modifier/cases.raku#27
+  24: no law: [contradiction] todo in Roast: the first of the ways is the longest on both engines, and the list of exhaustive.t wants it so too
+  25,26,27: S05-modifier/cases.raku#27
+
+S05-modifier/repetition.t
+  7,8,10,11,14,15,17,18: S05-modifier/cases.raku#25
+  22,23,24,25: S05-modifier/cases.raku#26
+
+S05-modifier/samemark.t
+  15,16,23,24,30,31: S05-modifier/cases.raku#39
+  37,38: S05-modifier/letters.raku#16
+
+S05-modifier/sigspace.t
+  12,13: S05-modifier/cases.raku#40
+  14: S05-modifier/cases.raku#40,#41
+  15: S05-modifier/cases.raku#41
+  16,17: S05-modifier/cases.raku#40,#41
+  18: S05-modifier/cases.raku#40
+  20,21,22: S05-modifier/cases.raku#40,#41
+  24,25,26: S05-modifier/combined.raku#13
+  30,31: S05-modifier/cases.raku#41
+  43,44,45,46: S05-modifier/combined.raku#12

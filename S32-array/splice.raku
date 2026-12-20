@@ -12,7 +12,7 @@ sub dies-with($type, &code) {
 my @lists = int-lists;
 
 # An array, an offset inside it (or at its end), a size that fits, and a replacement.
-my @cases = (^300).map({ my $l = one-of(@lists); my $off = rnd($l.elems + 1); my $size = rnd($l.elems - $off + 1); ($l, $off, $size, one-of(@lists)) });
+my @cases = |(([1 .. 10], 5, 3, []), ([], 0, 0, [42]), ([], 0, 0, [])), |(^300).map({ my $l = one-of(@lists); my $off = rnd($l.elems + 1); my $size = rnd($l.elems - $off + 1); ($l, $off, $size, one-of(@lists)) });
 
 # What splice should leave and return, built from slices of the original.
 sub left(@l, $off, $size, @r)  { [flat @l[^$off], @r, @l[$off + $size .. *]] }
@@ -88,5 +88,12 @@ law 'a typed array refuses a replacement of another type', @cases, -> $l, $off, 
 law 'a native int array splices as an untyped one',      @cases, -> $l, $off, $size, $r { my int @a = @$l; my @b = @$l;
     my @x = @a.splice($off, $size, @$r); my @y = @b.splice($off, $size, @$r);
     ('left' => alike(@a.List, @b.List), 'returned' => alike(@x.List, @y.List)) };
+
+# Roast's own arrays: words, numbers, and a word put among numbers.
+law 'splice of words and of words among numbers: method and sub, with a size, with * and with more than there is', (([<a b c d>], 1, 3, []), ([<a b c d>], 0, 2, ['x']), ([], 0, 0, [42]), ([42], 1, 0, ['y']), ([1 .. 100], 5, 95, ['borrowed', 'blue']), ([1 .. 10], 5, 3, []), ([<a b>], 2, 0, [1, 2])), -> $l, $off, $size, $r {
+    my $left = left($l, $off, $size, $r); my $taken = taken($l, $off, $size); my $all = [|$l.head($off), |$r]; my $rest = [$l[$off .. *]]; my @wrong;
+    for 'method' => ({ $^a.splice($off, $size, |$r) }, $taken, $left), 'sub' => ({ splice $^a, $off, $size, |$r }, $taken, $left), '*' => ({ $^a.splice($off, *, |$r) }, $rest, $all), 'past the end' => ({ $^a.splice($off, $l + 10, |$r) }, $rest, $all), 'sub, past the end' => ({ splice $^a, $off, $l + 10, |$r }, $rest, $all)
+        -> $p { my @a = @$l; my $got = $p.value[0](@a); @wrong.push($p.key) unless alike([|$got], $p.value[1]) && alike(@a, $p.value[2]) && $got ~~ Array }
+    alike(@wrong.List, ()) };
 
 done-laws;

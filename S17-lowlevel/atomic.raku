@@ -4,13 +4,13 @@ use Test::Laws;
 use Supplies;
 
 # Far enough from the ends of 64 bits for sums of two.
-my @ints = ints.grep(*.abs < 2 ** 61).list;
+my @ints = (42, 101, 10, |ints.grep(*.abs < 2 ** 61)).list;
 my @crowds = pairs-of((1 .. 8), (1, 10, 500), :n(16));
 
 # Runs &code in each of so many threads, all at once.
 sub crowd($threads, &code) { in-time { await (^$threads).map(-> $t { start { code($t) } }) } }
 
-law 'atomic fetch and assign are fetch and assign', pairs-of(@ints, @ints), -> $a, $b {
+law 'atomic fetch and assign are fetch and assign', ((42, 101), |pairs-of(@ints, @ints)).list, -> $a, $b {
     my Int $s = $a; my atomicint $n = $a;
     ('⚛s' => same(⚛$s, $a), '⚛n' => equal(⚛$n, $a), 's ⚛= b' => equal(($s ⚛= $b), $b), 'n ⚛= b' => equal(($n ⚛= $b), $b),
      's' => equal($s, $b), 'n' => equal($n, $b)) };
@@ -22,7 +22,7 @@ law 'the operators are the subs',              @ints, -> $a {
 law 'x⚛++ gives the old value, ++⚛x the new',  @ints, -> $a {
     my atomicint $x = $a;
     ('x⚛++' => equal($x⚛++, $a), '++⚛x' => equal(++⚛$x, $a + 2), 'x⚛--' => equal($x⚛--, $a + 2), '--⚛x' => equal(--⚛$x, $a)) };
-law '⚛+= and ⚛-= give the new value, atomic-fetch-add the old', pairs-of(@ints, @ints), -> $a, $b {
+law '⚛+= and ⚛-= give the new value, atomic-fetch-add the old', ((10, 10), |pairs-of(@ints, @ints)).list, -> $a, $b {
     my atomicint $x = $a; my atomicint $y = $a; my atomicint $z = $a;
     ('⚛+=' => equal(($x ⚛+= $b), $a + $b), '⚛-=' => equal(($y ⚛-= $b), $a - $b),
      'fetch-add' => equal(atomic-fetch-add($z, $b), $a), 'then' => equal(atomic-add-fetch($z, $b), $a + 2 * $b)) };

@@ -95,4 +95,19 @@ law 'placeholders are not allowed in a pointy block', [1], -> $x {
 law 'a pointy block with a return type gives a value of that type, and refuses another', (1, 'a', 2.5, Nil, Int, (1, 2, 3), slip(1, 2, 3)).list, -> $v { my &b = -> --> Int { $v }; my &q = -> $x --> Int { $x };
     $v ~~ Int || $v === Nil ?? b() === $v && ($v === Nil || q($v) === $v) !! throws-a({ b() }, X::TypeCheck::Return) && throws-a({ q($v) }, X::TypeCheck::Return) };
 
+# The forms of the Roast file.
+law 'a block knows the line and the file it is written in', [1], -> $ {
+    my $one = -> { }; my $line = $?LINE;
+    my $two = -> $x {
+        $x };
+    ('line' => same($one.line, $line) && same($two.line, $line + 1), 'file' => same-str($one.file.IO.basename, $?FILE.IO.basename) && same-str($one.file.IO.absolute, $?FILE.IO.absolute)) };
+law 'for over the value of a pair that holds a nameless variable', (42, 0, -1, 2.5), -> $x { my $pair = (a => my $ = $x); for $pair.value -> $v is rw { $v += 1 }; same($pair.value, $x + 1) };
+law 'a junction kept in an array reaches a pointy block whole', ((3, 4), (1, 2, 3), (5, 5)), -> $l { my @a = any(|$l); my @got; for @a -> $x { @got.push: $x ~~ Junction }; my $b = -> $x { ... }; alike(@got, [True]) && same(@a.elems, 1) && same(so($b.signature.raku.contains('Any')), False) && $b.signature.params[0].type =:= Mu };
+law 'a pointy block that does nothing can be made and called', [1], -> $ { my $x = -> {}; my $y = $x(); my $z = $x.(); same($y, Nil // $y) && !$y.defined && !$z.defined };
+law 'only a setting may say {YOU_ARE_HERE}',  ('say -> {YOU_ARE_HERE}', '{YOU_ARE_HERE}', 'my $x = -> {YOU_ARE_HERE}; 1'), -> $src { throws-a({ EVAL $src }, X::Syntax::Reserved) };
+
+law 'last, next and redo in a pointy block that no loop runs end it with an X::ControlFlow, after the code before them ran', (1 .. 9).list, -> $n {
+    my $i = 0; my @e = (-> { $i++; last }, -> { $i++; next }, -> { $i++; redo }).map(-> &s { await start { my $e; { s(); CATCH { default { $e = $_ } } }; $e } }).eager;
+    equal($i, 3) && alike(@e.map({ $_ ~~ X::ControlFlow }).List, (True, True, True)) };
+
 done-laws;

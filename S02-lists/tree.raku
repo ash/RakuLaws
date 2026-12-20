@@ -30,5 +30,12 @@ sub nest($k, $d) { $k == $d ?? ($k, $k + 1) !! ($k, nest($k + 1, $d)) }
 law '.tree(n) is a list of its own length on each of n levels, and all that is below is still there', pairs-of((2 .. 7).list, (1 .. 6).list, :n(60)), -> $d, $n { my $x = nest(1, $d).tree($n); my $ok = True;
     for 1 .. ($n min $d) -> $k { $ok &&= $x.elems == 2 && $x[0] == $k; $x = $x[1] }; $ok && ($n >= $d ?? $x == $d + 1 !! $x.flat.elems == $d - $n + 1) };
 law '.tree([&first, *@rest]) on something that is not a list is the thing itself', @scalars, -> $x { my $called = 0; $x.tree([{ $called++ }]) === $x && $x.tree([{ $called++ }, 1, 2, 3]) === $x && $x.tree([*.Str, *.Str]) === $x && $called == 0 };
+# Rows and single elements side by side, as tree.t has them.
+law 'lists and single elements mixed: an inner closure is for lists only', (1,), -> $ {
+    ('elems' => (1, 2, (3, 4)).tree.elems == 3, 'join' => same-str((1, 2, (3, 4)).tree.join('|'), '1|2|3 4'), '(1)' => same-str((1, 2, (3, 4)).tree(1).join('|'), '1|2|3 4'), 'three closures' => same-str((1, ((2, 3),  (4, 5))).tree(*.join('-'), *.join('+'), *.join('|')), '1-2|3+4|5'),
+     'two' => same-str(((1, 2), (3, 4)).tree(*.join(' '), *.join('|')), '1|2 3|4'), 'one' => same-str(((1, 2), (3, 4)).tree(*.flat.join('|')), '1|2|3|4'), 'zip' => (<a b c> Z <X Y Z>).tree[].map(~*).join('|') eq 'a X|b Y|c Z') };
+law '.tree(*) of an Array is its .tree', @deep, -> $l { my @a = $l.list; same-str(@a.tree(*).List.gist, @a.List.gist) && same-str(@a.tree(*).List.gist, @a.tree.List.gist) && same(@a.tree([{ .elems + 42 }]), @a + 42) && @a.tree([{ $_ =:= @a ?? 1 !! 0 }]) == 1 };
+law 'tree of what is no list is that thing, whatever the argument', (42, 2.5, 'abc', True).List, -> $i {
+    ('none' => $i.tree === $i, '(1)' => $i.tree(1) === $i, '(0)' => $i.tree(0) === $i, '(*)' => $i.tree(*) === $i, '([{;}])' => $i.tree([{;}]) === $i, '([{;}, 1, 2, 3])' => $i.tree([{;}, 1, 2, 3]) === $i) };
 
 done-laws;

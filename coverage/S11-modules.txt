@@ -1,0 +1,119 @@
+S11-modules/export.t
+  22,24,27,29,34,36,41,43,48,50: S11-modules/export.raku#2,#3,#23
+  53: S11-modules/export.raku#3
+  55: S11-modules/export.raku#25
+  60,62: S11-modules/export.raku#2,#3,#23
+  65: S11-modules/export.raku#3
+  67: S11-modules/export.raku#25
+  72,74: S11-modules/export.raku#2,#3,#23
+  77: S11-modules/export.raku#3
+  79,82: S11-modules/export.raku#25
+  87,89: S11-modules/export.raku#2,#3,#23
+  92: S11-modules/export.raku#3
+  94,97: S11-modules/export.raku#25
+  108,110,112: no law: [old-form] the test calls a sub declared without our by the long name of its package, which neither engine allows; Roast skips it
+  114: S11-modules/export.raku#2,#3,#23
+  118,120: no law: [contradiction] the test is wrong: Foo_exp_parens has no our, so &Foo::Foo_exp_parens is undefined on both engines, as S10-packages/basic.raku#6 says it must be
+  132,133: S11-modules/export.raku#20
+  135,137: no law: [old-form] the test calls a sub declared without our by the long name of its package, which neither engine allows; Roast skips it
+  142,143: S11-modules/export.raku#16
+  151: S11-modules/files.raku#9
+  157: S11-modules/files.raku#10
+  170: S11-modules/files.raku#8
+  177,178,179,181,182,183,184,185,186,187,188,189,190,191,192: S11-modules/files.raku#14
+  204,207,210: S11-modules/export.raku#17
+
+S11-modules/gh2979.t
+  13,14,15,16,17,18,19,20: S11-modules/files.raku#7
+
+S11-modules/import-multi.t
+  15: S11-modules/export.raku#13
+  16,17: S11-modules/export.raku#15
+  28,40,41: S11-modules/export.raku#14
+  51: no law: [unsettled] a proto after an import is accepted by both engines, and Roast marks the test todo
+  55,56: S11-modules/export.raku#13
+  69,70: S11-modules/export.raku#14
+  81: no law: [unsettled] a proto after an import is accepted by both engines, and Roast marks the test todo
+  84,85: S11-modules/export.raku#26
+  100: S11-modules/inline-import.raku#2
+  115,116: S11-modules/export.raku#18
+
+S11-modules/import-tag.t
+  12,14,15,17,18,20,22,23,25,27,28,29: S11-modules/files.raku#1
+
+S11-modules/import.t
+  17: S11-modules/export.raku#2
+  18: S11-modules/export.raku#1
+  20: S11-modules/export.raku#9
+  21: S11-modules/export.raku#21
+  31,32: S11-modules/inline-import.raku#1
+  42,44: S11-modules/export.raku#2
+  55,57: S11-modules/inline-import.raku#1
+  67,68,71: S11-modules/export.raku#1
+  82: S11-modules/export.raku#8
+  87: S11-modules/export.raku#24
+  96: S11-modules/export.raku#9
+  98: S11-modules/export.raku#11,#22
+
+S11-modules/importing.t
+  13,14,16,17,19,20,22,23: S11-modules/files.raku#1
+  26,27,28: S11-modules/files.raku#2
+  30,31: S11-modules/files.raku#1
+  34: S11-modules/files.raku#4
+  43: S11-modules/files.raku#11
+  49: S11-modules/files.raku#8
+  55: S11-modules/files.raku#3
+  61: S11-modules/files.raku#13
+
+S11-modules/lexical.t
+  9: S11-modules/files.raku#1
+  11: S11-modules/files.raku#4
+  17: S11-modules/export.raku#19
+
+S11-modules/module-file.t
+  8,9,10,11: S11-modules/module.raku#3
+
+S11-modules/module.t
+  8,9,10,11,14,15,16,17: S11-modules/module.raku#1
+
+S11-modules/need.t
+  10: S11-modules/files.raku#5
+  12: S11-modules/files.raku#6
+
+S11-modules/nested.t
+  12,13,15,19,21,23,27,31,35,44,52: S11-modules/files.raku#11
+
+S11-modules/rakulib.t
+  8: S11-modules/files.raku#15
+
+S11-modules/re-export.t
+  10,11,12: no law: [contradiction] the test asks for a tag named EXPORT in use InnerModule :ALL, :EXPORT, which no module declares; both engines refuse it
+
+S11-modules/require.t
+  2: no law: [nothing-asked] line 2 of require.t is the list of names imported from Test, there is no test on it
+  20,21,27: S11-modules/require.raku#10
+  31: S11-modules/require.raku#1
+  33,34: S11-modules/require.raku#11
+  43: S11-modules/require.raku#1
+  50: S11-modules/require.raku#12
+  56: S11-modules/require.raku#1
+  58: S11-modules/require.raku#6
+  61: S11-modules/require.raku#2,#3
+  69,70,72,73: S11-modules/require.raku#13
+  83,85,90,98,100: S11-modules/require.raku#4,#11
+  107: S11-modules/require.raku#1
+  110: S11-modules/require.raku#15
+  114: S11-modules/require.raku#18
+  119: S11-modules/require.raku#8
+  123: S11-modules/require.raku#2,#3
+  126,128: S11-modules/require.raku#18
+  132,133,134: S11-modules/require.raku#14
+  141,142,153,156,157: S11-modules/require.raku#15
+  164: S11-modules/require.raku#16
+  172,173,174,176,177,178,180,181,183,184,189,190,191,193,194,195,197,198,200,201: S11-modules/require.raku#17
+
+S11-modules/runtime.t
+  7: S11-modules/files.raku#12
+
+S11-modules/versioning.t
+  17,24: S11-modules/files.raku#16

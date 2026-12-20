@@ -6,19 +6,19 @@ use Test::Laws;
 my $dir = $*TMPDIR.add("rakulaws-s16-position-$*PID"); $dir.mkdir;
 END { if $dir { .unlink for $dir.dir; $dir.rmdir } }
 my $file = $dir.add('file');
-my @texts = (|strings(:n(100)), "e\x[301]\x[323]x", "a♥c", "o\x[308]" x 5, "\x[1F468,200D,1F469]!", "\x[1F1E6,1F1E7]x").list;
+my @texts = (|strings(:n(100)), "e\x[301]\x[323]x", "a♥c", "o\x[308]" x 5, "\x[1F468,200D,1F469]!", "\x[1F1E6,1F1E7]x", "TestÄÖÜ\n\n0", 'fo♥').list;
 my @bytes = (^100).map({ [ (^rnd(24)).map({ rnd(256) }) ].item }).list;
 sub with-handle(&code, |c) { my $fh = $file.open(|c); LEAVE $fh.close; code($fh) }
 
 # By characters. CR LF, which a text handle reads as \n, has its laws in lines.raku.
 law 'getc gives the characters one by one, then Nil', @texts, -> $s { $file.spurt($s);
-    with-handle(-> $fh { my @got; while (my $c = $fh.getc).defined { @got.push: $c }; alike(@got.List, $s.comb.List) && $fh.getc === Nil && with-handle(-> $g { same-str((getc($g) // ''), $s.comb[0] // '') }) }) };
+    with-handle(-> $fh { my @got; while (my $c = $fh.getc).defined { @got.push: $c }; alike(@got.List, $s.comb.List) && $fh.getc === Nil && with-handle(-> $g { same-str((getc($g) // ''), $s.comb[0] // '') }) && with-handle(-> $g { my @sub; @sub.push: $_ while defined($_ = getc $g); alike(@sub.List, $s.comb.List) }) }) };
 law 'readchars(n) gives n characters at a time, then the empty string', pairs-of(@texts, (1 .. 5)), -> $s, $n { $file.spurt($s);
-    with-handle(-> $fh { my @got; while $fh.readchars($n) -> $c { @got.push: $c }; alike(@got.List, $s.comb($n).List) && same-str($fh.readchars($n), '') }) };
+    with-handle(-> $fh { my @got; while $fh.readchars($n) -> $c { @got.push: $c }; my $end = $fh.readchars($n); alike(@got.List, $s.comb($n).List) && same($end, '') }) };
 law 'getc, readchars, get and slurp go on from one another', @texts.grep({ !.contains("\r") }).list, -> $s { my $t = "{$s}\nline\nrest $s"; $file.spurt($t);
     with-handle(-> $fh { my $a = $fh.getc; my $b = $fh.readchars(2); my $c = $fh.get; my $d = $fh.slurp; same-str("$a$b$c\n$d", $t) || $t.substr(0, 3).contains("\n") && same-str($a ~ $b ~ $c ~ "\n" ~ $d, $t) }) };
 law 'readchars gives a long text whole',     (4095, 4096, 65535, 65536, 100000).list, -> $n { my $t = 'é' x $n ~ 'x'; $file.spurt($t); with-handle({ equal(.readchars($n).chars, $n) && same-str(.readchars(5), 'x') }) };
-law 'no character is read from a directory', (1,), -> $ { throws-a({ my $fh = $dir.open; my $c = $fh.getc; $fh.close; $c }) && throws-a({ my $fh = $dir.open; my $c = $fh.readchars(1); $fh.close; $c }) };
+law 'no character is read from a directory', (1,), -> $ { throws-a({ my $fh = $dir.open; my $c = $fh.getc; $fh.close; $c }) && throws-a({ my $fh = $dir.open; my $c = $fh.readchars(1); $fh.close; $c }) && throws-a({ my $fh = $dir.open; my $c = $fh.readchars; $fh.close; $c }) };
 
 # By bytes: seek and tell
 law 'tell is how many bytes were read',      pairs-of(@bytes, (1 .. 12)), -> @b, $n { $file.spurt(buf8.new(@b)); with-handle(-> $fh { my $start = $fh.tell; my $got = $fh.read($n); $start == 0 && equal($fh.tell, $n min +@b) && alike($got.list.List, @b.head($n).List) }, :bin) };
@@ -34,9 +34,9 @@ law 'writing after a seek writes over what is there', pairs-of(@bytes.grep(*.ele
 # eof
 law 'eof is false while there is more to read, and true when there is not', @texts.grep(*.chars).list, -> $s { $file.spurt($s);
     with-handle(-> $fh { my $fresh = $fh.eof; my @e; for ^$s.chars { @e.push: $fh.eof; $fh.getc }; ('fresh' => $fresh === False, 'before each' => !so(@e.any), 'after all' => $fh.eof === True) }) };
-law 'eof is true after slurp, lines, and a seek past the end; a seek back makes it false', (|@texts.grep(*.encode.bytes > 3), "x\r\ny", "one\r\ntwo\r\nthree").list, -> $s { $file.spurt($s); my $size = $file.s;
+law 'eof is true after slurp, lines, and a seek past the end; a seek back makes it false', (|@texts.grep(*.encode.bytes > 3), "x\r\ny", "one\r\ntwo\r\nthree", "EOF_TESTING\n\n", 'meows').list, -> $s { $file.spurt($s); my $size = $file.s;
     my sub after(&c) { with-handle(-> $fh { c($fh); $fh.eof }) }
-    ('slurp' => after({ .slurp }) === True, 'lines' => after({ .lines.elems }) === True, 'past' => after({ .seek(1000, SeekFromBeginning) }) === True, 'past the end' => after({ .seek(5, SeekFromEnd) }) === True,
+    ('slurp' => after({ .slurp }) === True, 'lines' => after({ .lines.elems }) === True, 'lines, not used' => after({ .lines; 1 }) === True, 'past' => after({ .seek(1000, SeekFromBeginning) }) === True, 'past the end' => after({ .seek(5, SeekFromEnd) }) === True,
      'back' => after({ .seek(1000, SeekFromBeginning); .seek(1, SeekFromBeginning) }) === False, 'back after slurp' => after({ .slurp; .seek($size - 1, SeekFromBeginning) }) === False) };
 law 'an empty file is at eof once something was asked of it', (1, 42).list, -> $n { $file.spurt(''); with-handle(-> $fh { $fh.read($n); $fh.eof === True }) && with-handle(-> $fh { $fh.get; $fh.eof === True }) };
 
@@ -52,5 +52,10 @@ law 'a handle opened on one thread is written, read and closed on others', lists
     my $in = on-thread({ $file.open }); my @got = @w.map({ $++ %% 2 ?? $in.get !! on-thread({ $in.get }) }).eager; my $end = !@w || $in.eof; $in.close;
     ('lines' => alike(@got.List, @w.List), 'eof' => $end, 'file' => same-str($file.slurp, @w.map({ "$_\n" }).join)) };
 law 'a program reads its input on another thread', (['foo', 'bar', 'baz'], ['a b', '']), -> @l { my $p = run($*EXECUTABLE, '-e', 'await start { say $*IN.get.uc for ^' ~ @l.elems ~ ' }', :in, :out); $p.in.print(@l.map({ "$_\n" }).join); $p.in.close; same-str($p.out.slurp(:close), @l.map({ "{.uc}\n" }).join) };
+
+law 'the same for ASCII without a carriage return, the handle asked again and again', (|@texts.grep({ .encode.bytes == .chars > 3 && !.contains("\r") }), |(1 .. 12).map({ "line $_\n" x $_ }), 'a' x 900, "EOF_TESTING\n\n", 'meows').list, -> $s { $file.spurt($s); my $size = $file.s;
+    my sub after(&c) { with-handle(-> $fh { c($fh); $fh.eof }) }
+    ('fresh' => after({ 1 }) === False, 'slurp' => after({ .slurp }) === True, 'lines' => after({ .lines.elems }) === True, 'lines, not used' => after({ .lines; 1 }) === True, 'back after slurp' => after({ .slurp; .seek($size - 1, SeekFromBeginning) }) === False,
+     'one after the other' => with-handle(-> $fh { my @e; @e.push: $fh.eof; $fh.seek(1000, SeekFromBeginning); @e.push: $fh.eof; $fh.seek(1, SeekFromBeginning); @e.push: $fh.eof; $fh.slurp; @e.push: $fh.eof; $fh.seek(1, SeekFromBeginning); @e.push: $fh.eof; $fh.seek(1000, SeekFromBeginning); @e.push: $fh.eof; alike(@e.List, (False, True, False, True, False, True)) })) };
 
 done-laws;

@@ -1,0 +1,9 @@
+S28-named-variables/cwd.t
+  10: S28-named-variables/variables.raku#1
+  18: no law: [nothing-asked] that the directory Roast is run in has a directory t is no property of the language
+
+S28-named-variables/init-instant.t
+  9,10,14: S28-named-variables/variables.raku#15
+
+S28-named-variables/slangs.t
+  7,8,9: S28-named-variables/variables.raku#14

@@ -28,6 +28,15 @@ law 'a range, a list and a Seq feed alike',   @ks, -> $k { my @r; 1 .. $k ==> ma
     alike(@r, [(1 .. $k).map(* * 2)]) && alike(@s, @r) && alike(@t, @r) };
 law 'the stages run in the order written',    @l, -> @a { my @log; my @out; @a ==> map { @log.push('first'); $_ } ==> map { @log.push('second'); $_ } ==> @out; equal(+@log, 2 * @a) && (!@a || @log[0] eq 'first') && alike(@out, [@a.list]) };
 law 'feeding into a declaration declares and fills', @l, -> @a { my @b <== map { $_ + 1 } <== @a; @a ==> grep { $_ > 0 } ==> my @c; alike(@b, [@a.map(* + 1)]) && alike(@c, [@a.grep(* > 0)]) };
-law 'a feed into an array is lazy at the source', @ks, -> $k { my $calls = 0; my @a <== gather for 1 .. 10 -> $i { $calls++; take $i }; my $before = $calls; my $v = @a[$k - 1]; $before <= 1 && equal($v, $k) && $calls <= $k + 1 };
+law 'a feed into an array is lazy at the source', @ks, -> $k { my $calls = 0; my @a <== gather for 1 .. 10 -> $i { $calls++; take $i }; my $before = $calls; my $v = @a[$k - 1]; $before <= 1 && equal($v, $k) && equal($calls, $k) };
+law 'one stage, both directions, every way to take the result', @l, -> @a { my @even = @a.grep(* %% 2); my @b; @a ==> grep { ($_ % 2) == 0 } ==> @b; my @c; @c <== grep { ($_ % 2) == 0 } <== @a;
+    my @f = do { @a ==> grep { ($_ % 2) == 0 } }; my @g = (@a ==> grep { ($_ % 2) == 0 });
+    ('==>' => alike(@b, @even), '<==' => alike(@c, @even), 'do' => alike(@f, @even), 'parens' => alike(@g, @even)) };
+law 'an argument given to a fed routine keeps its place', pairs-of(@l, (|@ks, 'x', 'second')), -> @a, $k { my $x; my sub take-one($first, $second?, *@rest) { $x = $first; 1 }; @a ==> take-one $k; my $r = (@a ==> collect($k)); same($x, $k) && same($r[0], $k) };
+law 'a feed back into its source through eager grep', (|@l, [1, 2, 4, 5, 7, 8]), -> @a { my @e = @a.list; @e <== eager grep { $_ % 2 } <== @e; alike(@e, [@a.grep(* % 2)]) };
+law 'a tap between a source and itself', (|@l, [0 .. 9]), -> @a { my @d = @a.list; my @tap; @d <== map { $_ + 1 } <== @tap <== grep { $_ % 2 } <== eager @d;
+    ('tap' => alike(@tap, [@a.grep(* % 2)]), 'result' => alike(@d, [@a.grep(* % 2).map(* + 1)])) };
+law 'the tap alone sees what the stage before it let through', (|@l, [0 .. 9]), -> @a { my @d = @a.list; my @tap; @d <== map { $_ + 1 } <== @tap <== grep { $_ % 2 } <== eager @d; alike(@tap, [@a.grep(* % 2)]) };
+law 'an endless source cannot be fed into an array', (0 .. Inf, 5 .. Inf, 0 ..^ Inf, 1 .. *), -> $r { throws-a({ my @a <== $r.list }, X::Cannot::Lazy) && throws-a({ my @a; $r.list ==> @a }, X::Cannot::Lazy) && throws-a({ my @a <== 0 .. Inf }) };
 
 done-laws;

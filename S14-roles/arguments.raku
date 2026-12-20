@@ -15,7 +15,7 @@ role Arity[$a] { method x { "2 $a" } }
 role Arity[$a, $b] { method x { "3 $a $b" } }
 class Arity-none does Arity { }
 class Arity-empty does Arity[] { }
-law 'R[] is R, and the number of arguments chooses the role', pairs-of(@values, @values), -> $a, $b { ('none' => equal(Arity-none.new.x, 1) && equal(Arity-empty.new.x, 1) && equal(Arity[].new.x, 1), 'one' => same-str(Arity[$a].new.x, "2 $a"), 'two' => same-str(Arity[$a, $b].new.x, "3 $a $b")) };
+law 'R[] is R, and the number of arguments chooses the role', (|((1, 1), (1, 2)), |pairs-of(@values, @values)).List, -> $a, $b { ('none' => equal(Arity-none.new.x, 1) && equal(Arity-empty.new.x, 1) && equal(Arity[].new.x, 1), 'one' => same-str(Arity[$a].new.x, "2 $a"), 'two' => same-str(Arity[$a, $b].new.x, "3 $a $b")) };
 role Alike[::T $a, T $b] { method what { 'one type' } }
 role Alike[$a, $b] { method what { 'two types' } }
 my @alike = (@types X @types).List;
@@ -24,7 +24,7 @@ law '::T $a, T $b takes two arguments of one type, else the wider role is taken'
 law 'an optional type parameter, and a named one with a where and a default', words-domain(:n(5)), -> $w { my @got = EVAL "my role A[::T \$?] \{ method t \{ '$w' \} \}; my class B does A[] \{ \}; my class B2 does A[Int] \{ \}; my role D[:\$bs where \{ True \} = 512] \{ method bs \{ \$bs \} \}; my class E does D \{ \}; my class F does D[bs => '$w'] \{ \}; (B.new.t, B2.new.t, E.new.bs, F.new.bs)"; alike(@got.List, ($w, $w, 512, $w)) };
 law 'a default for a type parameter may be a role with a default of its own', @values, -> $x { my role R[::T = my role Q[::S = my role { method baz { 'OH HAI' } }] { method bar { S.baz } }] { method foo { T.bar } }; my role Other { method bar { $x } }; R.new.foo eq 'OH HAI' && same(R[Other].new.foo, $x) };
 law 'a type parameter cannot be declared in the arguments', ('::T', '::T $x', 'Int, ::T'), -> $p { throws-a({ EVAL 'my role P[$x, $y?] { }; my class C does P[' ~ $p ~ '] { }' }) };
-law 'a role with two values keeps both',          pairs-of(@ints, @ints), -> $a, $b { my role Two[$x, $y] { has $.sum = $x + $y; method diff { $x - $y } }; my $o = Two[$a, $b].new; equal($o.sum, $a + $b) && equal($o.diff, $a - $b) };
+law 'a role with two values keeps both',          (|((4, 5), (5, 4)), |pairs-of(@ints, @ints)).List, -> $a, $b { my role Two[$x, $y] { has $.sum = $x + $y; method diff { $x - $y } }; my $o = Two[$a, $b].new; equal($o.sum, $a + $b) && equal($o.diff, $a - $b) };
 module Exporter { our role B is export { method payload { 'none' } }; our role B[$x] is export { method payload { $x } } }
 import Exporter;
 law 'an exported role with parameters is used with its arguments after import', @values, -> $x { same(B[$x].payload, $x) && same(B[$x].new.payload, $x) && B.new.payload eq 'none' && same(Exporter::B[$x].new.payload, $x) };
@@ -38,7 +38,7 @@ role In3 { }
 role Uses { }
 role Uses[::T] does In1[T] { }
 role Uses[::T, ::U] does In1[T] does In2[U] does In3 { }
-law 'a role matches the roles it does with the arguments it passes on, and no others', triples-of(@types, @types, @types, :n(60)), -> \t, \u, \v { my \r = Uses[t, u];
+law 'a role matches the roles it does with the arguments it passes on, and no others', (|((Int, Str, Str), (Int, Str, Int), (Str, Int, Str)), |triples-of(@types, @types, @types, :n(60))).List, -> \t, \u, \v { my \r = Uses[t, u];
     ('first' => (r ~~ In1[v]) === (t ~~ v), 'second' => (r ~~ In2[v]) === (u ~~ v), 'third' => r ~~ In3, 'one argument' => (Uses[t] ~~ In1[v]) === (t ~~ v) && Uses[t] !~~ In3 && Uses[t] !~~ In2[v], 'not back' => In1[t] !~~ r) };
 role Method-Of { method foo { ::?ROLE.^name } }
 role Does-It[::T] does T { }
@@ -55,10 +55,10 @@ law 'a role group matches the parents of its plain role, a role with an argument
 role Valued[$val] { has $.attr = $val }
 role Typed-Arg[::vartype] { method hi(vartype $foo) { 42 } }
 role Pair-Of[Str $type, Str $name] { has $.type = $type; has $.name = $name }
-law 'does R[value] gives the attribute, and the value does R and R[value]', pairs-of(@ints, @values), -> $n, $v { my $a = $n; $a does Valued[$v];
+law 'does R[value] gives the attribute, and the value does R and R[value]', (|((0, 42), (0, 23), (0, Code)), |pairs-of(@ints, @values)).List, -> $n, $v { my $a = $n; $a does Valued[$v];
     ('attribute' => same($a.attr, $v) && equal(+$a, $n), 'R' => $a.HOW.does($a, Valued) === True && $a.^does(Valued) === True, 'R[value]' => $a.HOW.does($a, Valued[$v]) === True && $a.^does(Valued[$v]) === True && $a ~~ Valued[$v], 'not another role' => $a.^does(Typed-Arg) === False) };
 law 'does R[T] takes only values of T in its methods', ((Code, sub { }, 'text'), (Int, 5, 'text'), (Str, 'text', 5), (Positional, (1, 2), 5)), -> (\t, $yes, $no) { my $c = 0; $c does Typed-Arg[t]; $c.hi($yes) == 42 && throws-a({ $c.hi($no) }, X::TypeCheck::Binding) && $c.^does(Typed-Arg) === True && $c.^does(Typed-Arg[t]) === True };
-law 'does R[a, b] gives both attributes',         pairs-of(strings(:n(20)), strings(:n(20)), :n(40)), -> $s, $t { my $d = 0; $d does Pair-Of[$s, $t]; same-str($d.type, $s) && same-str($d.name, $t) && $d.^does(Pair-Of) === True && $d.HOW.does($d, Pair-Of) === True };
+law 'does R[a, b] gives both attributes',         (|(('type1', 'name1'), ('name1', 'type1')), |pairs-of(strings(:n(20)), strings(:n(20)), :n(40))).List, -> $s, $t { my $d = 0; $d does Pair-Of[$s, $t]; same-str($d.type, $s) && same-str($d.name, $t) && $d.^does(Pair-Of) === True && $d.HOW.does($d, Pair-Of) === True };
 
 # R of T as a constraint, and T inside the role.
 role Con[::T] { method x { T }; method own(T $v) { 'ok' }; method call-test { self.own(T.new) }; method call-fail { self.own(4.5) } }
@@ -69,7 +69,7 @@ class Con-Con-Str does Con[Con[Str]] { }
 law 'R of T takes the classes that do R[T], and no others', (Con-Int, Con-Str, Con[Int], Con[Str], Con-Con-Int, Con-Con-Str, Con[Con[Int]]), -> \c { my sub p(Con of Int $v) { $v.x }; my sub q(Con of Con of Int $v) { $v.call-test }; my $o = c.new; my $int = c === Con-Int || c === Con[Int]; my $con = c === Con-Con-Int || c === Con[Con[Int]];
     my &case = -> $takes, &var, &par, $gives { ('variable' => $takes ?? !exception-of(&var).defined !! throws-a(&var, X::TypeCheck), 'parameter' => $takes ?? par() eqv $gives !! throws-a(&par, X::TypeCheck)) };
     my @a = case($int, { my Con of Int $v = $o }, { p($o) }, Int); my @b = case($con, { my Con of Con of Int $v = $o }, { q($o) }, 'ok'); ('R of T' => so(@a.map(*.value === True).all), 'R of R of T' => so(@b.map(*.value === True).all)) };
-law 'a role or a class as T is checked inside the role', (Con-Int, Con-Str, Con-Con-Int, Con-Con-Str, Con[Con-Con-Int], Con[Con-Int], Con[Str]), -> \c { my $o = c.new; $o.call-test eq 'ok' && throws-a({ $o.call-fail }, X::TypeCheck::Binding) };
+law 'a role or a class as T is checked inside the role', (Con-Int, Con-Str, Con-Con-Int, Con-Con-Str, Con[Con-Con-Int], Con[Con-Int], Con[Str], Con[Int]), -> \c { my $o = c.new; $o.call-test eq 'ok' && throws-a({ $o.call-fail }, X::TypeCheck::Binding) };
 role Node[::T] does Positional { has Node[T] @!children handles <AT-POS ASSIGN-POS BIND-POS elems>; has T $.data is rw }
 law 'a role with a parameter that is a list of itself', int-lists(:n(30)).grep(*.elems).List, -> $l { my $tree = Node[Int].new; $tree.data = 3; for $l.kv -> $i, $v { $tree[$i] = Node[Int].new; $tree[$i].data = $v }; ('data' => equal($tree.data, 3) && alike((^$l.elems).map({ $tree[$_].data }).List, $l.list.List), 'a slice' => alike($tree[^$l.elems]>>.data.List, $l.list.List), 'elems' => equal($tree.elems, $l.elems), 'other type' => throws-a({ $tree[0] = Node[Str].new })) };
 law 'a typed array keeps its own type where a wider one is asked for', @ints, -> $n { my class P { }; my class K is P { }; my sub modify(P @a, $v) { @a[0] = $v }; my K @k; my Numeric @wide; my Int @narrow = $n, $n + 1; @wide = @narrow; my $kid = K.new; modify(@k, $kid);

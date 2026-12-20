@@ -52,14 +52,15 @@ class Base     { has $.value }
 class Exponent { has $.value }
 multi sub infix:<+>(Base $b, Exponent $e) { $b.value ** $e.value }
 multi sub infix:<+>(Exponent $e, Base $b) { $b + $e }
-law 'two signatures let the operands come in either order', pairs-of((-5 .. 5).list, (0 .. 9).list, :n(60)), -> $b, $e { my $x = Base.new(value => $b); my $y = Exponent.new(value => $e); my $z = $x; $z += $y;
+law 'two signatures let the operands come in either order', (|((2, 5), (5, 2)), |pairs-of((-5 .. 5).list, (0 .. 9).list, :n(60))).List, -> $b, $e { my $x = Base.new(value => $b); my $y = Exponent.new(value => $e); my $z = $x; $z += $y;
     ('b + e' => same($x + $y, $b ** $e), 'e + b' => same($y + $x, $b ** $e), '+=' => same($z, $b ** $e)) };
 sub postfix:<!>($n) { $n < 2 ?? 1 !! ($n - 1)! * $n }
 law 'a postfix may use itself, and may follow a dot', (0 .. 25).list, -> $n { same($n!, [*] 1 .. $n) && same($n.!, $n!) };
 
 # Subscripts.
 law 'AT-KEY is called once for each key of a slice, in order', lists-of(@words, :n(60)), -> $l { my @seen; my class A does Associative { method AT-KEY($k) { @seen.push($k); $k.uc } }; my $r = A.new{$l.list}; my $one = A.new<foo>;
-    ('keys' => alike(@seen.List, (|$l, 'foo')), 'values' => alike($r.List, $l.map(*.uc).List), 'one' => same-str($one, 'FOO')) };
+    ('keys' => alike(@seen.List, (|$l, 'foo')), 'values' => alike($r.List, $l.map(*.uc).List), 'one' => same-str($one, 'FOO'),
+     'a multi with an invocant, and two words' => do { my @keys; my $i = 0; my class B does Associative { multi method AT-KEY(B:D: $key) { push @keys, $key; ++$i } }; alike(B.new<foo bar>.List, (1, 2)) && alike(@keys.List, <foo bar>) }) };
 law 'AT-POS and elems give a class its [ ]', (1 .. 12).list, -> $n { my class Squares does Positional { has $.n; method AT-POS($i) { $i ** 2 }; method elems { $!n }; method EXISTS-POS($i) { 0 <= $i < $!n } }; my $s = Squares.new(:$n);
     ('[i]' => equal($s[$n - 1], ($n - 1) ** 2), 'from the end' => equal($s[*-1], ($n - 1) ** 2), 'slice' => alike($s[0, 1, 2].List, (0, 1, 4)), ':exists' => ($s[$n]:exists) === False && ($s[$n - 1]:exists) === True) };
 

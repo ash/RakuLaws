@@ -9,7 +9,7 @@ my @letters = (flat 'a' .. 'z', 'A' .. 'Z', (0xE0 .. 0xF6, 0x100 .. 0x17E, 0x3B1
 my @digits = (0x30 .. 0x39, 0x660 .. 0x669, 0x966 .. 0x96F, 0xFF10 .. 0xFF19).map({ |$_ }).map(*.chr).list;
 my @marks = flat 0x300 .. 0x304, 0x307, 0x308, 0x30A .. 0x30C, 0x323 .. 0x328;
 sub name { one-of(@letters) ~ (^(1 + rnd(5))).map({ rnd(4) ?? one-of(@letters) !! one-of(@digits) }).join ~ 'q' }
-my @names = (^40).map({ name }).list;
+my @names = ('foo', 'ｆｏｏ', |(^40).map({ name })).list;
 
 law 'letters of any script, and digits after them, make a name', @names, -> $n {
     equal(EVAL("my \$$n = 42; \$$n + 1"), 43) };

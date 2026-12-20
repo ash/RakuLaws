@@ -9,13 +9,17 @@ law 'an array unpacks into as many parameters as it has elements, or not at all'
     my sub three([$a, $b, $c])       { "$a $b $c" }
     my sub upto([$a, $b?, $c?])      { ($a, $b, $c).grep(*.defined).join(' ') }
     my sub head([$a, *@r])           { "$a|{@r.join(' ')}" }
+    my sub gists([$a, $b?, $c?])     { "$a|$b.gist()|$c.gist()" }
+    my sub after($x, [$y, *@z])      { "$x|$y|" ~ @z.join(';') }
     my sub lives(&f) { !exception-of({ f(@l) }).defined }
     ('exact' => (@l == 3 ?? same-str(three(@l), @l.join(' ')) !! !lives(&three)), 'optional' => (1 <= @l <= 3 ?? same-str(upto(@l), @l.join(' ')) !! !lives(&upto)),
-     'head and tail' => (@l ?? same-str(head(@l), "@l[0]|{@l.skip.join(' ')}") !! !lives(&head))) };
+     'head and tail' => (@l ?? same-str(head(@l), "@l[0]|{@l.skip.join(' ')}") !! !lives(&head)),
+     'what is not there' => (1 <= @l <= 3 ?? same-str(gists(@l), (|@l, '(Any)', '(Any)').head(3).join('|')) !! !lives(&gists)), 'a slice' => (@l < 3 || same-str(three(@l[0 .. 2]), "@l[0] @l[1] @l[2]")),
+     'after another parameter' => (@l ?? same-str(after(1, @l), "1|@l[0]|{@l.skip.join(';')}") !! throws-a({ after(1, @l) }))) };
 law 'a named array is there next to its parts', @lists.grep(*.elems).list, -> @l {
     my sub f($x, @a [$h, *@t]) { "$x {@a.elems} $h {@t.elems}" }
     same-str(f(7, @l), "7 {+@l} @l[0] {@l - 1}") };
-law 'quicksort by unpacking, as a sub and as a multi', @lists, -> @l {
+law 'quicksort by unpacking, as a sub and as a multi', (|@lists, (4, 2, 3, 4)).List, -> @l {
     my sub only([$p?, *@r])       { $p.defined ?? (|only(@r.grep(* <= $p)), $p, |only(@r.grep(* > $p))) !! () }
     my multi many([])             { () }
     my multi many([$p, *@r])      { (|many(@r.grep(* <= $p)), $p, |many(@r.grep(* > $p))) }
@@ -72,5 +76,10 @@ law 'a signature binds a list or a capture to variables', triples-of(@ints, @int
 law 'signatures of literals match when the literals are the same', pairs-of((1 .. 4).list, (1 .. 4).list, :n(30)), -> $a, $b {
     use MONKEY-SEE-NO-EVAL;
     ('Int' => equal(EVAL(":($a) ~~ :($b)"), $a == $b), 'Str' => equal(EVAL(":('$a') ~~ :('$b')"), $a == $b), 'two' => equal(EVAL(":($a, 'x') ~~ :($b, 'x')"), $a == $b)) };
+
+law 'quicksort by one candidate whose first element is optional, as a sub and as a multi', (|@lists, (4, 2, 3, 4)).List, -> @l {
+    my sub one([$p?, *@r])       { return flat one(@r.grep({ $_ <= $p })), $p, one(@r.grep({ $_ > $p })) if $p.defined || @r; () }
+    my multi opt([$p?, *@r])     { return |opt(@r.grep({ $_ <= $p })), $p, |opt(@r.grep({ $_ > $p })) if $p.defined || @r; () }
+    ('sub' => alike(one(@l).List, @l.sort.List), 'multi' => alike(opt(@l).List, @l.sort.List)) };
 
 done-laws;

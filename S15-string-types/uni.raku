@@ -5,7 +5,7 @@ use MONKEY-SEE-NO-EVAL;
 use Test::Laws;
 
 my @cps = flat 0x20 .. 0x7E, 0xA0 .. 0x17F, 0x300 .. 0x32F, 0x1E00 .. 0x1E9B, 0xAC00 .. 0xAC20, 0xFB00 .. 0xFB06, 0x1F600 .. 0x1F60F, 0x10FFFD;
-my @lists = (^250).map({ [ (^rnd(9)).map({ one-of(@cps) }) ].item }).list;
+my @lists = ([0x44, 0x307, 0x323].item, [].item, |(^250).map({ [ (^rnd(9)).map({ one-of(@cps) }) ].item })).list;
 my @seqs  = @lists.grep(*.elems).list;
 
 law 'a Uni keeps the code points it was made of', @lists, -> @c { my $u = Uni.new(|@c);
@@ -39,5 +39,7 @@ law 'a Str counts characters, its forms code points, and ord is the first NFC on
     ('type' => $s.WHAT === Str, 'ord' => equal($s.ord, $s.NFC[0]), 'chars' => $s.chars <= $s.NFC.codes <= $s.NFD.codes) };
 
 table 'Uni', @lists.head(60), -> @c { my $u = Uni.new(|@c); ($u.gist, $u.raku, $u.NFD.raku).join(' ') };
+
+law 'a quoted text is exactly a Str, whatever marks its letters have', ("\x[1E9B]\x[323]", 'a', '', |@seqs.head(20).map({ 'a' ~ Uni.new(|$_).Str.subst(/<[\\"$@%&{}]>/, '', :g) })).list, -> $s { my $got = EVAL("\"$s\""); $got.WHAT === Str && same-str($got, $s) };
 
 done-laws;

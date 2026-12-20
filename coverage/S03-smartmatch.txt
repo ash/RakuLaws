@@ -1,0 +1,161 @@
+S03-smartmatch/00-sanity.t
+  15: S03-smartmatch/cases.raku#1
+  16,17: S03-smartmatch/matching.raku#2
+  18,19,20,21,23,24,25,26: S03-smartmatch/matching.raku#1
+  42: S03-smartmatch/cases.raku#1
+  43,44: S03-smartmatch/matching.raku#2
+  45,46: S03-smartmatch/matching.raku#1
+  47: S03-smartmatch/cases.raku#1
+  48,49: S03-smartmatch/matching.raku#2
+  50,51: S03-smartmatch/matching.raku#1
+
+S03-smartmatch/any-any.t
+  9,10,11,12: S03-smartmatch/matching.raku#6
+  20,21: S03-smartmatch/cases.raku#4
+  23,24: S03-smartmatch/matching.raku#5
+
+S03-smartmatch/any-bool.t
+  9,10,11,12: S03-smartmatch/cases.raku#1
+  16: S03-smartmatch/cases.raku#3
+  17: S03-smartmatch/matching.raku#13
+  18: S03-smartmatch/cases.raku#3
+  19: S03-smartmatch/matching.raku#13
+
+S03-smartmatch/any-callable.t
+  8,9,10,11,19,20: S03-smartmatch/cases.raku#2
+  26: S03-smartmatch/matching.raku#15
+
+S03-smartmatch/any-complex.t
+  5,6,7: S03-smartmatch/cases.raku#1
+  8,9,10: S03-smartmatch/matching.raku#11
+  11: S03-smartmatch/cases.raku#1
+  12: S03-smartmatch/matching.raku#10
+  13: S03-smartmatch/cases.raku#1
+  14,15,16: S03-smartmatch/matching.raku#10
+
+S03-smartmatch/any-hash-pair.t
+  7,8,9,10,11,12,13: S03-smartmatch/matching.raku#17,#18
+
+S03-smartmatch/any-method.t
+  5,6: S03-smartmatch/cases.raku#3
+  10,11: S03-smartmatch/matching.raku#13
+
+S03-smartmatch/any-num.t
+  6,7: S03-smartmatch/cases.raku#1
+  9,10,11,13,14,16,17,18: S03-smartmatch/matching.raku#7,#9
+  20: S03-smartmatch/cases.raku#1
+  21,22: S03-smartmatch/matching.raku#10
+  23: S03-smartmatch/cases.raku#1
+  24,25,26,27,28,33,34,35,36,37,38,39,43: S03-smartmatch/matching.raku#8,#10
+
+S03-smartmatch/any-pair.t
+  17,18,19,20,21,22,23,24,25,26,27,28,32,33: S03-smartmatch/matching.raku#19,#20
+
+S03-smartmatch/any-str.t
+  6,7,8: S03-smartmatch/cases.raku#1
+  9,10: S03-smartmatch/matching.raku#9,#12
+
+S03-smartmatch/any-sub.t
+  11,12: S03-smartmatch/matching.raku#14
+  13,14,15,16,17,18: S03-smartmatch/cases.raku#2
+
+S03-smartmatch/any-type.t
+  13,14,15,21,22,23,24,25,26,27,28,29,30: S03-smartmatch/cases.raku#5
+  37,38: S03-smartmatch/cases.raku#6
+  44: S03-smartmatch/cases.raku#5
+  45,46,47,48,49: S03-smartmatch/matching.raku#16
+
+S03-smartmatch/array-array.t
+  6,7,8,9: S03-smartmatch/matching.raku#24,#27
+  10,11,12,13,14: S03-smartmatch/cases.raku#8
+  15: S03-smartmatch/matching.raku#24,#25
+  16: S03-smartmatch/cases.raku#8
+  17: S03-smartmatch/matching.raku#24,#25
+  18: S03-smartmatch/cases.raku#8
+  19: S03-smartmatch/matching.raku#24,#25
+  20: S03-smartmatch/cases.raku#8
+  21,22,23: S03-smartmatch/matching.raku#24,#25
+  24: S03-smartmatch/cases.raku#8
+  25: S03-smartmatch/matching.raku#24,#25
+  26: S03-smartmatch/cases.raku#8
+  27: S03-smartmatch/matching.raku#24,#25
+  28: S03-smartmatch/cases.raku#8
+  29,30,31,32: S03-smartmatch/matching.raku#24,#25
+  39,40,41: S03-smartmatch/cases.raku#8
+  42: S03-smartmatch/matching.raku#26
+  43,44: S03-smartmatch/cases.raku#8
+  45,47,49: S03-smartmatch/matching.raku#26
+  53,54,55,56,57,58,59: S03-smartmatch/matching.raku#28
+  60: S03-smartmatch/cases.raku#8
+  61,62: S03-smartmatch/matching.raku#28
+  63: S03-smartmatch/cases.raku#8
+  64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82: S03-smartmatch/matching.raku#24,#25
+  89,90: S03-smartmatch/matching.raku#27
+  95,96,97,100,106,107,108,109: S03-smartmatch/matching.raku#29
+
+S03-smartmatch/array-hash.t
+  9: S03-smartmatch/cases.raku#9
+  10: S03-smartmatch/matching.raku#21
+  11: S03-smartmatch/cases.raku#9
+  12: S03-smartmatch/matching.raku#21
+  14,15: S03-smartmatch/cases.raku#9
+
+S03-smartmatch/array-map.t
+  7,8,9,10,12,13: S03-smartmatch/matching.raku#21
+
+S03-smartmatch/capture-signature.t
+  12,14: S03-smartmatch/matching.raku#41
+  23,24: S03-smartmatch/cases.raku#14
+  29,34: S03-smartmatch/cases.raku#15
+  40,41,42,44,46,48,55: S03-smartmatch/matching.raku#40,#42
+
+S03-smartmatch/disorganized.t
+  14: S03-smartmatch/cases.raku#3
+  15,16: S03-smartmatch/matching.raku#13
+  32,33,34,35: S03-smartmatch/cases.raku#13
+  65,66,72,79,85: S03-smartmatch/matching.raku#3
+  91: S03-smartmatch/cases.raku#7
+  96,97,98,99,101,102,103,104,106,107,108,109,111,112,113,114,116,117,118,119: S03-smartmatch/cases.raku#5
+  125: S03-smartmatch/matching.raku#15
+  126,127: S03-smartmatch/cases.raku#5
+  128: S03-smartmatch/matching.raku#15
+  137: S03-smartmatch/cases.raku#5
+  138: S03-smartmatch/matching.raku#15
+  141,142,143: S03-smartmatch/matching.raku#4
+
+S03-smartmatch/hash-hash.t
+  14,15,16,17: S03-smartmatch/cases.raku#11
+  18: S03-smartmatch/matching.raku#23
+  19,20,21,22: S03-smartmatch/cases.raku#11
+  23: S03-smartmatch/matching.raku#23
+  25,26,27,28: S03-smartmatch/cases.raku#11
+  29: S03-smartmatch/matching.raku#23
+  30,31,32,33: S03-smartmatch/cases.raku#11
+  34: S03-smartmatch/matching.raku#23
+
+S03-smartmatch/range-range.t
+  12,13,14: S03-smartmatch/cases.raku#12
+  15: S03-smartmatch/matching.raku#30
+  16,17,18: S03-smartmatch/cases.raku#12
+  19: S03-smartmatch/matching.raku#30
+  20,21,22,23: S03-smartmatch/cases.raku#12
+  24,25: S03-smartmatch/matching.raku#30
+  29,30,31: S03-smartmatch/matching.raku#32
+  46,47,50,51: S03-smartmatch/matching.raku#31,#32
+  63,66: S03-smartmatch/matching.raku#33
+  84,85: S03-smartmatch/matching.raku#34
+
+S03-smartmatch/regex-hash.t
+  7,8,9: S03-smartmatch/cases.raku#10
+  10: S03-smartmatch/matching.raku#22
+
+S03-smartmatch/scalar-hash.t
+  7,8,9: S03-smartmatch/cases.raku#10
+
+S03-smartmatch/signature-signature.t
+  40: S03-smartmatch/matching.raku#35,#36,#37
+  45: S03-smartmatch/cases.raku#16
+  47,50,53: S03-smartmatch/matching.raku#38
+  57,58: S03-smartmatch/matching.raku#39
+  59: S03-smartmatch/signature.raku#8
+  61: S03-smartmatch/matching.raku#39

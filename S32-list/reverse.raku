@@ -27,7 +27,7 @@ law 'reverse of an array gives the same elements whatever holds them', @lists, -
 law 'assigning the reverse back reverses in place', @lists, -> @a { my @b = @a; @b = @b.reverse; my @c = @a; @c .= reverse;
     alike(@b.List, @a.reverse.List) && alike(@c.List, @b.List) };
 
-law 'reverse of lists in a list turns the order, not the lists', pairs-of(@lists, @words), -> @a, @b { alike((@a.List, @b.List, 1, []).reverse.List, ([], 1, @b.List, @a.List)) && alike(((1, 2), @a.List).reverse.List, (@a.List, (1, 2))) && alike([@a, @b].reverse.List, ([@b], [@a])) };
+law 'reverse of lists in a list turns the order, not the lists', (|((['a', 'b'], ['c', 'd']),), |pairs-of(@lists, @words)).List, -> @a, @b { alike((@a.List, @b.List, 1, []).reverse.List, ([], 1, @b.List, @a.List)) && alike(((1, 2), @a.List).reverse.List, (@a.List, (1, 2))) && alike([@a, @b].reverse.List, ([@b], [@a])) };
 law 'reverse gives a Seq, which is Iterable and a list in a scalar too', (|@words, |@lists).List, -> @a { my $r = @a.reverse; my @want; @want.unshift($_) for @a; my $s = @a.reverse;
     ('Iterable' => @a.reverse ~~ Iterable && $r ~~ Iterable, 'Seq' => $r.WHAT === Seq, 'elements' => alike($r.List, @want.List), 'text' => same-str(~$s, @want.join(' '))) };
 law 'reverse gives an array its holes as type objects, and the containers, holes too, to assign to', (^80).map({ (1 + rnd(7), (^7).grep({ rnd(3) == 0 }).eager.List) }).List, -> ($n, @out) { my Int @a = ^$n; my @b = ^$n; my @gone = @out.grep(* < $n - 1); @a[$_]:delete for @gone; @b[$_]:delete for @gone; my @want = (^$n).map({ $_ == @gone.any ?? Int !! $_ }); my @any = (^$n).map({ $_ == @gone.any ?? Any !! $_ });

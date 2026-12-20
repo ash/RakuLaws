@@ -1,0 +1,475 @@
+S32-array/adverbs.t
+  17,18: S32-array/edges.raku#18
+  34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50: S32-array/adverb-model.raku#1,#2
+  52,54,55: S32-array/adverb-model.raku#3
+  61: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#9
+  62: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  63: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  64: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  65: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  66: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  67: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  68: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  69: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  70: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  71: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  72: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  73: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  74: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  75: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  76: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  77: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  79,81,82: S32-array/adverb-model.raku#3
+  88: S32-array/adverb-model.raku#1
+  89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104: S32-array/adverb-model.raku#1,#2
+  106,108,109: S32-array/adverb-model.raku#3
+  115: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  116: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  117: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  118: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  119: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  120: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  121: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  122: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  123: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  124: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  125: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  126: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  127: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  128: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  129: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  130: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  131: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  133,135,136: S32-array/adverb-model.raku#3
+  142: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#9
+  143: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  144: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  145: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  146: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  147: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  148: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  149: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  150: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  151: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  152: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  153: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  154: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  155: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  156: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  157: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  158: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  160,162,163: S32-array/adverb-model.raku#3
+  169: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#9
+  170: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  171: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  172: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  173: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  174: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  175: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  176: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  177: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  178: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  179: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  180: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  181: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  182: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  183: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  184: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  185: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  187,189,190: S32-array/adverb-model.raku#3
+  196: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#9
+  197: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  198: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  199: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  200: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  201: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  202: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  203: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  204: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  205: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  206: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  207: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  208: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  209: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  210: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  211: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  212: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  214,216,217: S32-array/adverb-model.raku#3
+  223: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  224: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  225: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  226: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  227: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  228: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  229: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  230: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  231: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  232: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  233: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  234: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  235: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  236: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  237: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  238: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  239: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  241,243,244: S32-array/adverb-model.raku#3
+  250: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  251: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  252: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  253: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  254: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  255: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  256: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  257: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  258: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  259: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  260: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  261: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  262: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  263: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  264: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  265: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  266: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  268,270,271: S32-array/adverb-model.raku#3
+  278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294: S32-array/adverb-shapes.raku#5
+  296,298,299: S32-array/adverb-model.raku#3
+  305: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  306: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  307: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  308: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  309: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  310: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  311: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  312: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  313: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  314: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  315: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  316: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  317: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  318: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  319: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  320: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  321: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  323,325,326: S32-array/adverb-model.raku#3
+  332: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  333: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  334: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  335: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  336: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  337: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  338: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  339: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  340: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  341: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  342: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  343: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  344: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  345: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3,#5
+  346: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  347: S32-array/adverb-model.raku#2 S32-array/adverb-shapes.raku#3
+  348: S32-array/adverb-model.raku#1,#2 S32-array/adverb-shapes.raku#2,#3,#9,#10
+  350,352,353: S32-array/adverb-model.raku#3
+  359,360,361,362,363,364,365,366,367,368,369,370,371,372,373,374,375: S32-array/adverb-shapes.raku#2
+  377,379,380: S32-array/adverb-model.raku#3
+  386: S32-array/adverb-shapes.raku#9,#10
+  387: S32-array/adverb-shapes.raku#9
+  388,389,390: S32-array/adverb-shapes.raku#9,#10
+  391: S32-array/adverb-shapes.raku#9
+  392,393,394: S32-array/adverb-shapes.raku#9,#10
+  395: S32-array/adverb-shapes.raku#9
+  396,397,398: S32-array/adverb-shapes.raku#9,#10
+  399: S32-array/adverb-shapes.raku#9
+  400,401,402: S32-array/adverb-shapes.raku#9,#10
+  404,406,407: S32-array/adverb-model.raku#3
+  413: S32-array/adverb-shapes.raku#9,#10
+  414: S32-array/adverb-shapes.raku#10
+  415,416,417: S32-array/adverb-shapes.raku#9,#10
+  418: S32-array/adverb-shapes.raku#10
+  419,420,421: S32-array/adverb-shapes.raku#9,#10
+  422: S32-array/adverb-shapes.raku#10
+  423,424,425: S32-array/adverb-shapes.raku#9,#10
+  426: S32-array/adverb-shapes.raku#10
+  427,428,429: S32-array/adverb-shapes.raku#9,#10
+  431,433,435: S32-array/adverb-model.raku#3
+  445,446,447,449: S32-array/tables.raku#1
+
+S32-array/bool.t
+  7,8,9,12,13,14,17,18,19,24,25,26,29,30,31: S32-array/elems.raku#3
+
+S32-array/create.t
+  13,14,15: S32-array/elems.raku#13
+  18,19,20: S32-array/elems.raku#14,#20
+  24,25: S32-array/elems.raku#13
+  29: S32-array/elems.raku#15
+  41,44,46,48,49,50,51: S32-array/edges.raku#12
+  59,62,64,66,67,68,69,70,71: S32-array/edges.raku#10 S32-array/elems.raku#16
+  74: S32-array/elems.raku#17
+
+S32-array/delete-adverb-native.t
+  23: S32-array/elems.raku#1
+  30,31,32,35,36,37,38,39,40,41,42,43,44,45,48,49,50,51,52,53,54,57,58,59,60,61,62,63,65,66,67,68,69,70,71,74,75,76,77,78,79,80,86,87,88,89,90,92,93,94,95,96,97,98,100,101,102,103,104,105,106,111,112,113,114,116,117,118,119,121,122,123,124,126,127,128,129,131,132,133,134,136,137,138,139,141,142,143,144,146,147,148,149,151,152,153,154,156,157,158,159,161,162,163,164,166,167,168,169,171,172,173,174,176,177,178,179,181,182,183,184,186,187,188,189,191,192,193,194,196,197,198,199,201,202,203,204: S32-array/adverb-shapes.raku#1
+
+S32-array/delete-adverb.t
+  19: S32-array/elems.raku#1
+  26,27,28,31,32,33,34,35,36,37,38,39,40,41,44,45,46,47,48,49,50,53,54,55,56,57,58,59,61,62,63,64,65,66,67,70,71,72,73,74,75,76,82,83,84,85,86,88,89,90,91,92,93,94,96,97,98,99,100,101,102: S32-array/adverb-model.raku#1
+  109,110,111,114,115,116,117,118,119,120,121,122,123,124,127,128,129,130,136,137: S32-array/adverb-model.raku#2
+  138,139: S32-array/adverb-model.raku#1
+  140,141,142,143,144,150,152: S32-array/adverb-model.raku#2
+  154,155: S32-array/adverb-model.raku#1
+  156,158,160,162,164,170,172: S32-array/adverb-model.raku#2
+  174,175: S32-array/adverb-model.raku#1
+  176,178,180,182,184: S32-array/adverb-model.raku#2
+  192,193,200,201,202,203,205,206,207,214,215,216,217,225,226,227,228,236,237,238,239,242,243,244,245,253,254,255,256,259,260,261,262: S32-array/adverb-shapes.raku#9
+  267,268,269,270,272,273,274,275,277,278,279,280,282,283,284,285,287,288,289,290,292,293,294,295,297,298,299,300,302,303,304,305,307,308,309,310,312,313,314,315,317,318,319,320,322,323,324,325,327,328,329,330,332,333,334,335,337,338,339,340,342,343,344,345,347,348,349,350,352,353,354,355,357,358,359,360: S32-array/adverb-model.raku#1
+  367,369: S32-array/edges.raku#7
+  378,379: S32-array/edges.raku#11
+  385,386: S32-array/adverb-shapes.raku#8
+
+S32-array/delete.t
+  20: S32-array/edges.raku#9
+  21,23,25,27,28: S32-array/delete.raku#7,#9,#31
+  34,37,38,40,43,44: S32-array/delete.raku#14,#9,#31
+  50,53,55,62,64,66: S32-array/adverb-shapes.raku#7
+  75: S32-array/delete.raku#22
+  81,84,86: S32-array/adverb-shapes.raku#3,#4 S32-array/delete.raku#31
+  92,95,97: S32-array/adverb-shapes.raku#4
+  104: S32-array/perl.raku#2
+  105,107,108: S32-array/edges.raku#8
+  116,120,129: S32-array/edges.raku#7
+  147,148,155,156,162,163,170,171,180: S32-array/edges.raku#8
+
+S32-array/elems.t
+  8,13,18: S32-array/elems.raku#1,#18
+  23: S32-array/elems.raku#9
+  28,33,38: S32-array/elems.raku#7,#18
+  42: S32-array/elems.raku#10
+  47,51: S32-array/elems.raku#1,#6
+  55: S32-array/elems.raku#8
+  60: S32-array/edges.raku#14
+
+S32-array/end.t
+  8,13,18: S32-array/elems.raku#2,#18
+  23,28: S32-array/elems.raku#9
+  33,38,43: S32-array/elems.raku#7,#18
+  47: S32-array/elems.raku#10
+  52,56: S32-array/elems.raku#1,#2,#6
+  60: S32-array/elems.raku#8
+
+S32-array/exists-adverb.t
+  10,11,12,13,14,15: S32-array/adverb-model.raku#1 S32-array/adverb-shapes.raku#1
+  30: S32-array/elems.raku#1
+  32,33,34,35,36,37,39,40: S32-array/adverb-model.raku#1 S32-array/adverb-shapes.raku#1
+  41,42,43,44,45,46,47,48: S32-array/adverb-model.raku#1
+  50,51: S32-array/adverb-model.raku#2
+  52,53: S32-array/adverb-shapes.raku#9,#10
+  54,55: S32-array/adverb-model.raku#2
+  56,57: S32-array/adverb-shapes.raku#9,#10
+  59,61,63,65,67,69,72,74,76,78,80,82,84,86: S32-array/adverb-model.raku#2
+  89,90,91,92,94,95: S32-array/adverb-model.raku#1
+  97: S32-array/adverb-model.raku#1,#2
+  103: S32-array/tables.raku#2
+
+S32-array/keys_values.t
+  14: S32-array/keys-kv-pairs.raku#1,#2
+  15: S32-array/keys-kv-pairs.raku#1,#2,#11
+  16: S32-array/keys-kv-pairs.raku#6
+  19: S32-array/keys-kv-pairs.raku#1,#2
+  20: S32-array/keys-kv-pairs.raku#1,#2,#11
+  21: S32-array/keys-kv-pairs.raku#6
+  25,26: S32-array/keys-kv-pairs.raku#14
+
+S32-array/kv.t
+  17,18,24,25,31,32: S32-array/keys-kv-pairs.raku#3,#12
+  38,39: S32-array/keys-kv-pairs.raku#1,#3,#6,#11
+  42: S32-array/keys-kv-pairs.raku#18
+  49,50,51,52,54,55,56,57: S32-array/edges.raku#22
+  72: S32-array/tables.raku#5
+
+S32-array/multislice-6e.t
+  99: S32-array/multislice-table.raku#1 S32-array/multislice.raku#1,#16
+  104,106: S32-array/multislice.raku#5,#6
+  111,122,127,136,143,145,152,154,159,161,168,170,177,179,184: S32-array/multislice.raku#16
+  233,238,240: S32-array/multislice.raku#17,#16
+  245,260,265,274,281,283,290,292,297,299,304,306,313,315,320: S32-array/multislice.raku#16
+  350: S32-array/multislice.raku#7,#16
+  353,356: S32-array/multislice.raku#17,#16
+  362,365,368: S32-array/multislice.raku#16
+  371: S32-array/multislice.raku#17,#16
+  374,379,390,395,397,402,404,409,411,416,418,423,425,430: S32-array/multislice.raku#16
+  437,439,441,443,445,447,449,451: S32-array/multislice.raku#17
+  460,462,464,466,468,470,472,474,476: S32-array/multislice-table.raku#3 S32-array/multislice.raku#17
+  486,489,492,495,498,501,504,509,512,515,518,521,524,527,530: S32-array/multislice.raku#16
+
+S32-array/pairs.t
+  16,17: S32-array/keys-kv-pairs.raku#11,#6
+  21,22,29,30,34,35,36,37,38,39: S32-array/keys-kv-pairs.raku#4,#8
+  46,50: S32-array/keys-kv-pairs.raku#15
+
+S32-array/perl.t
+  8: S32-array/perl.raku#1
+  11,12: S32-array/perl.raku#2
+  18: S32-array/perl.raku#7
+  21,22: S32-array/perl.raku#8
+  28: S32-array/edges.raku#23 S32-array/perl.raku#12
+  34: S32-array/edges.raku#23
+  39: S32-array/perl.raku#13
+
+S32-array/pop.t
+  15: S32-array/elems.raku#1
+  18: S32-array/push-pop.raku#7,#16,#18
+  20: S32-array/push-pop.raku#7,#16
+  22: S32-array/push-pop.raku#7,#16,#18
+  24: S32-array/push-pop.raku#7,#16
+  26: S32-array/push-pop.raku#7,#16,#18
+  28: S32-array/push-pop.raku#7,#16
+  30: S32-array/push-pop.raku#7,#16,#18
+  32: S32-array/push-pop.raku#7,#16
+  36: S32-array/push-pop.raku#7,#16,#18
+  38: S32-array/push-pop.raku#7,#16
+  39,40: S32-array/elems.raku#19 S32-array/push-pop.raku#24,#16
+  47: S32-array/elems.raku#1
+  48: S32-array/push-pop.raku#7,#16,#18
+  50: S32-array/push-pop.raku#7,#16
+  51: S32-array/push-pop.raku#7,#16,#18
+  53: S32-array/push-pop.raku#7,#16
+  54: S32-array/push-pop.raku#7,#16,#18
+  56: S32-array/push-pop.raku#7,#16
+  57: S32-array/push-pop.raku#7,#16,#18
+  59: S32-array/push-pop.raku#7,#16
+  60,61: S32-array/elems.raku#19 S32-array/push-pop.raku#24,#16
+  66: S32-array/push-pop.raku#7,#16,#18
+  67,68,74,75: S32-array/elems.raku#19
+  81,82,83,84,85,86: S32-array/edges.raku#20
+  91: S32-array/edges.raku#13
+  101: no law: [contradiction] Roast itself marks it todo and it contradicts the rest: Array.new copies the elements, so the key has 1-2-3 in both implementations
+  110,113,116,119,122: S32-array/edges.raku#7
+
+S32-array/push.t
+  17: S32-array/elems.raku#18 S32-array/push-pop.raku#9
+  20,21,24,25,28,29,32,33: S32-array/push-pop.raku#9,#5,#14,#18
+  40: S32-array/elems.raku#18 S32-array/push-pop.raku#9
+  41: S32-array/edges.raku#18
+  45: S32-array/push-pop.raku#9,#5
+  46: S32-array/push-pop.raku#20
+  47: S32-array/push-pop.raku#9,#5
+  48: S32-array/push-pop.raku#20
+  58,59,62,63,66,67: S32-array/push-pop.raku#9,#5,#14,#18
+  75,76,77,78,82,83,84: S32-array/push-pop.raku#11,#19,#29
+  87,88,89,90: S32-array/tables.raku#4
+  98,99,102,103,104: S32-array/push-pop.raku#9,#5,#14,#18
+  110: S32-array/edges.raku#18
+  113: S32-array/edges.raku#17
+  116: S32-array/push-pop.raku#21
+  121,124,125: S32-array/edges.raku#20
+  141,142,143,144: S32-array/push-pop.raku#10
+  155,163: S32-array/edges.raku#16
+  171: S32-array/tables.raku#3
+  177: S32-array/push-pop.raku#26
+  184: S32-array/edges.raku#19
+  190,191,192,193: S32-array/edges.raku#20
+
+S32-array/rotate.t
+  9: S32-array/rotate.raku#1,#3,#4,#7
+  10: S32-array/rotate.raku#9
+  12: S32-array/rotate.raku#1,#3,#4,#7
+  13: S32-array/rotate.raku#9
+  15: S32-array/rotate.raku#1,#3,#4,#7
+  16: S32-array/rotate.raku#9
+  18,19,20,22: S32-array/rotate.raku#1,#3,#4,#7
+  23: S32-array/rotate.raku#9
+  25: S32-array/rotate.raku#1,#3,#4,#7
+  26: S32-array/rotate.raku#9
+  32: S32-array/rotate.raku#1,#10
+  33: S32-array/rotate.raku#9
+  35: S32-array/rotate.raku#1,#10
+  36: S32-array/rotate.raku#9
+  38: S32-array/rotate.raku#1,#10
+  39: S32-array/rotate.raku#9
+  41,42,43,45: S32-array/rotate.raku#1,#10
+  46: S32-array/rotate.raku#9
+  48: S32-array/rotate.raku#1,#10
+  49: S32-array/rotate.raku#9
+  55,56: S32-array/rotate.raku#11
+  62,63,64,65,66,67,68,69: S32-array/edges.raku#21
+
+S32-array/shift.t
+  17: S32-array/elems.raku#1,#18
+  19: S32-array/push-pop.raku#8,#17,#18
+  21: S32-array/push-pop.raku#8,#17
+  23: S32-array/push-pop.raku#8,#17,#18
+  25: S32-array/push-pop.raku#8,#17
+  27: S32-array/push-pop.raku#8,#17,#18
+  29: S32-array/push-pop.raku#8,#17
+  31: S32-array/push-pop.raku#8,#17,#18
+  34,37: S32-array/push-pop.raku#8,#17
+  38: S32-array/elems.raku#19 S32-array/push-pop.raku#24,#17
+  45: S32-array/elems.raku#1,#18
+  46: S32-array/push-pop.raku#8,#17,#18
+  48: S32-array/push-pop.raku#8,#17
+  49: S32-array/push-pop.raku#8,#17,#18
+  51: S32-array/push-pop.raku#8,#17
+  52: S32-array/push-pop.raku#8,#17,#18
+  54: S32-array/push-pop.raku#8,#17
+  55: S32-array/push-pop.raku#8,#17,#18
+  57: S32-array/elems.raku#1,#18
+  58,59: S32-array/elems.raku#19 S32-array/push-pop.raku#24,#17
+  64: S32-array/push-pop.raku#8,#17,#18
+  65,66: S32-array/elems.raku#19
+  72,73: S32-array/elems.raku#19 S32-array/push-pop.raku#24,#17
+  79,80,81,82: S32-array/edges.raku#20
+  88,89: S32-array/edges.raku#10
+  95,97: S32-array/edges.raku#7
+
+S32-array/splice.t
+  100,101,102: S32-array/splice-table.raku#1
+  103: S32-array/edges.raku#1
+  104,105,106: S32-array/splice-table.raku#1
+  107: S32-array/edges.raku#1
+  108,109,110,112,113,114,115,116: S32-array/splice-table.raku#1
+  117,118: S32-array/edges.raku#3
+  119,120: S32-array/splice-table.raku#1
+  121,122: S32-array/edges.raku#3
+  124,125,126: S32-array/splice-table.raku#1
+  127: S32-array/edges.raku#3
+  128,129,130: S32-array/splice-table.raku#1
+  131: S32-array/edges.raku#3
+  133,134: S32-array/edges.raku#2 S32-array/splice.raku#26
+  135: S32-array/splice-table.raku#1
+  136,137: S32-array/edges.raku#1
+  141,142,143,144,145: S32-array/edges.raku#1,#2
+  152: S32-array/edges.raku#13
+  158,168: S32-array/edges.raku#5
+  189: S32-array/edges.raku#6
+  207: S32-array/edges.raku#4
+  208: S32-array/edges.raku#4 S32-array/splice.raku#26
+  209: S32-array/edges.raku#4
+  215: S32-array/edges.raku#4 S32-array/splice.raku#26
+  223: S32-array/splice-table.raku#4
+  229: S32-array/edges.raku#6
+  230: S32-array/splice.raku#24
+  237: S32-array/splice.raku#14,#26
+  246,249: S32-array/splice.raku#6,#26
+  253,256: S32-array/splice.raku#17,#26
+  262,263,304,305,319,320,323,324: S32-array/edges.raku#1,#2
+  331,332: S32-array/edges.raku#2 S32-array/splice.raku#26
+  335,336: S32-array/edges.raku#2
+  339,340,343,344: S32-array/edges.raku#2 S32-array/splice.raku#26
+
+S32-array/unshift.t
+  18: S32-array/elems.raku#18 S32-array/push-pop.raku#9
+  21,22,25,26,27,30,31,32,33,36,37,38,39,40,51,52,55,56,57,60,61,62,63: S32-array/push-pop.raku#9,#6,#15,#18
+  72,73,74,75,79,80,81,82,83,84: S32-array/push-pop.raku#12,#19,#29
+  87,88,89,90,91,92,93,94,95: S32-array/tables.raku#4
+  102,103,104,105: S32-array/edges.raku#15
+  109,110,111,112,113,114,117,118,119,120,121,122,123,124,125: S32-array/push-pop.raku#10,#29
+  133: S32-array/elems.raku#18 S32-array/push-pop.raku#9
+  134: S32-array/push-pop.raku#9,#6,#15,#18
+  137: S32-array/elems.raku#18 S32-array/push-pop.raku#9
+  138,139: S32-array/push-pop.raku#9,#6,#15,#18
+  145: S32-array/edges.raku#18
+  148: S32-array/edges.raku#17
+  151: S32-array/push-pop.raku#21
+  156,157: S32-array/edges.raku#20
+  174,184: S32-array/edges.raku#16
+  190: S32-array/push-pop.raku#9
+  197: S32-array/push-pop.raku#26

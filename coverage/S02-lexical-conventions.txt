@@ -1,0 +1,114 @@
+S02-lexical-conventions/bom.t
+  5: S02-lexical-conventions/unicode.raku#11
+
+S02-lexical-conventions/comments.t
+  10: S02-lexical-conventions/programs.raku#1 S02-lexical-conventions/spacing.raku#25
+  13: S02-lexical-conventions/spacing.raku#25
+  16: S02-lexical-conventions/programs.raku#1 S02-lexical-conventions/spacing.raku#25
+  21: S02-lexical-conventions/spacing.raku#25
+  23: S02-lexical-conventions/programs.raku#2 S02-lexical-conventions/spacing.raku#25
+  26,29,31,35,37,39,46,47,48,49,50,51,52,53,54,55,56,57: S02-lexical-conventions/programs.raku#1 S02-lexical-conventions/spacing.raku#25
+  63,66,69,72: S02-lexical-conventions/programs.raku#4
+  82,89,91: S02-lexical-conventions/programs.raku#2 S02-lexical-conventions/spacing.raku#25
+  96,98,103,107: S02-lexical-conventions/programs.raku#2
+  117: S02-lexical-conventions/spacing.raku#26
+  124: S02-lexical-conventions/programs.raku#2
+  138: S02-lexical-conventions/spacing.raku#27
+  145: S02-lexical-conventions/programs.raku#2 S02-lexical-conventions/spacing.raku#25
+  149: S02-lexical-conventions/programs.raku#2
+  157: S02-lexical-conventions/spacing.raku#28,#29
+  166,167: S02-lexical-conventions/programs.raku#3
+  172,173: S02-lexical-conventions/spacing.raku#24
+  179,184,198,204,213,217,227: S02-lexical-conventions/programs.raku#3
+  233: S02-lexical-conventions/programs.raku#4
+
+S02-lexical-conventions/finish-pod.t
+  9: S02-lexical-conventions/spacing.raku#30 S02-lexical-conventions/comments.raku#22
+  11,12: S02-lexical-conventions/spacing.raku#30
+
+S02-lexical-conventions/minimal-whitespace.t
+  8,13,16: S02-lexical-conventions/programs.raku#4
+  21: S02-lexical-conventions/programs.raku#3 S02-lexical-conventions/whitespace.raku#16
+  23: S02-lexical-conventions/spacing.raku#15
+  27,29: S02-lexical-conventions/programs.raku#3 S02-lexical-conventions/whitespace.raku#16
+  32: S02-lexical-conventions/programs.raku#4
+  35: S02-lexical-conventions/spacing.raku#10
+  40: S02-lexical-conventions/programs.raku#4
+  43: S02-lexical-conventions/spacing.raku#10
+  47,49: S02-lexical-conventions/programs.raku#3,#4
+  55,58,61: S02-lexical-conventions/programs.raku#5
+  64,67: S02-lexical-conventions/programs.raku#4
+
+S02-lexical-conventions/one-pass-parsing.t
+  7: S02-lexical-conventions/programs.raku#3
+  12: S02-lexical-conventions/programs.raku#3 S02-lexical-conventions/unicode.raku#15
+  14,16,18: S02-lexical-conventions/spacing.raku#31
+
+S02-lexical-conventions/pod-in-multi-line-exprs.t
+  21,33,45: S02-lexical-conventions/programs.raku#3
+
+S02-lexical-conventions/sub-block-parsing.t
+  15,17,21,22: S02-lexical-conventions/programs.raku#3
+  27: S02-lexical-conventions/programs.raku#4 S02-lexical-conventions/spacing.raku#33
+  34: S02-lexical-conventions/spacing.raku#33
+  43: S02-lexical-conventions/programs.raku#4
+  75,76,77,78: S02-lexical-conventions/spacing.raku#32
+
+S02-lexical-conventions/unicode-whitespace.t
+  9,13: S02-lexical-conventions/programs.raku#7
+  29,33: S02-lexical-conventions/spacing.raku#18,#19
+  37,41: S02-lexical-conventions/programs.raku#7
+  45: S02-lexical-conventions/spacing.raku#18,#19
+  49: S02-lexical-conventions/programs.raku#7
+  53,57,61,65,69,73,77,81,85,89,93,97,101,105,109,113,117: S02-lexical-conventions/spacing.raku#18,#19
+  131,132,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156: S02-lexical-conventions/programs.raku#8
+
+S02-lexical-conventions/unicode.t
+  9,10,13,14,17,18,22,23,26,27,30,31,34,35,38,39,42,43,46,47,51,52: S02-lexical-conventions/programs.raku#9
+  59,60: S02-lexical-conventions/spacing.raku#21
+  65: S02-lexical-conventions/programs.raku#9
+  69: S02-lexical-conventions/spacing.raku#21
+  77,78: S02-lexical-conventions/programs.raku#9
+  83: S02-lexical-conventions/spacing.raku#21
+  97,102: S02-lexical-conventions/programs.raku#9
+  108,110,112,114,116,118,120: S02-lexical-conventions/spacing.raku#20
+  125,127,129: S02-lexical-conventions/spacing.raku#23
+  132,134,136: S02-lexical-conventions/spacing.raku#22
+
+S02-lexical-conventions/unspace.t
+  9: S02-lexical-conventions/programs.raku#3
+  10: S02-lexical-conventions/programs.raku#3,#1
+  11,12: S02-lexical-conventions/programs.raku#3
+  16,17,18,19,20,21: S02-lexical-conventions/spacing.raku#8
+  24,25,28: S02-lexical-conventions/programs.raku#3
+  30: S02-lexical-conventions/spacing.raku#2
+  37,47: S02-lexical-conventions/spacing.raku#9
+  62,63,64,65: S02-lexical-conventions/spacing.raku#14
+  66,67,68,69: S02-lexical-conventions/programs.raku#3
+  70: S02-lexical-conventions/programs.raku#4
+  73: S02-lexical-conventions/programs.raku#3
+  74: S02-lexical-conventions/programs.raku#3,#1
+  77: S02-lexical-conventions/spacing.raku#28,#29
+  80: S02-lexical-conventions/programs.raku#3,#1
+  82: S02-lexical-conventions/spacing.raku#1,#2,#3
+  83: S02-lexical-conventions/programs.raku#3
+  84: S02-lexical-conventions/programs.raku#3,#1
+  90,98: S02-lexical-conventions/spacing.raku#4
+  107,115,125,130,146,159,164: S02-lexical-conventions/programs.raku#10
+  197: S02-lexical-conventions/programs.raku#4
+  206,207,208,216,217,218: S02-lexical-conventions/spacing.raku#16,#17
+  234: S02-lexical-conventions/programs.raku#4
+  237,238: S02-lexical-conventions/programs.raku#6
+  243,244,245,249,250,251: S02-lexical-conventions/programs.raku#3
+  255,258,261,264,265: S02-lexical-conventions/spacing.raku#10,#12,#23
+  269,270,271: S02-lexical-conventions/programs.raku#3
+  274,277: S02-lexical-conventions/programs.raku#4,#6
+  280,281,284,285,288,289: S02-lexical-conventions/spacing.raku#8
+  292: S02-lexical-conventions/programs.raku#3,#1
+  293: S02-lexical-conventions/spacing.raku#10,#12,#23
+  299,300,304,307,310,311,312,313,314: S02-lexical-conventions/programs.raku#3
+  317,318: S02-lexical-conventions/spacing.raku#5
+  321,324,325: S02-lexical-conventions/programs.raku#3
+  327,328,329,330,331,332,333,334,335,336,340,342,344,346,348,350,352,354: S02-lexical-conventions/spacing.raku#1,#2,#3
+  357: S02-lexical-conventions/spacing.raku#5
+  361,363: S02-lexical-conventions/spacing.raku#6

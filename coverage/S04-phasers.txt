@@ -1,0 +1,99 @@
+S04-phasers/ascending-order.t
+  42,43,46,47,48,49,50: S04-phasers/cases.raku#1
+
+S04-phasers/begin.t
+  11,12: S04-phasers/cases.raku#5
+  18,24,32: S04-phasers/phasers-in-full.raku#5
+  33: S04-phasers/cases.raku#5
+  41,47: S04-phasers/phasers-in-full.raku#5
+  60: S04-phasers/cases.raku#5
+  67: S04-phasers/phasers-in-full.raku#5
+  72: S04-phasers/cases.raku#5
+  81: S04-phasers/phasers-in-full.raku#6
+  86: S04-phasers/phasers-in-full.raku#5
+
+S04-phasers/check.t
+  13,22,30,31,32: S04-phasers/cases.raku#5
+
+S04-phasers/descending-order.t
+  21,22,45,46,47,48,49: S04-phasers/cases.raku#1
+
+S04-phasers/end.t
+  9: S04-phasers/cases.raku#3
+  22,28: S04-phasers/phasers-in-full.raku#2,#3
+  35: S04-phasers/cases.raku#5
+  38,42: S04-phasers/phasers-in-full.raku#2,#3
+  45,52: S04-phasers/cases.raku#3
+
+S04-phasers/enter-leave.t
+  18,20,32,34,52,63,76,77,78,79: S04-phasers/cases.raku#10
+  86: S04-statements/leave-in-full.raku#6
+  105: S04-phasers/cases.raku#10
+  114: S04-phasers/phasers-in-full.raku#16
+  125: S04-phasers/cases.raku#12
+  138,152,166,175,185,187: S04-phasers/cases.raku#10
+  195: S04-phasers/phasers-in-full.raku#17
+  202,212: S04-phasers/cases.raku#10
+  217: S04-phasers/cases.raku#4
+  232,240,246,248,259: S04-phasers/cases.raku#10
+  267: S04-phasers/cases.raku#11
+  274,293: S04-phasers/cases.raku#10
+  305,312: S04-phasers/phasers-in-full.raku#17
+  326,327: S04-phasers/cases.raku#10
+
+S04-phasers/exit-in-check.t
+  10,17: S04-phasers/phasers-in-full.raku#4
+
+S04-phasers/first.t
+  11,20,31,42,52: S04-phasers/cases.raku#13
+  63,72: S04-phasers/phasers-in-full.raku#7,#8
+
+S04-phasers/in-eval.t
+  14,16,17,18,19,20,25,26,27,28,29: S04-phasers/phasers-in-full.raku#1
+  37,39,40,41,42,43,48,49,50: S04-phasers/cases.raku#8,#9
+  59,61,62,63,64,65,73,75,76,77: S04-phasers/cases.raku#7
+  85,89,91,92,93: S04-phasers/phasers-in-full.raku#2
+
+S04-phasers/in-loop.t
+  38,70: S04-phasers/phasers-in-full.raku#11,#12
+  86,99,110,118,125,127,142,145,148: S04-phasers/cases.raku#13
+  157,163: S04-phasers/phasers-in-full.raku#13
+  169: S04-phasers/phasers-in-full.raku#14
+  176: S04-phasers/phasers-in-full.raku#15
+  183,189,195,201: S04-phasers/phasers-in-full.raku#13
+  218,229: S04-phasers/phasers-in-full.raku#10
+  235: S04-phasers/cases.raku#14
+
+S04-phasers/init.t
+  9,18,27,39,40,41,42,52,61,68,77,83: S04-phasers/cases.raku#5
+
+S04-phasers/interpolate.t
+  22,26,29,32,35: S04-phasers/cases.raku#2
+
+S04-phasers/keep-undo.t
+  18,19,21,22,24,25,40,43,58,69,81,82: S04-phasers/cases.raku#10
+  87,96: S04-phasers/cases.raku#4
+  107,112: S04-phasers/cases.raku#10
+
+S04-phasers/multiple.t
+  19,33: S04-phasers/cases.raku#2
+
+S04-phasers/next.t
+  14,25,36,46,61: S04-phasers/cases.raku#13
+  74,87: S04-phasers/phasers-in-full.raku#9
+  97: S04-phasers/cases.raku#13
+  110,122: S04-phasers/loop-phasers.raku#16
+  138,146,156: S04-phasers/cases.raku#13
+  166,177,186: S04-phasers/phasers-in-full.raku#7,#8
+
+S04-phasers/pre-post.t
+  23,24,26,30,46,48,52,68,69,73,89,90: S04-phasers/cases.raku#15,#16
+  102: S04-phasers/phasers-in-full.raku#18
+  114,129,141: S04-phasers/cases.raku#17
+  150: S04-phasers/phasers-in-full.raku#16
+  162,173: S04-phasers/cases.raku#18,#19
+  184,185,186: S04-phasers/block-phasers.raku#24
+
+S04-phasers/rvalue.t
+  12,16,19,24,28,31,44,45,46,55,56,57,66,67,68: S04-phasers/cases.raku#5
+  71: S04-phasers/cases.raku#6

@@ -33,7 +33,7 @@ law 'throttle(n, f) runs at most n at once',   pairs-of((5 .. 25), 1 .. 4, :n(25
     my atomicint $over = 0;
     my @p = emitted(Supply.from-list(^$k).throttle($n, { $over⚛++ if ++⚛$running > $n; my $x = (^200).sum; $running⚛--; $_ }));
     ('all ran' => alike(results(@p).Bag, (^$k).Bag), 'over the limit' => equal(⚛$over, 0)) };
-law 'throttle(1, f) keeps the order',          @lists, -> @a { alike results(emitted(Supply.from-list(@a).throttle(1, { $_ }))), [|@a] };
+law 'throttle(1, f) keeps the order',          (|@lists, |([1 .. 100] xx 12)), -> @a { alike results(emitted(Supply.from-list(@a).throttle(1, { $_ }))), [|@a] };
 law 'throttle of nothing is done',              [2], -> $n {
     alike emitted(Supply.from-list(()).throttle($n, { $_ })), [] };
 law 'throttle(n, seconds) loses nothing and keeps the order', pairs-of(@lists, 1 .. 4, :n(30)), -> @a, $n {

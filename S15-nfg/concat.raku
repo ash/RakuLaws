@@ -20,7 +20,7 @@ law 'joining code points one at a time gives the string of them all', @seqs, -> 
      'interpolated' => same-str("{@c[0].chr}{@c[1 .. *].chrs}", $want), 'chars' => equal($s.chars, $want.chars)) };
 law '~ is associative, characters and all',  triples-of(@strs, @strs, @strs), -> $a, $b, $c { my ($x, $y) = ($a ~ $b) ~ $c, $a ~ ($b ~ $c);
     ('string' => same-str($x, $y), 'chars' => equal($x.chars, $y.chars), 'comb' => alike($x.comb.List, $y.comb.List)) };
-law 'the code points of a ~ b are those of a then b, in NFC', pairs-of(@strs, @strs), -> $a, $b {
+law 'the code points of a ~ b are those of a then b, in NFC', (("\x[E9,334]", "\x[327]"), |pairs-of(@strs, @strs)).List, -> $a, $b {
     alike(($a ~ $b).ords.List, Uni.new(|$a.ords, |$b.ords).NFC.list.List) };
 law 'a concatenation never has more characters than its two sides', pairs-of(@strs, @strs), -> $a, $b { ($a ~ $b).chars <= $a.chars + $b.chars };
 law 'joining before a letter adds the characters up, unless the left side ends in a prepended mark', pairs-of(@strs.grep({ !.ends-with("\x[600]") }).list, words-domain(:n(60))), -> $a, $w {
@@ -31,7 +31,7 @@ law 'x repeats a lone mark, or a mark after a letter', pairs-of(@marks, (1 .. 6)
     ('marks' => alike(($m.chr x $n).ords.List, Uni.new($m xx $n).NFC.list.List),
      'after a letter' => alike(('a' ~ $m.chr x $n).ords.List, Uni.new(0x61, |($m xx $n)).NFC.list.List),
      'before one' => alike(($m.chr x $n ~ 'a').ords.List, Uni.new(|($m xx $n), 0x61).NFC.list.List)) };
-law 'join puts the separator between, characters and all', pairs-of(lists-of(@strs, :n(60), :max(5)), @strs), -> @l, $sep {
+law 'join puts the separator between, characters and all', ((['', '', ''], "\x[308]a"), (['', '', ''], "\x[308,327]"), |pairs-of(lists-of(@strs, :n(60), :max(5)), @strs)).List, -> @l, $sep {
     my $want = ''; for ^@l { $want ~= $sep if $_; $want ~= @l[$_] }
     ('string' => same-str(@l.join($sep), $want), 'chars' => equal(@l.join($sep).chars, $want.chars)) };
 law 'n letters joined with marks are n characters', pairs-of((1 .. 9), @marks.grep({ $_ != 0x200D }).list), -> $n, $m {

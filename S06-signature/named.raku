@@ -50,7 +50,7 @@ law 'a missing named parameter is the type object of its type', [1], -> $ {
 law 'a required named argument must be given; is required is the same as !', @ints.head(20), -> $v {
     my sub f(:$x!) { $x }
     my sub g(:$x is required) { $x }
-    ('given' => f(x => $v) === $v && g(x => $v) === $v, '!' => throws-a({ f(|()) }), 'is required' => throws-a({ g(|()) }), 'message' => exception-of({ f(|()) }).message.contains("'x'")) };
+    ('given' => f(x => $v) === $v && g(x => $v) === $v, '!' => throws-a({ f(|()) }) && throws-a({ EVAL 'f()' }), 'is required' => throws-a({ g(|()) }) && throws-a({ EVAL 'g()' }), 'message' => exception-of({ f(|()) }).message.contains("'x'")) };
 law 'a name nobody asked for is an error, unless a slurpy hash is there', <y xx X>, -> $name {
     my sub f(:$x) { 'called' }
     my sub g(:$x, *%h) { %h.keys.sort.join(',') }
@@ -64,11 +64,11 @@ law 'a renamed parameter is called by the outer name; one with two colons by bot
     my sub f(:a(:$b)) { $b }
     my sub g(:a($b))  { $b }
     my sub h(:a(:b(:c($d)))) { $d }
-    ('f' => f(a => $v) === $v && f(b => $v) === $v, 'g' => g(a => $v) === $v, 'g by the inner name' => throws-a({ g(b => $v) }),
+    ('f' => f(a => $v) === $v && f(b => $v) === $v, 'g' => g(a => $v) === $v, 'g by the inner name' => throws-a({ g(b => $v) }) && throws-a({ EVAL 'g(b => $v)' }),
      'h' => h(a => $v) === $v && h(b => $v) === $v && h(c => $v) === $v, 'h by the variable' => throws-a({ h(d => $v) })) };
 law 'a required renamed parameter takes either name', @ints, -> $v {
     my sub f(:x(:$y)!) { $y }
-    f(x => $v) === $v && f(y => $v) === $v && throws-a({ f(|()) }) };
+    f(x => $v) === $v && f(y => $v) === $v && throws-a({ f(|()) }) && throws-a({ EVAL 'f()' }) };
 
 # Arrays, hashes and slurpy hashes.
 law 'an array given by name: as a list, in brackets or as a variable', @lists.grep(*.elems > 1).list, -> @l {
@@ -87,9 +87,8 @@ law 'a slurpy hash passes through any number of subs with |', (0 .. 6).list, -> 
     alike(through($k, |%h), %h) };
 law 'where clauses of named parameters run in the order of the signature', (<a b c>.permutations).map(*.List).eager.List, -> $p, $q, $r {
     my $t = '';
-    my sub f(:$a where { $t ~= 'a' }, :$b where { $t ~= 'b' }, :$c where { $t ~= 'c' }) { }
-    f(|($p => 1), |($q => 1), |($r => 1));
-    so $t ~~ /a .* b/ && $t ~~ /a .* c/ && $t ~~ /b .* c/ };
+    my sub f(:$a where { $t ~= 'a' }, :$b where { $t ~= 'b' }, :$c where { $t ~= 'c' }) { 8 }
+    equal(f(|($p => 1), |($q => 1), |($r => 1)), 8) && so $t ~~ /a .* b/ && $t ~~ /a .* c/ && $t ~~ /b .* c/ };
 law ':$!attribute and :$.attribute pass an attribute under its name', @ints, -> $v {
     my sub f(:$g) { $g }
     my class C { has $.g; method private { f(:$!g) }; method public { f(:$.g) } }

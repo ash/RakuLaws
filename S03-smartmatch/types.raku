@@ -9,11 +9,11 @@ my @classes = Int, Str, Num, Rat, Cool, Any, Bool, Complex, List, Array, Hash, M
 my @roles   = Blob, Real, Numeric, Callable, Positional, Associative, Iterable, Stringy, Dateish, Rational, Enumeration, Setty, Baggy, QuantHash;
 my @types   = flat @classes, @roles;
 
-law 'x ~~ T iff x is of the class T or does the role T', pairs-of(@values, @types), -> $x, \T { same($x ~~ T, ?($x.^isa(T) || $x.^does(T))) };
-law 'x ~~ T is T.ACCEPTS(x), and x.isa(T) for a class', pairs-of(@values, @classes), -> $x, \T { same($x ~~ T, T.ACCEPTS($x)) && same($x ~~ T, $x.isa(T)) };
+law 'x ~~ T iff x is of the class T or does the role T', (|((/a/, Block),), |pairs-of(@values, @types)).List, -> $x, \T { same($x ~~ T, ?($x.^isa(T) || $x.^does(T))) };
+law 'x ~~ T is T.ACCEPTS(x), and x.isa(T) for a class', (|((/a/, Block),), |pairs-of(@values, @classes)).List, -> $x, \T { same($x ~~ T, T.ACCEPTS($x)) && same($x ~~ T, $x.isa(T)) };
 law 'every value matches its own type, and each type above it', @values, -> $x { $x ~~ $x.WHAT && so all($x.^mro.grep({ $_ ~~ Any }).map({ $x ~~ $_ })) && $x ~~ Any && $x ~~ Mu };
 law 'x !~~ T is the negation',               pairs-of(@values, @types), -> $x, \T { same($x !~~ T, !($x ~~ T)) };
-law 'a class matches a type iff it is that type or below it', pairs-of(@classes, @types), -> \T, \U { same(T ~~ U, ?(T.^isa(U) || T.^does(U))) && T ~~ T };
+law 'a class matches a type iff it is that type or below it', (|((Order, Enumeration), (Order, Int)), |pairs-of(@classes, @types)).List, -> \T, \U { same(T ~~ U, ?(T.^isa(U) || T.^does(U))) && T ~~ T };
 law 'matching goes up the hierarchy: x ~~ T and T ~~ U give x ~~ U', triples-of(@values, @classes, @types), -> $x, \T, \U { !($x ~~ T && T ~~ U) || $x ~~ U };
 my @smileys = (Int, { $_ ~~ Int:D }, { $_ ~~ Int:U }), (Str, { $_ ~~ Str:D }, { $_ ~~ Str:U }), (Any, { $_ ~~ Any:D }, { $_ ~~ Any:U }), (Numeric, { $_ ~~ Numeric:D }, { $_ ~~ Numeric:U }),
               (Cool, { $_ ~~ Cool:D }, { $_ ~~ Cool:U }), (List, { $_ ~~ List:D }, { $_ ~~ List:U }), (Callable, { $_ ~~ Callable:D }, { $_ ~~ Callable:U });

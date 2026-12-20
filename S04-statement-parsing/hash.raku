@@ -37,4 +37,14 @@ law 'braces with pairs or a hash make a Hash; braces with statements make a Bloc
     my $made = EVAL "my %h = a => 1; my \$made = @source[$i]; \$made";
     $i < 5 ?? $made ~~ Hash !! $made ~~ Block };
 
+# The programs of the file as they stand there.
+law 'hash of a key and a value, of a pair, and of a pair written with a bare word', ('hash("a", 1)', 'hash("a" => 1)', 'hash(a => 1)'), -> $src {
+    use MONKEY-SEE-NO-EVAL;
+    my $h = EVAL $src;
+    ('type' => $h.WHAT === Hash, 'elems' => same($h.elems, 1), 'key' => same-str($h.keys[0], 'a'), 'value' => same($h<a>, 1)) };
+law 'j, q, k and a right before => without a space are keys', ('my %v=j=>10,q=>10,k=>10,a=>1|11;%v', 'my @r=2..10,<j q k a>;my %v=j=>10,q=>10,k=>10,a=>1|11;%v'), -> $src {
+    use MONKEY-SEE-NO-EVAL;
+    my %v = EVAL $src;
+    ('keys' => same-str(%v.keys.sort.join(' '), 'a j k q'), 'values' => alike((%v<j>, %v<q>, %v<k>), (10, 10, 10)), 'the junction' => ?(%v<a> == 1) && ?(%v<a> == 11) && !(%v<a> == 10)) };
+
 done-laws;

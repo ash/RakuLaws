@@ -3,8 +3,8 @@ use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 
 my @lists = lists-of((flat -5 .. 5, <a b c>), :max(7));
-my @two   = pairs-of(@lists, @lists);
-my @three = triples-of(@lists, @lists, @lists);
+my @two   = (|(((0, 2, 4), (1, 3, 5)), ((0, 2), (1, 3, 5)), ((1, 2, 3), (1, 2, 3))), |pairs-of(@lists, @lists)).List;
+my @three = (|(((0, 3), (1, 4), (2, 5)), ((0, 2, 4), (1, 3, 5), (0, 2, 4)), ((0, 2), (1, 3, 5), (0, 2))), |triples-of(@lists, @lists, @lists)).List;
 my @nums  = lists-of((1 .. 9).list, :max(6));
 
 # ---- zip ----
@@ -58,11 +58,18 @@ law 'an item is one element to roundrobin and to zip', @two.grep(-> (@a, @b) { @
 
 # ---- spellings ----
 
-law 'zip and roundrobin of lists between semicolons take :with and nothing after the call too', pairs-of(@nums.grep(*.elems == 2), @nums.grep(*.elems == 2), :n(30)), -> @a, @b { my ($p, $q) = @a; my ($r, $s) = @b; my $t = $p % 3;
+law 'zip and roundrobin of lists between semicolons take :with and nothing after the call too', (|(((1, 2), (3, 4)), ((1, 2), (1, 3)), ((1, 2), (1, 2))), |pairs-of(@nums.grep(*.elems == 2), @nums.grep(*.elems == 2), :n(30))).List, -> @a, @b { my ($p, $q) = @a; my ($r, $s) = @b; my $t = $p % 3;
     ('~' => alike(zip($p, $q; $r, $s; 5, 6):with(&infix:<~>).List, ("$p$r" ~ '5', "$q$s" ~ '6')), '/' => alike(zip($p, $q; $r, $s; 2, 4):with(&infix:</>).List, ($p / ($r * 2), $q / ($s * 4))), '**' => alike(zip($p, $q; $t, 1; 2, 3):with(&infix:<**>).List, ($p ** ($t * $t), $q)),
      'eqv' => alike(zip($p, $q; $p, $q; $p, $s):with(&infix:<eqv>).List, (True, $q eqv $s)), 'none' => alike(zip($p, $q; $r, $s).List, (($p, $r), ($q, $s))), 'roundrobin' => alike(roundrobin($p, $q; $r).List, (($p, $r), ($q,)))) };
 law 'a list without parentheses is one side of Z', triples-of((1 .. 9).list, (1 .. 9).list, (1 .. 9).list, :n(40)), -> $a, $b, $c { my @x = $a Z $b; my @l = ('a' .. 'c' Z $a, $b, $c); my @r = ($a, $b, $c Z 'a' .. 'c'); my @f = ($a, $b Z flat '?', 'a' .. 'b'); my @p = ($a, $b Z+ $b, $c);
     ('on the right' => alike(@l, [('a', $a), ('b', $b), ('c', $c)]), 'on the left' => alike(@r, [($a, 'a'), ($b, 'b'), ($c, 'c')]), 'a call in it' => alike(@f, [($a, '?'), ($b, 'a')]), 'Z+' => alike(@p, [$a + $b, $b + $c])) };
-law 'roundrobin of one list that is not read yet goes round its elements', @lists, -> @l { ('map' => alike(roundrobin(@l.map({ $_ })).List, (@l ?? (@l.List,) !! ())), 'one flat' => alike(roundrobin(%( a => @l[0] // True ).values.map(*.flat)).List, ((@l[0] // True,),))) };
+law 'roundrobin of one list that is not read yet goes round its elements', @lists, -> @l { ('map' => alike(roundrobin(@l.map({ $_ })).List, (@l ?? (@l.List,) !! ())), 'range' => same-str(roundrobin(1 .. +@l).Str, (1 .. +@l).Str), 'one flat' => alike(roundrobin(%( a => @l[0] // True ).values.map(*.flat)).List, ((@l[0] // True,),))) };
+
+law 'roundrobin of any number of lists, also empty ones, has at each place what the lists have there', (([], [1], [2 .. 4], [5 .. 7], <a b>), |(^40).map({ (^(2 + rnd(5))).map({ one-of(@lists) }).eager.List })).List, -> @of { my $longest = @of.map(*.elems).max; alike(roundrobin(|@of.map(*<>)).List, (^$longest).map(-> $i { @of.grep({ $i < .elems }).map({ .[$i] }).List }).List) };
+
+law 'zip and roundrobin take Lists, items of them, Arrays in brackets, Ranges and lists not read yet alike', (((0, 2, 4), (1, 3, 5)), ((1, 2), <a b c>), ((1, 2, 3, 5), (6, 7, 8, 10)), ((0, 3), (1, 4)), ((1,), (2, 3))).List, -> $a, $b { my $n = min(+$a, +$b); my $want = (^$n).map({ ($a[$_], $b[$_]) }).List;
+    my @x = $a.list; my @y = $b.list; my $rest = $b.skip.map({ ($_,) }).List; my $left = $a.skip.map({ ($_,) }).List;
+    ('zip' => alike(zip($a.List, $b.List).List, $want), 'brackets' => alike(zip([@x], [@y]).List, $want), 'Z' => alike((@x Z @y).List, $want), 'flat' => alike(((flat $a.List) Z (flat $b.List)).flat.List, $want.flat.List),
+     'item' => alike(roundrobin($($a.List), $b.List).List, (($($a.List), $b[0]), |$rest)), 'item last' => alike(roundrobin($a.List, $($b.List)).List, (($a[0], $($b.List)), |$left)), 'Range' => same-str(roundrobin(1 .. 3).Str, '1 2 3')) };
 
 done-laws;

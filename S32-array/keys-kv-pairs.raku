@@ -2,7 +2,7 @@
 use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 
-my @lists = flat int-lists, lists-of(<a b c d>, :n(60));
+my @lists = flat int-lists, lists-of(<a b c d>, :n(60)), (1,).item, ('a',).item, <a b c>.Array.item, <a b c d>.Array.item;   # the last are Roast's
 
 law 'keys are 0 .. end',                          @lists, -> $l { my @a = @$l; alike(@a.keys.List, (^@a.elems).List) };
 law 'values are the elements, in order',          @lists, -> $l { my @a = @$l; alike(@a.values.List, @a.List) };
@@ -25,16 +25,16 @@ law 'a List has the keys, values, kv and pairs of the Array', @lists, -> $l { my
      'kv' => alike($list.kv.List, @a.kv.List), 'pairs' => alike($list.pairs.List, @a.pairs.List)) };
 law 'none of them changes the array',             @lists, -> $l { my @a = @$l; @a.keys.eager; @a.values.eager; @a.kv.eager; @a.pairs.eager; @a.antipairs.eager; alike(@a, [@$l]) };
 law 'a copy of the values is a separate array',   @lists, -> $l { my @a = @$l; my $v := @a.values.Array; $v.push(1); $v.shift; $v.shift if $v;
-    alike(@a, [@$l]) };
+    ('array' => alike(@a, [@$l]), 'copy' => alike($v.List, (|@$l, 1).skip(2).List)) };
 
 # The values and the pairs are the elements themselves.
-law 'the values of pairs are the elements, and can be assigned to', int-lists, -> $l { my @a = @$l; .value += 100 for @a.pairs; alike(@a, [$l.map(* + 100)]) };
+law 'the values of pairs are the elements, and can be assigned to', (|int-lists, [17, 23, 42].item).List, -> $l { my @a = @$l; .value += 100 for @a.pairs; alike(@a, [$l.map(* + 100)]) };
 law 'the values are the elements, and can be assigned to',          int-lists, -> $l { my @a = @$l; $_ *= 2 for @a.values; alike(@a, [$l.map(* * 2)]) };
 law 'the values of kv are the elements, and can be assigned to',    int-lists, -> $l { my @a = @$l; for @a.kv -> $k, $v is rw { $v = $v + $k };
     alike(@a, [$l.kv.map(-> $k, $v { $v + $k })]) };
 
 # One thing is a list of one.
-law 'a scalar has the keys, values, kv and pairs of a one-element list', (flat (-3 .. 3), 'a', 1.5), -> $x {
+law 'a scalar has the keys, values, kv and pairs of a one-element list', (flat (-3 .. 3), 'a', 1.5, 42), -> $x {
     ('keys' => alike($x.keys.List, (0,)), 'values' => alike($x.values.List, ($x,)), 'kv' => alike($x.kv.List, (0, $x)), 'pairs' => alike($x.pairs.List, (0 => $x,))) };
 law 'a Pair has its own key and value',           pairs-of(<a b c>, (-3 .. 3)), -> $k, $v { my $p = $k => $v;
     ('kv' => alike($p.kv.List, ($k, $v)), 'keys' => alike($p.keys.List, ($k,)), 'values' => alike($p.values.List, ($v,)),

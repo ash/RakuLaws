@@ -62,4 +62,14 @@ law 'let on a hash with object keys restores it when the block fails, whatever w
     sub change { let %h; %h{(a => 1)} = 42; %h{(b => 7)} = 1; %new{.key} = .value for %h.pairs; $result }; change();
     $result.defined ?? alike(%h, %new) !! alike(%h, %was) };
 
+# The forms of the Roast file, with its values and Mu as what the block gives.
+my @ends = 1, Mu, Nil, 0, 'x', Any;
+law 'let inside $( ) belongs to the block around it, for a variable and for an element', (@ends.keys X ((42, 23), (0, -1), ('a', Any))).map(-> ($k, $p) { ($k, |$p).item }).List, -> $k, $x, $y { my Mu $last := @ends[$k]; my $kept = $last.defined; my $v = $x; my &get = { $v }; my @l = 0, $x, 2; my (@in, $out);
+    { @in.push($(let $v = $y; $v)); @in.push(get()); $last }
+    { @in.push($(let @l[1] = $y; @l[1])); $last }
+    my $w = $x; try { $out = $(let $w = $y; $w); die 57 };
+    ('inside' => alike(@in, [$y, $y, $y]), 'after' => alike($v, $kept ?? $y !! $x), 'through the closure' => alike(get(), $kept ?? $y !! $x), 'the array' => alike(@l, [0, ($kept ?? $y !! $x), 2]), 'die' => alike($out, $y) && alike($w, $x)) };
+law 'let leaves a Nil that an array or a hash holds', [1], -> $ { my @a is default(Nil) = Nil; my @c is default(Nil) = Nil; { let @a; Nil }; (my %h is default(Nil))<a> = Nil; (my %d is default(Nil))<a> = Nil; { let %h; Nil };
+    ('array' => alike(@a, @c) && same(@a.elems, 1) && same(@a[0], Nil), 'hash' => alike(%h, %d) && same(%h.elems, 1) && same(%h<a>, Nil)) };
+
 done-laws;

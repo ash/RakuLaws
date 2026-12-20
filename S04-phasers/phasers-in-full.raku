@@ -42,7 +42,7 @@ law 'FIRST and LAST of a loop that is the last statement of a sub fire once, its
 # What a loop over 1 .. n with two phasers of each kind records: FIRST and ENTER in order, NEXT, LEAVE and LAST in reverse.
 sub trace($n, $stop, $skip) { my @t; my $last = min($n, $stop + 1); for 1 .. $last -> $i { @t.append: <F1 F2>.map(* ~ $i) if $i == 1; @t.append: <E1 E2>.map(* ~ $i); if $i <= $stop { @t.push: "a$i"; @t.push: "b$i" if $i % $skip; @t.append: <N2 N1>.map(* ~ $i) }; @t.append: <V2 V1>.map(* ~ $i); @t.append: <L2 L1>.map(* ~ $i) if $i == $last }; @t }
 sub traced($n, $stop, $skip) { my @t; for 1 .. $n -> $i { last if $i > $stop; @t.push: "a$i"; ENTER { @t.push: "E1$i" }; LAST { @t.push: "L1$i" }; FIRST { @t.push: "F1$i" }; LEAVE { @t.push: "V1$i" }; next if $i %% $skip; @t.push: "b$i"; LAST { @t.push: "L2$i" }; NEXT { @t.push: "N1$i" }; FIRST { @t.push: "F2$i" }; LEAVE { @t.push: "V2$i" }; ENTER { @t.push: "E2$i" }; NEXT { @t.push: "N2$i" } }; @t }
-my @traces = triples-of((0 .. 5).list, (0 .. 5).list, (2, 3).list, :n(30)).map({ (trace(|$_.list), traced(|$_.list)).item }).List;
+my @traces = triples-of((0 .. 5).list, (0 .. 5).list, (2, 3).list, :n(72)).map({ (trace(|$_.list), traced(|$_.list)).item }).List;
 law 'two phasers of each kind in a for with next and last fire in this order, NEXT before LEAVE', @traces, -> $want, $got { alike($got, $want) };
 sub without($kind, @t) { @t.grep(*.substr(0, 1) ne $kind).map({ .starts-with('L') ?? 'L' ~ .substr(2) !! $_ }).List }
 law 'the same but for the order of NEXT and LEAVE and that of two LASTs', @traces, -> $want, $got { ('NEXT aside' => alike(without('N', $got), without('N', $want)), 'LEAVE aside' => alike(without('V', $got), without('V', $want))) };

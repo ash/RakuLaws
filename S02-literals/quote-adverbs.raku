@@ -35,7 +35,7 @@ law 'with :b, k backslashes before a sigil or brace leave half of them, and an o
     each-is(@p, @w) };
 my @unknown = 'd', 'g' .. 'm', 'p', 's', 'u' .. 'w', 'y', 'z', 'A' .. 'M', 'O' .. 'W', 'Y', 'Z';
 law 'with :b, a backslash before any other letter is refused', @unknown.flat.List, -> $c { throws-a({ EVAL "Q:b[\\$c]" }, X::Backslash::UnrecognizedSequence) };
-law 'spaces may stand between the q, its adverbs and the delimiter', pairs-of(words-domain(:n(20)), (' ', '  ', "\t", "\n").List, :n(40)), -> $w, $g {
+law 'spaces may stand between the q, its adverbs and the delimiter', (|(('foo', ' '),), |pairs-of(words-domain(:n(20)), (' ', '  ', "\t", "\n").List, :n(40))).List, -> $w, $g {
     each-is(("q{$g}:w$g/\$$w $w/", "q{$g}:w /\$$w $w/", "qq{$g}:w{$g}[$w $w]", "Q{$g}:s{$g}:a[\$x \@a[] \%h<a>]", "q{$g}:words [$w b]"), (("\$$w", $w), ("\$$w", $w), ($w, $w), 'XX 1 2 3 %h<a>', ($w, 'b'))) };
 
 # ---- quotes inside quotes ----
@@ -62,11 +62,11 @@ law 'one value inside « » or qqww is a List of its words, or the one word, but
 law 'quotes inside « »: single ones do not interpolate, double ones do, and both keep the words together', @word-lists, -> $l { my $v = $l.join(' ');
     ("'\$v'" => alike(« a '$v' b », ('a', '$v', 'b')), 'mixed' => alike(« '$v' "$v" 'x y' z », ('$v', val($v), 'x y', 'z')), 'alone' => alike(« "$v" », val($v)),
      'among words' => alike(« a "$v" $v m '$v' z », ('a', val($v), |$v.words.map({ val($_) }), 'm', '$v', 'z'))) };
-law 'a space beside a block or a value separates the words', pairs-of(words-domain(:n(20)), (0 .. 99).list, :n(60)), -> $w, $n { my $v = $w;
+law 'a space beside a block or a value separates the words', (|(('see', 2),), |pairs-of(words-domain(:n(20)), (0 .. 99).list, :n(60))).List, -> $w, $n { my $v = $w;
     ('both sides' => alike(«1 see{$n}it 3», (<1>, 'see', val(~$n), 'it', <3>)), 'before' => alike(« $v {$n}», ($w, val(~$n))), 'after' => alike(«{$n} $v », (val(~$n), $w))) };
-law 'comments inside « » and << >> are skipped', pairs-of(words-domain(:n(20)), words-domain(:n(20)), :n(40)), -> $v, $w { my $want = "$v $w";
+law 'comments inside « » and << >> are skipped', (|(('one', 'two'),), |pairs-of(words-domain(:n(20)), words-domain(:n(20)), :n(40))).List, -> $v, $w { my $want = "$v $w";
     each-is(("« $v #`[[[comment]]] $w ».join(' ')", "« $v #`«com ment» $w ».join(' ')", "<< $v #`<<comment>> $w >>.join(' ')", "« $v #comment $w\n $w ».join(' ')", "<< $v #comment $w\n $w >>.join(' ')", "« $v #`(a\nb) $w ».join(' ')"), $want xx 6) };
-law 'a colon pair inside « » and << >> is a Pair among the words', pairs-of(words-domain(:n(20)).grep(* ne 'D' | 'U').List, (0 .. 99).list, :n(40)), -> $k, $n {
+law 'a colon pair inside « » and << >> is a Pair among the words', (|(('p', 1), ('def', 1)), |pairs-of(words-domain(:n(20)).grep(* ne 'D' | 'U').List, (0 .. 99).list, :n(40))).List, -> $k, $n {
     each-is(("<<:{$k}($n)>>.List", "<<:{$k}($n) junk>>", "<<:$k>>.List", "<<a :!$k>>", "<<:{$k}<moose>>>.List", "«:{$k}($n) :$k»"),
         (($k => $n,), ($k => $n, 'junk'), ($k => True,), ('a', $k => False), ($k => 'moose',), ($k => $n, $k => True))) };
 law 'a colon pair inside « » may have the key D or U, with a value, as anywhere', <D U>, -> $k { my $p = EVAL(":{$k}(1)"); alike($p, $k => 1) && alike(EVAL("<<:{$k}(1) junk>>"), ($p, 'junk')) };
@@ -74,7 +74,7 @@ law 'a colon pair inside « » may have the key D or U, with a value, as anywher
 # ---- which characters are quotes ----
 my @curly = ('‘', '’'), ('‚', '’'), ('’', '’'), ('‚', '‘'), ('’', '‘'), ('“', '”'), ('„', '”'), ('”', '”'), ('„', '“'), ('”', '“'), ('｢', '｣');
 my @marks = <‘ ’ ‚ “ ” „ ' " a b>;
-law 'a curly quote ends at its own partner; ASCII quotes and those of other kinds are text inside', pairs-of(@curly, lists-of(@marks, :n(40)), :n(120)), -> $q, $l { my $mine = $q[0] eq any(<‘ ’ ‚>) ?? <‘ ’ ‚> !! <“ ” „>; my $s = 'x' ~ $l.grep({ $_ ne $mine.any }).join ~ 'x';
+law 'a curly quote ends at its own partner; ASCII quotes and those of other kinds are text inside', (|(|@curly.map({ ($_, ("'", '"', "'", '"')) })), |pairs-of(@curly, lists-of(@marks, :n(40)), :n(120))).List, -> $q, $l { my $mine = $q[0] eq any(<‘ ’ ‚>) ?? <‘ ’ ‚> !! <“ ” „>; my $s = 'x' ~ $l.grep({ $_ ne $mine.any }).join ~ 'x';
     str-is(EVAL("$q[0]$s$q[1]"), $s) };
 law 'a curly quote is not closed by an ASCII one', pairs-of(@curly, <' ">, :n(40)), -> $q, $ascii { throws-a({ EVAL("$q[0]phooey$ascii") }, X::Comp) };
 law 'qww takes words in any of these quotes as one word', rows((@curly X words-domain(:n(8))).map(*.List).List, 11), -> $row {

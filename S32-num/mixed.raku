@@ -9,9 +9,9 @@ my @ops  = <+ - * />;
 my %op   = '+' => &infix:<+>, '-' => &infix:<->, '*' => &infix:<*>, '/' => &infix:</>, '%' => &infix:<%>, '**' => &infix:<**>;
 my $tiny = FatRat.new(1, 2 ** 128);
 my @int  = (0, 1, -1, 2, 5, -7, 42, 61731, 2 ** 70).List;
-my @rat  = (1/2, 2/3, -1/4, 4/5, 2/7, 65/8, 424/61731, 832/61733, 833/123462, 61731/832, 7/2, 0.0, 3.0).List;
+my @rat  = (1/2, 2/3, -1/4, 4/5, 2/7, 65/8, 424/61731, 832/61733, 833/123462, 61731/832, 7/2, 0.0, 3.0, 1/4, 3/4, 5/4, 832/61731, 61731/61733, 61733/61731).List;
 my @ratstr = (< 42/17>, <.5>, < -5/4>).List;
-my @fat  = (FatRat.new(1, 4), FatRat.new(-1, 4), FatRat.new(2, 7), FatRat.new(65, 8 * 10 ** 100), FatRat.new(1, 2 ** 256), FatRat.new(-4, 5), FatRat.new(10 ** 40, 3), 1 + $tiny, 0.0.FatRat,
+my @fat  = (FatRat.new(1, 4), FatRat.new(-1, 4), FatRat.new(2, 7), FatRat.new(65, 8 * 10 ** 100), FatRat.new(1, 2 ** 256), FatRat.new(-4, 5), FatRat.new(10 ** 40, 3), 1 + $tiny, 0.0.FatRat, FatRat.new(2, 3), FatRat.new(4, 1),
             |(^8).map({ FatRat.new(rnd(2001) - 1000, 1 + rnd(60)) })).List;
 my @small-int = (0, 1, -1, 2, 5, -7, 42, 61731).List;
 my @small = (|@rat, |@ratstr, |(^12).map({ (rnd(2001) - 1000) / (1 + rnd(60)) })).List;
@@ -47,7 +47,7 @@ law 'a Rat to a large power is the true value, never NaN', ((1.015, 200), (1.1, 
 
 # With a Num or a Complex.
 my @num  = (3.5e0, 6.6e0, 2e0, -0.75e0, 0e0, 1e-3).List;
-my @z    = (3.5+1i, 6.6+1i, 2i, -1i, 1+0i, 0i, 2+3i, 2-3i, -2+3i, -2-3i, cis(1.1), cis(3.1), 35.unpolar(0.8), 40.unpolar(3.7), |complexes(:n(10))).List;
+my @z    = (3.5+1i, 6.6+1i, 2i, -1i, 1i, -2i, -1+0i, 2+0i, -2+0i, cis(5.1), 1+0i, 0i, 2+3i, 2-3i, -2+3i, -2-3i, cis(1.1), cis(3.1), 35.unpolar(0.8), 40.unpolar(3.7), |complexes(:n(10))).List;
 my @real = (|@rat, |@ratstr, |@fat.head(6), |@num, 0, 1, 2, 5, -7).List;
 law 'a Rat or FatRat with a Num is a Num, the same as of two Nums', meetings(@ops, (|@rat, |@ratstr, |@fat), @num), -> $op, $a, $b { my $r = %op{$op}($a, $b);
     ('type' => $r.WHAT === Num, 'value' => near($r, %op{$op}($a.Num, $b.Num))) };
@@ -70,22 +70,22 @@ law 'an allomorph compares by its number',       (@ratstr X (5, 0.5, -1, 42/17, 
     ('cmp' => ($s cmp $x) === ($v < $x ?? Less !! $v > $x ?? More !! Same), 'reversed' => ($x cmp $s) === ($v < $x ?? More !! $v > $x ?? Less !! Same), '<' => ($s < $x) === ($v < $x)) };
 
 # One more and one less.
-law '++ and -- on a Rat or FatRat: one more or less, before or after, of the same type', (|@fat, |@rat, FatRat.new(-15, 8), -15/8).List, -> $x { my ($n, $d) = nd($x);
+law '++ and -- on a Rat or FatRat: one more or less, before or after, of the same type', (|@fat, |@rat, FatRat.new(-15, 8), -15/8, 5/2, 3/2, FatRat.new(5, 2)).List, -> $x { my ($n, $d) = nd($x);
     my sub is-it($v, $k) { $v.WHAT === $x.WHAT && $v.nude eqv ($n + $k * $d, $d) }; my ($a, $b, $c, $e) = $x xx 4; my ($ra, $rb, $rc, $re) = ++$a, $b++, --$c, $e--;
     ('++a' => is-it($ra, 1) && is-it($a, 1), 'a++' => is-it($rb, 0) && is-it($b, 1), '--a' => is-it($rc, -1) && is-it($c, -1), 'a--' => is-it($re, 0) && is-it($e, -1)) };
 law '+= starts from the type object, and from nothing', (0.1, 0.25, 1/3).list, -> $x { my Rat $a; my FatRat $b; $a += $x for ^12; $b += $x.FatRat for ^12; my $c += $x; my $e += $x.FatRat;
     ('Rat' => $a == 12 * $x && $a ~~ Rat, 'FatRat' => $b == 12 * $x && $b ~~ FatRat, 'Any' => $c.WHAT === Rat && $e.WHAT === FatRat) };
 law 'negation keeps the type and negates the numerator', (|@fat, |@rat).List, -> $x { (-$x).WHAT === $x.WHAT && alike((-$x).nude.List, (-$x.numerator, $x.denominator)) };
-law 'a Rat or FatRat to a whole power is the product that many times', ((|@rat.head(8), |@fat.head(4)).list X (0 .. 5)).map(*.List).List, -> $x, $k { my $r = $x ** $k; my $want = [*] FatRat.new(1, 1), |($x.FatRat xx $k);
+law 'a Rat or FatRat to a whole power is the product that many times', ((|@rat.head(8), |@fat.head(4), FatRat.new(2, 3)).list X (0 .. 5)).map(*.List).List, -> $x, $k { my $r = $x ** $k; my $want = [*] FatRat.new(1, 1), |($x.FatRat xx $k);
     ('value' => equal($r, $want), 'type' => $r.WHAT === $x.WHAT || $want.denominator >= 2 ** 64) };
 law 'to a negative power it is the inverse, and to a broken one a Num', ((2/3, 10.0, 9.0, 3, 10, -7/2).list X (1 .. 4)).map(*.List).List, -> $x, $k { my ($n, $d) = nd($x ** $k);
     ('value' => alike(($x ** -$k).nude.List, reduced($d, $n)), 'type' => ($x ** -$k).WHAT === Rat, 'Num' => $x < 0 || ($x ** ($k + 0.5)).WHAT === Num) };
 
 # Making and converting.
-law 'Rat.new and FatRat.new reduce, and the casts of Int, Rat and Num give the type', pairs-of((|(-40 .. 40), 1451234131, -32).list, (|(1 .. 40), 60, 33).list), -> $n, $d { my $want = reduced($n, $d); my @all = Rat.new($n, $d), Rat.new(-$n, -$d), ($n / $d).Rat, FatRat.new($n, $d), ($n / $d).FatRat, FatRat.new(-$n, -$d);
+law 'Rat.new and FatRat.new reduce, and the casts of Int, Rat and Num give the type', (|pairs-of((|(-40 .. 40), 1451234131, -32).list, (|(1 .. 40), 60, 33).list), (-1, 7), (32, 33), (2, 4), (39, 33), (0, 33), (1451234131, 60), (9, 33), (1, 3), (1, 1)).List, -> $n, $d { my $want = reduced($n, $d); my @all = Rat.new($n, $d), Rat.new(-$n, -$d), ($n / $d).Rat, FatRat.new($n, $d), ($n / $d).FatRat, FatRat.new(-$n, -$d);
     ('nude' => so(@all.map({ .nude.List eqv $want }).all), 'types' => alike(@all.map(*.^name).List, <Rat Rat Rat FatRat FatRat FatRat>), 'Int' => $n.Rat.WHAT === Rat && $n.FatRat.WHAT === FatRat && $n.Rat == $n == $n.FatRat,
      'Num' => $n.Num.Rat.WHAT === Rat && $n.Num.FatRat.WHAT === FatRat && $n.Num.Rat == $n == $n.Num.FatRat) };
-law 'norm gives the reduced rational',           (|@fat, |@rat, 2/3 + 1/3, FatRat.new(2, 3) + 1/3, 241025348275725.3352).List, -> $x { my $r = quietly $x.norm; $r.WHAT === $x.WHAT && alike($r.nude.List, reduced(|$x.nude)) };
+law 'norm gives the reduced rational',           (|@fat, |@rat, 2/3 + 1/3, FatRat.new(2, 3) + 1/3, 241025348275725.3352, Rat.new(9, 33)).List, -> $x { my $r = quietly $x.norm; ($x !~~ Rat || $x.Rat.norm.nude eqv $x.nude) && $r.WHAT === $x.WHAT && alike($r.nude.List, reduced(|$x.nude)) };
 # The first convergent of its continued fraction within epsilon is a simple Rat for a Num; what comes back is no less simple
 # (give or take one: the Num 1e-3 is 1/999 by this rule, and Rakudo says 1/1000).
 sub convergent($x, $eps) { my $exact = FatRat.new(($x * 2e0 ** 60).Int, 2 ** 60); my ($p0, $q0, $p, $q) = 0, 1, 1, 0; my $rest = $exact;
@@ -107,7 +107,15 @@ law 'a unit fraction of nines is written without zeros at the end', (5 .. 30).li
 
 # As an index, and as a key.
 law 'an index that is a Rat or FatRat is cut to its whole part', (0 .. 23).list, -> $k { my $want = <a b c d e f g h>[$k div 3]; ('Rat' => same-str(<a b c d e f g h>[$k / 3], $want), 'FatRat' => same-str(<a b c d e f g h>[FatRat.new($k, 3)], $want)) };
-law 'equal rationals have one WHICH, and unique keeps one of them', pairs-of((|@rat, 1.0, 4/2).list, (|@rat, 1/2).list), -> $a, $b { my $x = $a + $b; my $y = Rat.new(|reduced($a.numerator * $b.denominator + $b.numerator * $a.denominator, $a.denominator * $b.denominator));
-    ('Rat' => same-str($x.WHICH.Str, $y.WHICH.Str) && $x === $y, 'FatRat' => same-str(($a.FatRat + $b).WHICH.Str, $y.FatRat.WHICH.Str), 'unique' => equal(($x, $y).unique.elems, 1) && equal(($a.FatRat + $b, $y.FatRat).unique.elems, 1), 'types differ' => equal(($x, $y.FatRat).unique.elems, 2)) };
+law 'equal rationals have one WHICH, and unique keeps one of them', (|pairs-of((|@rat, 1.0, 4/2).list, (|@rat, 1/2).list), (0.0, 1/2), (0.0, 16/5)).List, -> $a, $b { my $x = $a + $b; my $y = Rat.new(|reduced($a.numerator * $b.denominator + $b.numerator * $a.denominator, $a.denominator * $b.denominator));
+    ('Rat' => same-str($x.WHICH.Str, $y.WHICH.Str) && $x === $y && $x eqv $y, 'FatRat' => same-str(($a.FatRat + $b).WHICH.Str, $y.FatRat.WHICH.Str) && ($a.FatRat + $b) === $y.FatRat && ($a.FatRat + $b) eqv $y.FatRat, 'unique' => equal(($x, $y).unique.elems, 1) && equal(($a.FatRat + $b, $y.FatRat).unique.elems, 1), 'types differ' => equal(($x, $y.FatRat).unique.elems, 2)) };
+
+# Classes of rationals, and what nothing turns into.
+class Mine does Rational[Int, Int] { }
+class Below is Mine { }
+law 'a subclass of a class that does Rational makes its own kind, reduced', ((42, 31337), (2, 4), (-3, 9), (0, 5)).list, -> $n, $d { my $x = Below.new($n, $d); ('type' => $x.WHAT === Below && $x ~~ Mine && $x ~~ Rational, 'nude' => alike($x.nude.List, reduced($n, $d))) };
+law 'Rational is found among the roles of a rational, and the list of them ends', (42.2, Rat, FatRat, FatRat.new(1, 3)).list, -> $x { my $r = $x.^roles.grep(Rational).head; $r ~~ Rational && $r.^name.starts-with('Rational') };
+law 'Nil as a Rat or FatRat is the zero of that type', (Rat, FatRat).list, -> $T { my $x = quietly Nil."{$T.^name}"(); $x.WHAT === $T && $x.defined && alike($x.nude.List, (0, 1)) };
+law 'dividing by a Rat zero blames the division asked for, with its own numerator reduced to a sign', (42, 7, -3, 1/2).list, -> $x { my $e = exception-of({ ~($x / (.1 + .2 - .3)) }); $e ~~ X::Numeric::DivideByZero && $e.numerator == $x.sign };
 
 done-laws;

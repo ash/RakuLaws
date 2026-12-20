@@ -7,8 +7,8 @@ my @dims = (1 .. 4).list;
 my @in3  = (0 .. 3).list;
 
 # A shaped array is a map from index tuples to cells. Each run is a shape and a list of operations, tried on both.
-my @runs = (^100).map({ my ($r, $c) = 1 + rnd(3), 1 + rnd(3);
-    ($r, $c, (^(1 + rnd(12))).map({ (one-of(<store assign at delete bind>), rnd($r), rnd($c), 1 + rnd(99)) }).eager.List) }).List;
+my @runs = (|((1, 3, (('store', 0, 0, 1), ('delete', 0, 0, 1), ('at', 0, 2, 60))),), |(^100).map({ my ($r, $c) = 1 + rnd(3), 1 + rnd(3);
+    ($r, $c, (^(1 + rnd(12))).map({ (one-of(<store assign at delete bind>), rnd($r), rnd($c), 1 + rnd(99)) }).eager.List) })).List;
 law 'a run of writes, deletes and binds leaves the cells a hash would hold', @runs, -> $r, $c, $ops { my @a[$r; $c]; my %m;
     for $ops.list -> ($op, $i, $j, $v) {
         given $op {

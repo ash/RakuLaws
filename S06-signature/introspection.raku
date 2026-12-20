@@ -54,7 +54,8 @@ law 'named_names are all the names an argument may be given by', (1 .. 4).list, 
     same-str($p.named_names.sort.join(' '), @n.join(' ')) && same-str($p.name, '$v') };
 law 'type_captures names the captured type', <T U Some-Type>, -> $t {
     my $p = EVAL(":(::$t \$x)").params[0];
-    same-str($p.type_captures.join(' '), $t) };
+    my $q = EVAL("sub (::$t \$x, $t \$y) \{ }").signature.params[0];
+    same-str($p.type_captures.join(' '), $t) && same-str($q.type_captures.join(' '), $t) };
 law 'what stands after ;; takes no part in multi dispatch', (^5).list, -> $k {
     my @all = <$a $b $c $d>;
     my $s = EVAL ':(' ~ @all.head($k).join(', ') ~ ';; ' ~ @all.skip($k).join(', ') ~ ')';

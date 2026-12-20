@@ -87,4 +87,26 @@ law 'a path walked by a recursive routine, one raw parameter for each step', @lo
 law 'push and unshift make an array of an undefined scalar and of a missing element', int-lists(:n(40)).grep(*.elems).List, -> $l { my ($s, $t, $u, $v); my (@a, @b); my (%h, %g); push $s, |$l; unshift $t, |$l; $u.push(|$l); $v.unshift(|$l); push @a[2], |$l; unshift @b[0], |$l; push %h<k>, |$l; unshift %g<k>, |$l; my @want = $l.list;
     ('push $s' => $s.WHAT === Array && alike($s, @want), 'unshift $s' => $t.WHAT === Array && alike($t, @want), '.push' => alike($u, @want), '.unshift' => alike($v, @want), '@a[2]' => @a[2].WHAT === Array && alike(@a[2], @want) && equal(@a.elems, 3), '@b[0]' => alike(@b[0], @want), '%h<k>' => %h<k>.WHAT === Array && alike(%h<k>, @want), '%g<k>' => alike(%g<k>, @want)) };
 
+# ---- the programs of Roast, with the variable as it is afterwards ----
+
+sub got($program) { my Mu $r; my $e = exception-of({ $r = EVAL $program }); $e.defined ?? "died: $e.^name()" !! $r }
+law '++ on a variable, on an element and on what an array constructor holds', (
+    ('my $foo = 0; $foo++; $foo', 1), ('my $foo = [0]; $foo[0]++; $foo[0]', 1), ('my $foo = [[0],]; $foo[0][0]++; $foo[0][0]', 1), ('my @foo = $[0]; @foo[0][0]++; @foo[0][0]', 1), ('my $a; $a := ++[$[0]][0][0]; $a', 1),
+    ('my $foo = { a => [0] }; $foo<a>[0]++; $foo<a>[0]', 1), ('my %foo = (a => [0]); %foo<a>[0]++; %foo<a>[0]', 1)), -> $program, $want { same(got($program), $want) };
+law 'reading what is not there gives nothing and makes nothing, however deep', ('$v<key>', '$v<key2><a><b><c><d><e>', '$v<key2><a><b><c><d><e><f>', '$v[42]', '$v[1][2][3][4][5]', '$v[1][2][3][4][5][6]', '$v<a>[3]<b>'), -> $read {
+    my ($value, $variable) = |got("my \$v; my \$e = $read; (\$e, \$v)");
+    ('the value' => $value === Any, 'the variable' => $variable === Any, 'in a hash' => equal(got('my %h; ' ~ $read.subst('$v', '%h<z>') ~ '; %h.elems'), 0), 'in an array' => equal(got('my @a; my $e = ' ~ $read.subst('$v', '@a[3]') ~ '; @a.elems'), 0)) };
+law 'a hash after its key was mentioned does not have it', [1], -> $ { my %h; my $seen = %h<a>; (%h<a>:!exists) === True && equal(%h.elems, 0) && !$seen.defined };
+law 'after an assignment to a missing element: the kind of the variable, and the value', (('$v<key> = 23', '$v<key>', Hash, 23), ('$v[42] = 23', '$v[42]', Array, 23), ('$v<key>[42] = 17', '$v<key>[42]', Hash, 17), ('$v<key><innerkey> = 17', '$v<key><innerkey>', Hash, 17), ('$v[42][23] = 17', '$v[42][23]', Array, 17), ('$v[42]<key> = 17', '$v[42]<key>', Array, 17)), -> $write, $read, $kind, $want {
+    my ($undefined, $now, $value, $elems) = |got("my \$v; my \$u = \$v === Any; $write; (\$u, \$v, $read, \$v.elems)");
+    ('undefined before' => $undefined === True, 'kind' => $now.WHAT === $kind, 'value' => same($value, $want), 'elems' => equal($elems, $kind === Array ?? 43 !! 1)) };
+law 'push and unshift to nothing: the text of what is made', (
+    ('my $a; push $a, 1,2,3; ~$a', '1 2 3'), ('my $a; unshift $a, 1,2,3; ~$a', '1 2 3'), ('my @a; push @a[2], 1,2,3; ~@a', '  1 2 3'), ('my %h; push %h<key>, 1,2,3; ~%h', "key\t1 2 3")), -> $program, $want { quietly same-str(~got($program), $want) };
+law 'binding to an element that is not there lives and gives nothing yet', ('$v<key>', '$v<key2><a><b><c><d><e><f>', '$v[42]', '$v[1][2][3][4][5][6]'), -> $path { got("my \$v; my \$e := $path; \$e === Any") === True };
+law 'and makes everything before it: Roast asks for this, and marks it todo for Rakudo', (('$v<key>', '$v', Hash), ('$v<key2><a><b><c><d><e><f>', '$v<key2><a><b><c><d><e>', Hash), ('$v[42]', '$v', Array), ('$v[1][2][3][4][5][6]', '$v[1][2][3][4][5]', Array)), -> $path, $before, $kind { got("my \$v; my \$e := $path; $before ~~ $kind.^name()") === True };
+law 'a sub of a package that is not there may be named but not called', [1], -> $ { ('named' => got('&New::Package::foo; 5') === 5, 'called' => throws-a({ EVAL '&New::Package::foo()' })) };
+
+law 'the same with a semicolon in an array and in a hash', [1], -> $ { my @array; my %hash; @array[42;23] = 17; %hash{'key';'innerkey'} = 17;
+    ('array' => same(@array[42][23], 17) && equal(@array.elems, 43) && equal(@array[42].elems, 24), 'hash' => same(%hash<key><innerkey>, 17) && alike(%hash, { key => { innerkey => 17 } })) };
+
 done-laws;

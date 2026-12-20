@@ -1,0 +1,54 @@
+S04-exceptions/control_across_runloop.t
+  15: S04-exceptions/control-flow.raku#1
+
+S04-exceptions/exceptions-alternatives.t
+  41,47,56: S04-exceptions/cases.raku#11
+
+S04-exceptions/fail-6e.t
+  14,21,22: S04-exceptions/six-e.raku#1
+
+S04-exceptions/fail.t
+  11: S04-exceptions/fail.raku#8
+  21,22,33,34: S04-exceptions/cases.raku#8
+  40,43,50,51: S04-exceptions/cases.raku#6
+  58,59: S04-exceptions/fail.raku#26
+  65,66,72: S04-exceptions/cases.raku#5
+  77,78,79: S04-exceptions/cases.raku#7
+  80: S04-exceptions/fail.raku#27
+  81: S04-exceptions/cases.raku#7
+  82,83: S04-exceptions/fail.raku#27
+  84: S04-exceptions/cases.raku#7
+  85: S04-exceptions/fail.raku#27
+  86: S04-exceptions/cases.raku#7
+  87: S04-exceptions/fail.raku#27
+  88: S04-exceptions/cases.raku#7
+  106: S04-exceptions/fail.raku#19
+  133: S04-exceptions/cases.raku#1
+  143,144,145: S04-exceptions/fail.raku#16
+  149: S04-exceptions/cases.raku#3
+  157,159: S04-exceptions/fail.raku#15
+  169: S04-exceptions/fail.raku#29
+  172: S04-exceptions/fail.raku#12
+  176: S04-exceptions/cases.raku#10
+  182: S04-exceptions/cases.raku#4
+  188: S04-exceptions/cases.raku#2
+  196,197: S04-exceptions/cases.raku#4
+
+S04-exceptions/pending.t
+  14: S04-exceptions/fail.raku#20
+  16,17: S04-exceptions/pending.raku#1
+  20: S04-exceptions/cases.raku#9
+  30: S04-exceptions/fail.raku#14
+  31: S04-exceptions/fail.raku#28
+  33: S04-exceptions/pending.raku#2
+  36: S04-exceptions/fail.raku#9
+  37: S04-exceptions/fail.raku#30
+  38,40: S04-exceptions/fail.raku#9
+  41: S04-exceptions/fail.raku#26
+  42: S04-exceptions/fail.raku#9
+  46,47,48: S04-exceptions/cases.raku#9
+  50: S04-exceptions/pending.raku#2
+  54: S04-exceptions/cases.raku#9
+  71: S04-exceptions/pending.raku#3
+  74: S04-exceptions/cases.raku#9
+  82: S04-exceptions/pending.raku#4

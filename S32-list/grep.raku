@@ -5,7 +5,7 @@ use Test::Laws;
 my @lists = int-lists(:n(200));
 my @two   = pairs-of(@lists, @lists);
 my @words = lists-of(words-domain(:n(40)).eager.List, :n(120));
-my @lk    = pairs-of(@lists, (-5 .. 5).list);
+my @lk    = (|(((0, 1, 2), 1), ((0, 1, 2), 0), ((0, 1, 2), 3)), |pairs-of(@lists, (-5 .. 5).list)).List;
 
 law 'everything grep keeps passes, and nothing it drops does', @lists, -> @a {
     so @a.grep(* > 0).all > 0 and equal(@a.grep(* > 0).elems + @a.grep(* <= 0).elems, @a.elems) };
@@ -77,10 +77,10 @@ law 'last in a test ends the grep, next leaves the element out', pairs-of(@lists
 law 'last ends the grep of a list without an end', (0 .. 20).list, -> $n { alike((^Inf).grep({ last if $_ > $n; True }).eager.List, (0 .. $n).List) && alike((1 .. *).grep({ last if $_ > $n; $_ %% 2 }, :k).List, (1 .. $n).grep(* %% 2, :k).List) };
 law 'redo in a test asks again about the same element', pairs-of(@lists, (1 .. 4).list, :n(120)), -> @a, $times { my $asked = 0; my $again = 0;
     my @got = @a.grep({ $asked++; if $_ > 0 { if ++$again < $times { redo } else { $again = 0 } }; $_ != 1 }); alike(@got, @a.grep(* != 1).Array) && equal($asked, @a.elems + ($times - 1) * @a.grep(* > 0)) };
-law 'grep with True or False as the matcher is refused: it was an expression', triples-of(@lists.grep(*.elems).list, (True, False).list, @shapes.map(*[0]).List, :n(60)), -> @a, $bool, $c {
+law 'grep with True or False as the matcher is refused: it was an expression', (|(|((True, False) X @shapes.map(*[0])).map({ ((1, 2, 3), |$_) })), |triples-of(@lists.grep(*.elems).list, (True, False).list, @shapes.map(*[0]).List, :n(60))).List, -> @a, $bool, $c {
     ('method' => throws-a({ @a.grep($bool, |$c) }, X::Match::Bool), 'sub' => throws-a({ grep($bool, @a, |$c) }, X::Match::Bool), 'sub of a list' => throws-a({ grep($bool, |@a, |$c) }, X::Match::Bool)) };
 law 'a false :v is refused',                     @lists, -> @a { throws-a({ @a.grep(Int, :!v) }) };
-law 'an adverb grep does not have is refused, and named', pairs-of((|@lists.head(20), List, (1, 2)).List, <asdfblargs x kk end>, :n(40)), -> $l, $name { my $e = exception-of({ $l.grep(Mu, |{ $name => True }) });
+law 'an adverb grep does not have is refused, and named', (|(((1, 2, 3, 4, 5, 6, 7, 8, 9, 10), 'asdfblargs'), (List, 'asdfblargs')), |pairs-of((|@lists.head(20), List, (1, 2)).List, <asdfblargs x kk end>, :n(40))).List, -> $l, $name { my $e = exception-of({ $l.grep(Mu, |{ $name => True }) });
     $e ~~ X::Adverb && $e.unexpected.contains($name) || Mismatch.new(got => ($e ?? $e.^name !! Nil), want => X::Adverb) };
 law 'a grep is true when it gives something, whatever it gives', @lk, -> @a, $k { ('value' => ?@a.grep($k) === ?(@a.first({ $_ == $k }, :k).defined), 'block' => ?@a.grep({ $_ == $k }) === ?@a.grep({ $_ == $k }).elems, 'strings' => ?<0 1 2>.grep($k) === (0 <= $k <= 2)) };
 law 'a test that gives a junction counts by its truth', lists-of(((0, 0), (0, 1), (1, 1), (1, 0), (0, 0, 1), ()).list, :n(80)), -> @l {

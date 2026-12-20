@@ -57,4 +57,9 @@ law 'a string is true unless empty; a list or hash, unless it has no elements', 
     same(?('0' x $n), $n > 0) && same(?@l, $n > 0) && same(?%h, $n > 0) && same(?@l.List, $n > 0) && same(?(' ' x $n), $n > 0) };
 law 'S& keeps both sides, as & does',        @vv, -> $a, $b { same(?($a S& $b), ?($a & $b)) };
 
+law 'a match against matchers joined by S& asks them from left to right, up to the first that fails', (2, 3, 4).map({ |((True, False) xx $_).reduce({ ($^a.list X $^b.list).map({ .flat.List }).List }) }).List, -> $l { my @ran; my &of = -> $i { -> $x { @ran.push($i); $l[$i] } };
+    my ($a, $b, $c, $d) = of(0), of(1), of(2), of(3); my $m = do given $l.elems { when 2 { $a S& $b }; when 3 { $a S& $b S& $c }; when 4 { $a S& $b S& $c S& $d } }; my $r = ?('a' ~~ $m);
+    ('answer' => $r === so($l.all), 'who ran' => alike(@ran.List, (0 .. ($l.first(!*, :k) // $l.end)).List)) };
+law 'a value before the S& that does not match leaves the block after it alone', <a b c>, -> $s { my $ran = 0; my $r = ?($s ~~ 'b' S& { $ran++; True }); $r === ($s eq 'b') && $ran == ($s eq 'b' ?? 1 !! 0) };
+
 done-laws;

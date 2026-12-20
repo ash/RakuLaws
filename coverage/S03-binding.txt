@@ -1,0 +1,61 @@
+S03-binding/arrays.t
+  16,23,26: S03-binding/binding.raku#37
+  35,40,41,45,46,55,60,61,65,66,75,81,82,86,87: S03-binding/ties.raku#1,#2,#3,#4
+  98,99,110,111,122,123,134,135: S03-binding/ties.raku#6
+  143,145,148,149: S03-binding/binding.raku#38
+  159,164,165,169,170: S03-binding/ties.raku#1,#2,#3,#4
+  180,185,186,187: S03-binding/ties.raku#5
+  197,202,203,204: S03-binding/binding.raku#37
+  215,218,219: S03-binding/ties.raku#8
+  224: S03-binding/binding.raku#43
+  230: S03-binding/binding.raku#44
+
+S03-binding/attributes.t
+  16,18,20,35,37,39: S03-binding/binding.raku#47
+  50,52,54: S03-binding/class-attributes.raku#1
+  69,71,73: S03-binding/ties.raku#12
+  87,88,89,90: S03-binding/binding.raku#46
+
+S03-binding/closure.t
+  5: S03-binding/ties.raku#13
+  12: S03-binding/read-only.raku#5
+  18,23: S03-binding/ties.raku#13
+  30,35: S03-binding/read-only.raku#5
+  43: S03-binding/ties.raku#13
+  48: S03-binding/read-only.raku#5
+
+S03-binding/hashes.t
+  15,22,25: S03-binding/binding.raku#39,#38
+  34,39,40,44,45,54,59,60,64,65,74,80,81,86,87: S03-binding/ties.raku#1,#2,#3,#4
+  98,99,111,113: S03-binding/ties.raku#7
+  122,124,127,128: S03-binding/binding.raku#39,#38
+  138,143,144,145: S03-binding/ties.raku#5
+  155,160,161,162: S03-binding/binding.raku#39
+  173,176,177: S03-binding/ties.raku#8
+
+S03-binding/nested.t
+  25,28,32,36: S03-binding/binding.raku#48
+  56,60,64,68: S03-binding/ties.raku#16
+  93,96,100,104,128,132,136,140: S03-binding/ties.raku#15,#16
+  161,164,168,172,174,178,180,200,204,208,212,214,218,220: S03-binding/ties.raku#17
+  256,260,264: S03-binding/ties.raku#18
+  286,290,294,298: S03-binding/ties.raku#19
+  318,321,325,329,333,335: S03-binding/binding.raku#48
+
+S03-binding/ro.t
+  12,14,16: S03-binding/read-only.raku#1
+  23: S03-binding/read-only.raku#3
+  33,34,35,36,37: S03-binding/read-only.raku#4
+  42,44: S03-binding/binding.raku#45
+
+S03-binding/scalars.t
+  17,20,22,25,27,30,31,33: S03-binding/binding.raku#40
+  37: S03-binding/ties.raku#14
+  53: S03-binding/ties.raku#11
+  64,65,68,80,81,84,85: S03-binding/binding.raku#49
+  96,98,100,102,104,114,116,118,119,120: S03-binding/ties.raku#9
+  129,132: S03-binding/binding.raku#50
+  139: S03-binding/binding.raku#41
+  146: S03-binding/ties.raku#10
+  154: S03-binding/binding.raku#42
+  162: S03-binding/binding.raku#40

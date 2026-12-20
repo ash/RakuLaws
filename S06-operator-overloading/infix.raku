@@ -46,7 +46,7 @@ law 'a new candidate serves its own type', @three, -> $a, $b, $c {
     ('+' => equal(($x + $y).cents, $a + $b), '*' => equal(($x * 3).cents, 3 * $a), '==' => ($x == $y) === ($a == $b), 'precedence as before' => equal(($x + $y * 2).cents, $a + 2 * $b),
      'three' => equal(($x + $y + $z).cents, $a + $b + $c)) };
 law 'and leaves the operator as it was for all others', @two, -> $a, $b {
-    ('+' => same($a + $b, infix:<+>($a, $b)) && equal($a + $b - $b, $a), '*' => equal(6 * 7, 42) && equal($a * 2, $a + $a), '==' => ($a == $b) === !($a != $b), 'strings' => equal('3' + '4', 7), 'no such' => throws-a({ money(1) * money(2) })) };
+    ('+' => same($a + $b, infix:<+>($a, $b)) && equal($a + $b - $b, $a), '*' => equal(6 * 7, 42) && equal($a * 2, $a + $a), '==' => ($a == $b) === !($a != $b), 'strings' => equal('3' + '4', 7), 'two and two' => equal(2 + 2, 4), 'no such' => throws-a({ money(1) * money(2) })) };
 law 'metaoperators use the new candidate', int-lists.grep(*.elems > 1).list, -> @l {
     my @m = @l.map({ money($_) });
     ('[+]' => equal(([+] @m).cents, @l.sum), '+=' => equal(do { my $s = @m[0]; $s += @m[0]; $s.cents }, 2 * @l[0]), 'Z+' => alike((@m Z+ @m).map(*.cents).List, @l.map(* * 2).List),
@@ -65,5 +65,16 @@ law 'an infix:<;> does not change the separator of statements', @ints.head(10), 
     my sub infix:<;>($a, $b) { $called++; 0 }
     my @a = $x; 2; 3;
     alike(@a, [$x]) && equal($called, 0) };
+
+BEGIN my $sign = '+';
+my &by-brackets = &infix:<<$sign>>;
+my &by-quotes = &infix:«$sign»;
+law 'a variable of the file in the name of an operator', (|@two.head(40), (3, 4)), -> $a, $b { equal(by-brackets($a, $b), $a + $b) && equal(by-quotes($a, $b), $a + $b) };
+my class Nothing { }
+{
+    my multi sub infix:<+>(Nothing $, Nothing $) { -1 }
+    law 'a candidate for two objects of a class: theirs is its answer, the sums of the others stay', ((2, 2, 4), (3, 4, 7), ('3', '4', 7), (0.5, 0.25, 0.75), (-1, 1, 0)), -> $a, $b, $sum {
+        ('others' => equal($a + $b, $sum), 'theirs' => equal(Nothing.new + Nothing.new, -1) && equal(Nothing + Nothing, -1)) };
+}
 
 done-laws;

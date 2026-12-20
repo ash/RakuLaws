@@ -39,7 +39,7 @@ law '.keys, .values, .kv and .pairs hold both kinds, numbers first', @around, ->
 law 'a match is eqv to another of the same, and === only to itself', @texts.grep(*.chars).eager, -> $s {
     my $a = $s ~~ / (.) /; my $b = $s ~~ / (.) /;
     ('eqv' => $a eqv $b, 'itself' => $a === $a, 'another' => !($a === $b)) };
-law 'matches at different places are not eqv', words-domain(:n(60)).grep(*.chars > 1).eager, -> $s {
+law 'matches at different places are not eqv', ('aa', |words-domain(:n(60)).grep(*.chars > 1)).List, -> $s {
     my $a = $s ~~ / ^ (.) /; my $b = $s ~~ / (.) $ /;
     !($a eqv $b) };
 law 'a match behaves as its string', @around, -> $before, $word, $after {

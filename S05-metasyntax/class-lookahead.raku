@@ -71,7 +71,7 @@ law ':m and :i reach the ranges of a class, alone and in an alternative', @marke
     (':m <[A..F]>' => alike(so($c ~~ / :m <[A..F]> /), $up), ':m (<[A..F]>|x)' => alike(so($c ~~ / :ignoremark (<[A..F]>|x) /), $up || $c eq 'x'), ':m :i (<[a..f]>|x)' => alike(so($c ~~ / :ignoremark :ignorecase (<[a..f]>|x) /), $up || $low || $b.lc eq 'x'),
      ':i (<[a..f]>|x)' => alike(so($c ~~ / :i (<[a..f]>|x) /), so($b eq $c && ($up || $low || $b.lc eq 'x'))), 'neither' => alike(so($c ~~ / (<[a..f]>|x) /), so($b eq $c && ($low || $c eq 'x')))) };
 law 'under :i a run of ranges and letters in an alternative', (^60).map({ (^(1 + rnd(3))).map({ '%' ~ (^2).map({ <a f A F 0 9 8 x X>[rnd(9)] }).join }).join }).eager, -> $s { same-str(~($s ~~ / :ignorecase ['%' (<[a..f0..9]>|x)**2]+ /), $s) };
-law 'under :m a mark in the class is nothing too', pairs-of(@marked, @marked, :n(60)), -> $c, $d { my $rx = EVAL "[rx:m/<[$d]>/, rx/<[$d]>/, rx:i:m/<[$d]>/]"; my ($b, $e) = %base{$c, $d};
+law 'under :m a mark in the class is nothing too', (('a', 'á'), ('á', 'a'), |pairs-of(@marked, @marked, :n(60))).List, -> $c, $d { my $rx = EVAL "[rx:m/<[$d]>/, rx/<[$d]>/, rx:i:m/<[$d]>/]"; my ($b, $e) = %base{$c, $d};
     (':m' => alike(so($c ~~ $rx[0]), $b eq $e), 'without' => alike(so($c ~~ $rx[1]), $c eq $d), ':i:m' => alike(so($c ~~ $rx[2]), $b.lc eq $e.lc), ':g:ignoremark' => alike(so($c ~~ m:g:ignoremark/<[á]>/), $b eq 'a')) };
 
 done-laws;

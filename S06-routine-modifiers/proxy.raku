@@ -60,7 +60,7 @@ law 'a subclass of Proxy may remember: the values assigned over, in order', int-
     my @all = 'first', |@l;
     ('value' => $h === @all.tail, 'history' => alike([|$h.VAR.history], @all.head(+@l).Array)) };
 
-law 'a sub that gives a Proxy runs once for each read and once for each assignment', small-ints(:max(9)), -> $x {
+law 'a sub that gives a Proxy runs once for each read and once for each assignment', (42, |small-ints(:max(9))), -> $x {
     my $kept = $x; my $ran = 0; my $stored = 0;
     my sub rw is rw { $ran++; return-rw Proxy.new: FETCH => method () { 100 + $kept }, STORE => method ($new) { $kept = $new - 100 } }
     my sub other is rw { $ran++; return-rw Proxy.new: FETCH => method () { 10 + $kept }, STORE => method ($new) { $kept = $new - 100 } }
@@ -70,5 +70,54 @@ law 'a sub that gives a Proxy runs once for each read and once for each assignme
     my $d = other(); @seen.push: $d, $ran; my $e = (other() = 106); @seen.push: $e, $ran, $kept;
     my $f = plain(); @seen.push: $f, $ran; my $died = throws-a({ plain() = 42 }); @seen.push: $ran, $stored;
     ('read and written' => alike(@seen, [$x + 100, 1, 123, 2, 23, 123, 3, 33, 4, 16, 5, 6, 16, 6, 7, 0]), 'not rw' => $died) };
+
+law 'a Proxy shows itself by .VAR.raku, whatever it fetches', (Int, Nil, IterationEnd, 42).map({ [$_] }).List, -> @what {
+    my Mu $value := @what[0];
+    same-str((Proxy.new: :STORE{ $^a, $^b }, :FETCH{ $value }).VAR.raku.^name, 'Str') };
+law 'the same four, written in place', <Int Nil IterationEnd 42>, -> $text {
+    use MONKEY-SEE-NO-EVAL;
+    (EVAL "(Proxy.new: :STORE\{\$^a,\$^b\}, :FETCH\{$text\}).VAR.raku") ~~ Str:D };
+law 'the history of a Proxy of one\'s own after =, ++ and a reset', small-ints(:max(9)), -> $x {
+    my class History is Proxy { has @.history }
+    my sub historize($value is copy) is raw {
+        my $proxy := History.new(FETCH => -> $ { $value }, STORE => -> $, \new { $proxy.VAR.history.push($value); $value = new })
+    }
+    my $a := historize(42);
+    my @fresh = $a.VAR.history;
+    my @seen = $a + 0;
+    $a = $x; @seen.push: $a + 0;
+    my @first = $a.VAR.history;
+    $a++; @seen.push: $a + 0;
+    my @second = $a.VAR.history;
+    $a.VAR.history = ();
+    ('values' => alike(@seen, [42, $x, $x + 1]), 'histories' => alike(@fresh, []) && alike(@first, [42]) && alike(@second, [42, $x]), 'reset' => alike($a.VAR.history, [])) };
+law 'a Proxy from a sub, bound to a name', @two, -> $a, $b {
+    my $kept = $a; my $ran = 0;
+    my sub octopus is rw { $ran++; Proxy.new: FETCH => method () { $kept }, STORE => method ($new) { $kept = $new } }
+    my $c := octopus();
+    my $was = $c + 0;
+    $c = $b;
+    equal($was, $a) && equal($kept, $b) && equal($c + 0, $b) && equal($ran, 1) };
+
+law 'a STORE that refuses, reached through an is rw sub with an argument', @two, -> $a, $b {
+    my $last = $a;
+    my sub checked($who) is rw { Proxy.new: FETCH => method () { $last }, STORE => method ($new) { die 'wrong one' unless $who eq 'fish'; $last = $new } }
+    my $e = exception-of({ checked('octopus') = $b });
+    my $kept = $last;
+    my $got = (checked('fish') = $b) + 0;
+    ('refused' => same-str($e.defined ?? $e.message !! 'lives', 'wrong one') && $kept === $a, 'taken' => equal($got, $b) && equal(checked('fish') + 0, $b),
+     'through another is rw sub' => do {
+        my $var = $a;
+        my sub lastvar is rw { $var }
+        my sub guarded($who) is rw { Proxy.new(FETCH => sub ($self) { lastvar() }, STORE => sub ($self, $new) { die 'wrong one' unless $who eq 'fish'; lastvar() = $new }) }
+        my $first = guarded('fish') + 0; my $set = (guarded('fish') = $b) + 0; my $after = guarded('fish') + 0;
+        alike([$first, $set, $after, $var], [$a, $b, $b, $b]) && throws-a({ guarded('octopus') = $a }) && equal($var, $b) }) };
+
+law 'a Proxy that puts its argument before what it gives: the assignment gives that too, the variable has what was assigned', (('PRE', 'BAR'), |pairs-of(words-domain(:n(20)), words-domain(:n(20)), :n(60))).List, -> $pre, $word {
+    my $real = 'foo';
+    my sub shown($prefix) is rw { Proxy.new(FETCH => method () { $prefix ~ lc($real) }, STORE => method ($new) { lc($real = $new) }) }
+    my $before = ~shown($pre);
+    my $answer = ~(shown($pre) = $word);
+    ('before' => same-str($before, $pre ~ 'foo'), 'assignment' => same-str($answer, $pre ~ $word.lc), 'variable' => same-str($real, $word)) };
 
 done-laws;

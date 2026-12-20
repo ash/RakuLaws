@@ -1,0 +1,28 @@
+S29-conversions/hash.t
+  14,19: S29-conversions/conversions.raku#4
+  23,24,25: S29-conversions/conversions.raku#2,#21
+  30: S29-conversions/conversions.raku#1,#21
+  34: S29-conversions/conversions.raku#3
+  39: S29-conversions/conversions.raku#4
+
+S29-conversions/ord_and_chr.t
+  128,129: S29-conversions/conversions.raku#15
+  134: S29-conversions/conversions.raku#15,#18,#7
+  137,138: S29-conversions/conversions.raku#16,#17
+  139: S29-conversions/conversions.raku#16,#17,#20
+  140: S29-conversions/conversions.raku#16
+  142,143: S29-conversions/conversions.raku#15
+  145,146: S29-conversions/conversions.raku#16,#17
+  147: S29-conversions/conversions.raku#16,#17,#20
+  148: S29-conversions/conversions.raku#16
+  150: S29-conversions/conversions.raku#16,#17,#20
+  153: S29-conversions/conversions.raku#9
+  154,155: S29-conversions/conversions.raku#15,#18,#7
+  156,157: S29-conversions/conversions.raku#8
+  159: S29-conversions/conversions.raku#11
+  161: S29-conversions/conversions.raku#22
+  162: S29-conversions/conversions.raku#15,#18,#7
+  166,167: S29-conversions/conversions.raku#19,#12
+  170: S29-conversions/conversions.raku#10,#20
+  177: S29-conversions/conversions.raku#8
+  182: S29-conversions/conversions.raku#23

@@ -30,7 +30,7 @@ law 'a format writes the sign of negative zero', (('%f', '0.000000'), ('%e', '0.
     ('sub' => same-str(sprintf($f, -0e0), "-$zero"), 'method' => same-str($f.sprintf(-0e0), "-$zero"), 'fmt' => same-str((-0e0).fmt($f), "-$zero"), 'zero' => same-str(sprintf($f, 0e0), $zero)) };
 
 # ---- Complex numbers ----
-my @part = (0e0, -0e0, 3e0, -4e0, 3.5e0, 1e100, 1e-7, Inf, -Inf, NaN).List;
+my @part = (0e0, -0e0, 3e0, -4e0, 3.5e0, 1e100, 1e-7, Inf, -Inf, NaN, -3e0, 4e0, 4.5e0).List;
 law 'a Complex is its two parts, a sign between them, and \\i after Inf or NaN', (@part X @part).map(*.List).List, -> $re, $im { my $z = Complex.new($re, $im); my $i = $im.Str; my $want = $re.Str ~ ($i.starts-with('-') ?? '' !! '+') ~ $i ~ ($im - $im == 0 ?? '' !! '\\') ~ 'i';
     ('Str' => same-str($z.Str, $want), '~' => same-str(~$z, $want), 'gist' => same-str($z.gist, $want), 'raku' => same-str($z.raku, "<$want>")) };
 law 'Complex.raku reads back as the same Complex, with the sign of each zero', (@part.head(7) X @part.head(7)).map(*.List).List, -> $re, $im { my $z = Complex.new($re, $im); my $b = EVAL($z.raku); $b ~~ Complex && $b === $z && same($b.re, $re) && same($b.im, $im) };
@@ -44,11 +44,11 @@ my @x = (|(3.25, 10.5, -3.5, 1/3, 2/3, 1/2, 16.0, 16.5, 3/2, 49/999, 98/99, 100/
 # A negative number halfway between two is left out: nothing says which way it goes (Rakudo goes up, as round does).
 law 'x.base(b, d) has d digits after the point, rounded, and no point for none', triples-of(@x, (2, 3, 8, 10, 16, 36).list, (0, 1, 2, 3, 9, 40).list), -> $x, $b, $d { my $scaled = half-up($x.numerator.abs * $b ** $d, $x.denominator); my $want = fixed($scaled, $b, $d);
     $x < 0 && ($scaled == 0 || ($x * $b ** $d * 2) %% 1 && !(($x * $b ** $d) %% 1)) || same-str($x.base($b, $d), minus($x) ~ $want) };
-law 'the digits argument with the radix as a string', triples-of((121, 42, 0, -12, 255).list, (2 .. 36).list, (0 .. 5).list), -> $n, $b, $d { same-str($n.base(~$b, $d), $n.base($b, $d)) && same-str($n.Int.base(~$b, $d), minus($n) ~ digits($n.Int.abs, $b) ~ ($d ?? '.' ~ '0' x $d !! '')) };
+law 'the digits argument with the radix as a string', (|((121, 11, 3), (121, 11, 0)), |triples-of((121, 42, 0, -12, 255).list, (2 .. 36).list, (0 .. 5).list)).List, -> $n, $b, $d { same-str($n.base(~$b, $d), $n.base($b, $d)) && same-str($n.Int.base(~$b, $d), minus($n) ~ digits($n.Int.abs, $b) ~ ($d ?? '.' ~ '0' x $d !! '')) };
 law 'Num.base(b, d): d digits, within half of the last one', triples-of((16.99999e0, 16.999e0, pi, 6.02214129e0, 16e0, 16.5e0, 0.1e0, 1.5e0).list, (2, 3, 10, 16).list, (0, 1, 3, 4, 9).list), -> $x, $b, $d { my $s = $x.base($b, $d); my $exact = FatRat.new(($x * 2e0 ** 48).Int, 2 ** 48);
     ('digits' => $d ?? equal($s.split('.')[1].chars, $d) !! !$s.contains('.'), 'value' => (number($s, $b) - $exact).abs <= FatRat.new(1, 2 * $b ** $d) * 1.000001) };
 my @ends = pairs-of((2, 10, 16, 36).list, pairs-of((1 .. 4000).list, (0 .. 4).list), :n(150)).map(-> ($b, ($n, $k)) { ($n, $b, $k) }).List;
-law 'an expansion that ends is written whole, by base(b) and base(b, *)', (|@ends, (1, 10, 2), (78125, 10, 7), (12, 16, 3), (52, 16, 1), (-56, 16, 1)).List, -> $n, $b, $k { my $x = Rat.new($n, $b ** $k); my $want = minus($n) ~ trimmed(fixed($n.abs, $b, $k));
+law 'an expansion that ends is written whole, by base(b) and base(b, *)', (|@ends, (21, 2, 1), (1, 10, 2), (78125, 10, 7), (12, 16, 3), (52, 16, 1), (-56, 16, 1)).List, -> $n, $b, $k { my $x = Rat.new($n, $b ** $k); my $want = minus($n) ~ trimmed(fixed($n.abs, $b, $k));
     ('default' => $k > 5 || same-str($x.base($b), $want), '*' => same-str($x.base($b, *), $want)) };
 law 'an expansion that goes on: base(b) is close, and not 0', (|((1 / 10000000000) X (2 .. 36)), |pairs-of(@x, (2 .. 36).list, :n(150))).map(*.List).List, -> $x, $b { my $s = $x.base($b); my $v = number($s, $b); my $k = $s.contains('.') ?? $s.split('.')[1].chars !! 0;
     ('close' => ($v - $x.FatRat).abs <= FatRat.new(1, $b ** $k), 'not zero' => $v != 0, 'six places' => ($v - $x.FatRat).abs <= FatRat.new(1, $b ** 5)) };
@@ -66,8 +66,8 @@ law 'a radix outside 2 .. 36 and a negative number of digits are out of range', 
 law 'Inf and NaN have no digits', pairs-of((Inf, -Inf, NaN).list, (2, 10, 16).list, :n(20)), -> $x, $b { throws-a({ $x.base($b) }, X::Numeric::CannotConvert) };
 
 # ---- to an Int ----
-law 'x.Int cuts the fraction off, for every type', (|(1.999, 1.1, 0.1, -0.1, 1.9e3, 3.14159265, 1.25, 1234.0, 0.0), |small-rats(:n(80))).List, -> $r { my ($n, $d) = $r.Rat.nude; my $want = $n.sign * ($n.abs div $d);
-    ('Rat' => $r.Rat.Int === $want, 'Num' => $r.Num.Int === $want, 'FatRat' => $r.FatRat.Int === $want, 'Int()' => Int($r) === $want, 'negative' => (-$r).Num.Int === -$want, 'Str' => $r.Num.Str.Int === $want, 'RatStr' => RatStr.new($r.Rat, 'x').Int === $want, 'truncate' => $r.Rat.truncate === $want) };
+law 'x.Int cuts the fraction off, for every type', (|(1.999, 1.1, 0.1, -0.1, 1.9e3, 3.14159265, 1.25, 1234.0, 0.0, 0.999, 0.51, 0.5, 0.49, 1.51, 1.5, 1.49, 50.0, 60.0, 99.99, 0.4, 0.6, 3147483648.0, <3147483648/1>), |small-rats(:n(80))).List, -> $r { my ($n, $d) = $r.Rat.nude; my $want = $n.sign * ($n.abs div $d);
+    ('Rat' => $r.Rat.Int === $want, 'Num' => $r.Num.Int === $want, 'FatRat' => $r.FatRat.Int === $want, 'Int()' => Int($r) === $want, 'negative' => (-$r).Num.Int === -$want && (-$r).Rat.Int === -$want, 'Str' => $r.Num.Str.Int === $want, 'RatStr' => RatStr.new($r.Rat, 'x').Int === $want, 'truncate' => $r.Rat.truncate === $want) };
 law 'a whole Num is its exact Int, however large', (^120).map({ (rnd-bits(53), rnd(900)) }).List, -> $m, $e { my $x = $m * 2 ** $e; $x.Num.Int === $x && Int($x.Num) === $x };
 law 'two spellings of one Num have one Int', ((2 .. 9).list X (20 .. 40)).map(*.List).List, -> $m, $e { my $a = "{$m}e$e".Num; my $b = "{$m}0e{$e - 1}".Num; Int($a) === Int($b) && Int($a) eq Int($b) };
 my @read = (291, 456, 8, 1, 0, 1023).map(-> $n { |(('0x', 16), ('0d', 10), ('0o', 8), ('0b', 2), ('', 10)).map(-> ($p, $b) { ($p ~ digits($n, $b), $n) }) }).List;

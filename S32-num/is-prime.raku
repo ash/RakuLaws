@@ -5,7 +5,7 @@ use Test::Laws;
 # The definition, by trial division.
 sub trial(Int $n) { $n > 1 && !(2 .. $n.sqrt.floor).first({ $n %% $_ }).defined }
 
-law 'is-prime agrees with trial division',        (-20 .. 4000).list, -> $n { $n.is-prime === trial($n) };
+law 'is-prime agrees with trial division',        (-100 .. 4000).list, -> $n { $n.is-prime === trial($n) && is-prime($n) === trial($n) };
 law 'is-prime returns a Bool',                    ints, -> $n { $n.is-prime ~~ Bool };
 law 'n.is-prime is is-prime(n)',                  ints, -> $n { $n.is-prime === is-prime($n) };
 law 'nothing below 2 is prime',                   ints.grep(* < 2).list, -> $n { !$n.is-prime };

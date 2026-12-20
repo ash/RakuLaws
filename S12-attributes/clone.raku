@@ -39,7 +39,7 @@ law 'the clone of an array or hash keeps its type and its default', @lists, -> $
 law 'a cloned Match has the same captures',        ascii-strings(:n(60)).grep(*.chars > 1).list, -> $s { my $m = $s ~~ / $<first>=(.) $<rest>=(.*) /; my $k = $m.clone; same-str(~$k, ~$m) && same-str(~$k<first>, $s.substr(0, 1)) && same-str(~$k<rest>, $s.substr(1)) };
 
 # Native attributes.
-law 'native attributes are cloned and changed like the others', pairs-of((-200 .. 200).list, (0 .. 1000).list), -> $x, $y { my class N { has int $.i; has num $.n; has str $.s; has uint8 $.u }; my $o = N.new(i => $x, n => $x.Num, s => ~$x, u => 1); my $k = $o.clone; my $m = $o.clone(i => $y, u => $y);
+law 'native attributes are cloned and changed like the others', ((42, 666), |pairs-of((-200 .. 200).list, (0 .. 1000).list)).List, -> $x, $y { my class N { has int $.i; has num $.n; has str $.s; has uint8 $.u }; my $o = N.new(i => $x, n => $x.Num, s => ~$x, u => 1); my $k = $o.clone; my $m = $o.clone(i => $y, u => $y);
     ('clone' => alike(($k.i, $k.n, $k.s, $k.u), ($x, $x.Num, ~$x, 1)), 'changed' => alike(($m.i, $m.s, $m.u), ($y, ~$x, $y % 256)), 'original' => equal($o.i, $x)) };
 
 done-laws;

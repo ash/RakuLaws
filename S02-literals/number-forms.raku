@@ -12,7 +12,7 @@ law 'every number literal does Numeric, and Real unless it is complex', (1, 0, -
 law 'n.Num is the Num with that value',       (|(-20 .. 20), |ints(:n(40)).grep(*.abs < 2 ** 53)).List, -> $n { my $x = EVAL("($n).Num"); ('type' => $x.WHAT === Num, 'value' => equal($x, $n), 'back' => same($x.Int, $n)) };
 law 'zeros after the point, any number of them', (1, 19, 20, 63, 64, 66, 300, 1024).List, -> $k { ('zero' => equal(EVAL('0.' ~ '0' x $k), 0), 'ending in one' => equal(EVAL('0.' ~ '0' x $k ~ '1') * 10 ** ($k + 1), 1) || $k > 18, 'in front' => equal(EVAL('0.' ~ '0' x $k ~ 'e0'), 0)) };
 law 'zero with any exponent is zero',         (0, 1, 400, 9999, 999999999999999).List, -> $e { same(EVAL("0e$e"), 0e0) && same(EVAL("0e-$e"), 0e0) };
-law 'leading zeros in a string change nothing', pairs-of(naturals(:n(40)), (1 .. 6).list, :n(60)), -> $n, $k { my $z = '0' x $k; same(+"$z$n", $n) && same(+"-$z$n", -$n) && same(+"$z$n.5", $n + 0.5) };
+law 'leading zeros in a string change nothing', (|((123, 2),), |pairs-of(naturals(:n(40)), (1 .. 6).list, :n(60))).List, -> $n, $k { my $z = '0' x $k; same(+"$z$n", $n) && same(+"-$z$n", -$n) && same(+"$z$n.5", $n + 0.5) };
 law 'a prefix operator as a method on a literal', (0 .. 40).list, -> $n { my @got = all-of(('.:<->', '.:<~>', '.:«~»', '.:<<~>>', '.:["~"]', ".:<<'~'>>", '.:<+>', '.5.:<->', '.:<?>').map({ $n ~ $_ }).List); my @want = -$n, "$n", "$n", "$n", "$n", "$n", $n, -($n + 0.5), ?$n; alike(@got.List, @want.List) };
 law 'a method with a name that starts with an underscore is a method call on the Int', <_foo _123 _e23 _0 _>, -> $m { my $e = exception-of({ EVAL "2.$m" }); $e ~~ ($m ~~ /<:L>/ ?? X::Method::NotFound !! Exception) && (!$e.?method || $e.method eq $m) };
 law 'a name may start with an underscore and digits: _10 is not a number', (0, 1, 10, 42, 1000).List, -> $n { throws-a({ EVAL "_$n" }, X::Undeclared::Symbols) && equal(EVAL("sub _$n \{ 7 \}; _$n"), 7) };
@@ -33,7 +33,7 @@ law 'without the p it is no such number: 0x1.8 is an error and 0x1.abs a method 
 # ---- digits of any script ----
 my @zeros = 0x660, 0x6F0, 0x7C0, 0x966, 0x9E6, 0xBE6, 0xE50, 0xED0, 0xFF10, 0x1D7CE;
 sub in-script($n, $z) { $n.Str.comb.map({ $_ ~~ /\d/ ?? chr($z + $_) !! $_ }).join }
-law 'a number in the digits of another script: a literal, a radix, its digits, an adverb', pairs-of(@zeros, (2 .. 36).list, :n(60)), -> $z, $n { my $o = in-script($n, $z); my $t = in-script(12, $z);
+law 'a number in the digits of another script: a literal, a radix, its digits, an adverb', (|((0xE50, 3), (0x7C0, 3), (0x6F0, 3)), |pairs-of(@zeros, (2 .. 36).list, :n(60))).List, -> $z, $n { my $o = in-script($n, $z); my $t = in-script(12, $z);
     ('literal' => same(EVAL($o), $n), 'decimal' => same(EVAL(in-script("$n.25", $z)), $n + 0.25), 'radix' => $n < 3 || same(EVAL(":$o\<12>"), $n + 2), 'digits' => $n < 3 || same(EVAL(":$n\<$t>"), $n + 2), 'adverb' => alike(EVAL("(:{$o}nd)"), (nd => $n))) };
 law 'an adverb with a number in front takes no value', (0, 5, 69).List, -> $n { throws-a({ EVAL ":{$n}th(1)" }, X::Comp) && throws-a({ EVAL ":{$n}th<a>" }, X::Comp) };
 law 'a character that is a number is a literal with its value', (0xBC, 0xBD, 0xBE, 0x2153, 0x215A, 0x2160, 0x216B, 0x2187, 0x3007, 0x12460, 0x12452, 0x1374).List, -> $c { my $s = chr($c); ('value' => equal(EVAL($s), $c.unival), 'in an expression' => equal(EVAL("$s * 6 + $s"), $c.unival * 7)) };
@@ -42,7 +42,7 @@ law 'Str with :superscript or :subscript is the same digits in that script', (-1
 
 # ---- :N<> and :N[] ----
 my @bases = (2, 3, 8, 12, 16, 36);
-law 'letters as digits in capitals, small or mixed', pairs-of(naturals(:n(40)), (12, 16, 20, 36).List, :n(80)), -> $n, $b { my $s = $n.base($b); my $mixed = $s.comb.kv.map(-> $i, $c { $i % 2 ?? $c.lc !! $c.uc }).join; my $other = $s.comb.kv.map(-> $i, $c { $i % 2 ?? $c.uc !! $c.lc }).join;
+law 'letters as digits in capitals, small or mixed', (|((255, 16),), |pairs-of(naturals(:n(40)), (12, 16, 20, 36).List, :n(80))).List, -> $n, $b { my $s = $n.base($b); my $mixed = $s.comb.kv.map(-> $i, $c { $i % 2 ?? $c.lc !! $c.uc }).join; my $other = $s.comb.kv.map(-> $i, $c { $i % 2 ?? $c.uc !! $c.lc }).join;
     all-of((":$b\<$mixed>", ":$b\<$other>", ":$b\<{$s.lc}>")).map({ same($_, $n) }).all.so };
 law ':N<int.frac*N**e> is the value times N to the e', (^60).map({ (one-of((2, 8, 10, 16)), 1 + rnd(200), 1 + rnd(6), rnd(13)) }).List, -> @t { my ($b, $n, $f, $e) = @t; my $s = $n.base($b).fmt("%{$f + 1}s").subst(' ', '0', :g); my $lit = $s.substr(0, * - $f) ~ '.' ~ $s.substr(* - $f);
     equal(EVAL(":$b\<$lit*$b**$e>"), $n / $b ** $f * $b ** $e) };
@@ -53,5 +53,8 @@ law ':N(x) refuses anything but a string, whatever the type', pairs-of((2, 10, 1
 
 # ---- versions ----
 law 'a Version of nothing, of a star, and of a string', ((('""'), '', 'v'), ('*', '*', 'v*'), ('"1.2"', '1.2', 'v1.2'), ('"1.*"', '1.*', 'v1.*'), ('"0"', '0', 'v0')).List, -> $arg, $str, $gist { my $v = EVAL("Version.new($arg)"); ('Str' => str-is($v.Str, $str), 'gist' => str-is($v.gist, $gist), 'type' => $v.WHAT === Version) };
+# Roast writes 42 with a Thai 4 and an NKo 2.
+law 'the digits of one number may come from different scripts: a literal and an adverb', (|((42, (0xE50, 0x7C0)), (42, (0x7C0, 0xE50))), |(^60).map({ (10 + rnd(9990), (one-of(@zeros), one-of(@zeros), one-of(@zeros))) }).eager).List, -> $n, @from {
+    my $o = $n.comb.kv.map(-> $i, $d { chr(@from[$i % @from] + $d) }).join; ('literal' => same(EVAL($o), $n), 'adverb' => alike(EVAL("(:{$o}nd)"), (nd => $n)), 'string' => same($o.Int, $n)) };
 
 done-laws;

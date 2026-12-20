@@ -65,4 +65,12 @@ law 'the method EVAL sees the variables around it',  @ints.head(20).List, -> $n 
 law 'EVAL of a text with nothing in it gives nothing, and natives around it stay', ('', ' ', "\n\n", '# a comment', ';'), -> $t { my int $a = 4; my num $b = 2e0; my str $c = 'c'; my $lives = False; my $v; try { $v = EVAL($t); $lives = True }; ('lives' => $lives, 'value' => !$v.defined, 'around' => $a == 4 && $b == 2e0 && $c eq 'c') };
 law 'what is EVALed has the language version of the program', <c d>, -> $v { my $p = run $*EXECUTABLE, '-e', "use v6.$v; use MONKEY-SEE-NO-EVAL; EVAL 'print \$*RAKU.version'", :out, :err; my $out = $p.out.slurp(:close); my $err = $p.err.slurp(:close); ('version' => same-str($out, "6.$v"), 'errors' => same-str($err, ''), 'exit' => equal($p.exitcode, 0)) };
 
+law 'what ends a text with an error comes out of EVAL', ('die; 1', 'die "x"; 1', 'die 5; 1', 'X::AdHoc.new.throw; 1', 'fail "x"', 'my Int $i = "a"; 1'), -> $t { throws-a({ my $r = EVAL $t; $r.sink if $r ~~ Failure; 1 }) };
+
+# Roast's own texts and values. A table.
+law 'EVAL and EVALFILE of Roast\'s texts, sub and method', [1], -> $ { $dir.mkdir; LEAVE $dir.rmdir; my $foo = 1234; my $some = 'samovar'; my $number = 2; my $bytes = "'møp'".encode('UTF-8'); my $file = $dir.add('roast.raku');
+    my &filed = -> $t { $file.spurt($t); LEAVE $file.unlink; (EVALFILE($file), EVALFILE($file.Str)) };
+    ('5' => EVAL('5') === 5 && '5'.EVAL === 5, 'a variable' => EVAL('$foo') === 1234, '88' => EVAL(88) === 88 && 88.EVAL === 88, 'a number in one' => EVAL($number) === 2 && $number.EVAL === 2, 'a Blob' => same-str(EVAL($bytes), 'møp') && same-str(EVAL('"I ® U"'.encode), 'I ® U'),
+     'a file' => alike(filed("32 + 10\n"), (42, 42)), 'a file with a variable' => alike(filed("\$some\n"), ('samovar', 'samovar')), 'in a class' => Reader.e('5') === 5 && Reader.new.e('5') === 5) };
+
 done-laws;

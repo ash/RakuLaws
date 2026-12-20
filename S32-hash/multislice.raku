@@ -101,4 +101,33 @@ law 'a list assigned to a multislice fills the paths in order, and :delete gives
     my %g = tree($t); %g{||$levels} = @v; my $same = alike(%g, %m); my @back = (%h{$x<>;$y<>;$z<>}:delete).List; %g{||$levels}:delete; for @p -> ($a, $b, $c) { %m{$a}{$b}{$c}:delete };
     ('returned' => alike(@got.List, @v.List), 'filled' => $filled, '|| reads' => $path, '|| fills' => $same, 'given back' => alike(@back.List, @v.List), 'left' => alike(%h, %m), '|| left' => alike(%g, %m)) };
 
+# ---- one tree with leaves at every depth, and what cannot be assigned to ----
+
+sub three() { { a => { b => { c => 42, d => 666, e => { f => 314 } } } } }
+my @rows = ('a', 'b', 'c', 42), ('a', 'b', 'd', 666), ('a', 'b', 'e', { f => 314 }), ('a', 'b', 'x', Nil), ('a', 'x', 'e', Nil), ('x', 'b', 'e', Nil);
+my @one-says = <:exists :!exists :exists:kv :exists:p :k :kv :p :v>;
+my %one = EVAL 'use v6.e.PREVIEW; Map.new(' ~ (@one-says X~ ('', ':delete')).map({ "'$_' => (-> \\h, \$a, \$b, \$c \{ h\{\$a;\$b;\$c\}$_ \}, -> \\h, \$a, \$b, \$c \{ h\{\$a;\$b;\$c\}$_ = 999 \})" }).join(",\n") ~ ')';
+law 'the answer of one path with an adverb is a value that cannot be assigned to, also when the leaf is a hash or is not there', (@rows X @one-says X ('', ':delete')).grep({ .[1] ne ':!exists' || !.[2] }).map({ (|.[0], .[1], .[2]) }).List, -> $a, $b, $c, Mu $leaf, $says, $delete { my $in = $leaf.defined; my $path = ($a, $b, $c); my %h = three();
+    my Mu $want := $says eq ':exists' ?? $in !! $says eq ':!exists' ?? !$in !! $says eq ':exists:kv' ?? ($in ?? ($path, True) !! ()) !! $says eq ':kv' ?? ($in ?? ($path, $leaf) !! ()) !! !$in ?? Nil !! $says eq ':exists:p' ?? Pair.new($path, True) !! $says eq ':k' ?? $path !! $says eq ':p' ?? Pair.new($path, $leaf) !! $leaf;
+    my Mu $got := %one{$says ~ $delete}[0](%h, $a, $b, $c); my %left = three(); %left{$a}{$b}{$c}:delete if $delete && $in; my %again = three(); my $dies = throws-a({ %one{$says ~ $delete}[1](%again, $a, $b, $c) });
+    ('answer' => $got<> eqv $want<>, 'left' => alike(%h, %left), 'assigned' => $want eqv () || $dies) };
+law 'one path assigned to makes or replaces that leaf and gives the value; reading or deleting one gives the leaf', @rows, -> $a, $b, $c, Mu $leaf { my %h = three(); my $read = %h{$a;$b;$c}; my $got = (%h{$a;$b;$c} = 999); my %want = three(); %want{$a}{$b}{$c} = 999; my %d = three(); my Mu $gone := %d{$a;$b;$c}:delete; my %left = three(); %left{$a}{$b}{$c}:delete if $leaf.defined;
+    ('read' => !$leaf.defined ?? $read === Any !! alike($read, $leaf), 'given' => $got === 999, 'assigned' => alike(%h, %want), 'deleted' => $gone<> eqv $leaf<>, 'left' => alike(%d, %left)) };
+my @levels = ('a', 'b', <c d e>), (*, 'b', <c d e>), ('a', *, <c d e>), (*, *, <c d e>), ('a', 'b', *), (*, 'b', *), ('a', *, *), (*, *, *), (*, 'b', 'c'), ('a', *, 'd'), (*, *, 'e'), (*, 'b', 'x'), ('a', *, 'x'), (*, *, 'x');
+my %many = EVAL 'use v6.e.PREVIEW; Map.new(' ~ (|@one-says, '').map({ "'$_' => (-> \\h, \$a, \$b, \$c \{ h\{\$a;\$b;\$c<>\}$_ \}, -> \\h, \$a, \$b, \$c, \$no \{ h\{\$a;\$b;\$c<>\}$_\:delete(\$no) \}, -> \\h, \$a, \$b, \$c \{ (h\{\$a;\$b;\$c<>\}$_).List = 999 \})" }).join(",\n") ~ ')';
+law 'the same tree with a * or a list of keys: each leaf once, in a list, deleted or not', (@levels X (|@one-says, '') X (False, True)).grep({ .[1] ne ':!exists' || !.[2] }).map({ (|.[0], .[1], .[2]) }).List, -> $a, $b, $c, $says, $delete { my %h = three(); my @last = $c ~~ Whatever ?? <c d e> !! $c.list; my @path = @last.map({ ('a', 'b', $_) }); my %leaf = three()<a><b>; my $there = !@last.grep('x');
+    my @want = @path.map(-> $p { my $leaf = %leaf{$p[2]}; !$there ?? ($says eq '' ?? ($delete ?? Nil !! Any,) !! $says eq ':exists' ?? (False,) !! $says eq ':!exists' ?? (True,) !! ()) !! $says eq '' | ':v' ?? ($leaf,) !! $says eq ':exists' ?? (True,) !! $says eq ':!exists' ?? (False,) !! $says eq ':exists:kv' ?? ($p, True) !! $says eq ':exists:p' ?? (Pair.new($p, True),) !! $says eq ':k' ?? ($p,) !! $says eq ':kv' ?? ($p, $leaf) !! (Pair.new($p, $leaf),) });
+    my &flat-on = -> @l { $says.ends-with('kv') ?? @l.map(-> $k, $v { $k.join('.') ~ ' ' ~ $v.raku }).sort.List !! @l.map({ $_ ~~ Pair ?? .key.join('.') ~ ' => ' ~ .value.raku !! .raku.subst(/^ '$' /, '') }).sort.List };
+    my \got = %many{$says}[1](%h, $a, $b, $c, $delete).List; my %left = three(); if $delete { %left<a><b>{$_}:delete for @last };
+    ('answer' => alike(flat-on(got), flat-on(@want.map(*.Slip).List)), 'left' => alike(%h, %left)) };
+law 'a list of keys at the last level is assigned to, whatever stands before it', @levels.head(1), -> $a, $b, $c { my %h = three(); my @got = (%h{$a;$b;$c<>} = (777, 888, 999)).List; alike(@got.List, (777, 888, 999)) && alike(%h, { a => { b => { c => 777, d => 888, e => 999 } } }) };
+# Leaves beside hashes, at one, two and three levels
+my @deep-trees = { A => { B => 1, C => 2, D => { E => 3, F => 4 }, G => 5, H => 6 }, J => 7, K => 8 }, { K => 8 }, { A => { B => { C => 1 } }, D => 2 }, { P => { Q => 'x' }, R => { S => { T => { U => 'y' } } } };
+sub leaves(%h) { %h.map({ my $k = .key; my $v = .value; $v ~~ Hash ?? |leaves($v).map(-> $l { (($k, |$l[0]), $l[1]) }) !! (($k,), $v) }).List }
+sub nodes(%h) { %h.map({ .value ~~ Hash ?? |((.key, .value), |nodes(.value)) !! (.key, .value) }).List }
+law '{**} finds leaves at every depth: :k, :v and :kv, :deepk and :deepkv with their paths, :tree the hashes too, and {||path} goes back', @deep-trees, -> %h { my @l = leaves(%h); my @n = nodes(%h); my &by = { .sort.List };
+    ('k' => alike(by((%h{**}:k).map(*.Str)), by(@l.map(*[0][*-1]))), 'v' => alike(by((%h{**}:v).map(*.raku)), by(@l.map(*[1].raku))), 'kv' => alike(by((%h{**}:kv).map(-> $k, $v { "$k $v" })), by(@l.map({ "{.[0][*-1]} {.[1]}" }))),
+     'deepk' => alike(by((%h{**}:deepk).map(-> @k { @k.join('.') })), by(@l.map(*[0].join('.')))), 'deepkv' => alike(by((%h{**}:deepkv).map(-> @k, $v { @k.join('.') ~ " $v" })), by(@l.map({ .[0].join('.') ~ " {.[1]}" }))),
+     'tree' => alike(by((%h{**}:tree).map(-> $k, $v { $k ~ ' ' ~ ($v ~~ Hash ?? $v.keys.sort.join(',') !! $v) })), by(@n.map({ .[0] ~ ' ' ~ (.[1] ~~ Hash ?? .[1].keys.sort.join(',') !! .[1]) }))), 'back' => equal((%h{**}:deepkv).map(-> $deepkey, $value { $value === %h{||$deepkey} }).grep(*.so).elems, +@l)) };
+
 done-laws;

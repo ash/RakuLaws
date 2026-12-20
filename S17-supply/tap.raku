@@ -104,9 +104,11 @@ my @instance-only = ('Channel', \()), ('Promise', \()), ('act', \({ ; })), ('bat
     ('delayed', \(1)), ('do', \({ ; })), ('grab', \({ ; })), ('grep', \({ ; })), ('lines', \()), ('map', \({ ; })), ('max', \()),
     ('migrate', \()), ('min', \()), ('minmax', \()), ('produce', \({ $^a + $^b })), ('reduce', \({ $^a + $^b })), ('reverse', \()),
     ('rotate', \()), ('rotor', \()), ('schedule-on', \(CurrentThreadScheduler)), ('stable', \(1)), ('start', \({ ; })),
-    ('throttle', \(1, 1)), ('wait', \()), ('words', \());
+    ('throttle', \(1, 1)), ('wait', \()), ('words', \()), ('categorize', \({ a => 1 })), ('categorize', \([<a>])), ('classify', \({ a => 1 })), ('classify', \([<a>])), ('schedule-on', \($*SCHEDULER)),
+    ('batch', \(:elems(5))), ('categorize', \({ a => 1 })), ('categorize', \([<a>])), ('classify', \({ a => 1 })), ('classify', \([<a>])), ('grab', \()),
+    ('delayed', \(0)), ('stable', \(0)), ('schedule-on', \($*SCHEDULER)), ('rotor', \(3)), ('share', \());
 law 'these are methods of a Supply, not of the type', @instance-only, -> $name, $args { throws-a { Supply."$name"(|$args) } };
-law 'these are methods of the type, not of a Supply', (('from-list', \(1 .. 10)), ('on-demand', \({ ; })), ('interval', \(1))), -> $name, $args {
+law 'these are methods of the type, not of a Supply', (('from-list', \(1 .. 10)), ('on-demand', \({ ; })), ('interval', \(1)), ('on-demand', \(1 .. 10))), -> $name, $args {
     throws-a { Supplier.new.Supply."$name"(|$args) } };
 
 done-laws;

@@ -4,7 +4,7 @@ use Test::Laws;
 use Supplies;
 
 my @values = 0, 1, 42, -7, '', 'kittens', True, False, 2.5, 1e0, Any, Int, (1, 2), [3, 4], {:5a};
-my @reasons = words-domain(:n(40));
+my @reasons = ('glass', 'OH NOES', |words-domain(:n(40))).list;
 
 law 'a new Promise is Planned and has no cause', [1], -> $ {
     my $p = Promise.new;
@@ -27,7 +27,7 @@ law 'break keeps the exception it is given',   @reasons, -> $w {
 law 'keep without a value is keep(True), break without one is break("Died")', [1], -> $ {
     my ($k, $b) = Promise.new xx 2;
     $k.keep; $b.break;
-    ('keep' => same($k.result, True), 'break' => same-str($b.cause.payload, 'Died'),
+    ('status' => same($k.status, Kept) && same($b.status, Broken), 'Bool' => $k.Bool === True && ?$k && $b.Bool === True, 'keep' => same($k.result, True), 'break' => same-str($b.cause.payload, 'Died'),
      'kept' => same(Promise.kept.result, True), 'broken' => same-str(Promise.broken.cause.payload, 'Died')) };
 law 'Promise.kept(x) is a new Promise with keep(x)', @values, -> \x { my $p = Promise.kept(x); ('status' => same($p.status, Kept), 'result' => $p.result eqv x) };
 law 'Promise.broken(x) is a new Promise with break(x)', @reasons, -> $w {
@@ -47,7 +47,7 @@ law 'the one who took the vow decides',        <keep break vow>, -> $what {
     my $vow = $p.vow;
     my $error = exception-of { $p."$what"() };
     ('refused' => $error ~~ X::Promise::Vowed, 'still planned' => same($p.status, Planned), 'the vow works' => do { $vow.keep(5); $p.result == 5 }) };
-law 'a settled Promise cannot be kept or broken again', pairs-of(<keep break>, <keep break>, :n(10)), -> $first, $second {
+law 'a settled Promise cannot be kept or broken again', (<keep break> X <keep break>).list, -> $first, $second {
     my $p = Promise.new;
     $p."$first"('x');
     throws-a { $p."$second"('y') } };

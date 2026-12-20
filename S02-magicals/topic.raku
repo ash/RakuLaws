@@ -10,7 +10,7 @@ my @ints    = ints(:n(60));
 my @strings = strings(:n(60));
 my @lists   = int-lists(:n(80));
 my @values  = flat @ints, @strings;
-my @two     = pairs-of(@values, @values, :n(150));
+my @two     = (|((42, 43), ('x', 'a')), |pairs-of(@values, @values, :n(150))).List;
 
 # ---- $_ ----
 law 'given sets $_ to its argument',                  @values, -> $x { (given $x { $_ }) === $x && (do given $x { .WHAT }) === $x.WHAT };

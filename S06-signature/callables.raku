@@ -36,7 +36,9 @@ law 'a & parameter with a return type takes code that promises it', [1], -> $ {
     my sub good(Int $ --> Bool) { True }
     my sub other-type(Int $ --> Int) { 1 }
     my sub other-arg(Str $ --> Bool) { True }
-    wants(&good) === True && throws-a({ wants(&other-type) }) && throws-a({ wants(&other-arg) }) };
+    my class Dog { }
+    my sub takes(&block:(Dog --> Bool)) { 'called' }
+    same-str(takes(sub (Dog $x --> Bool) { $x }), 'called') && throws-a({ takes(sub (Int $x --> Bool) { $x }) }) && wants(&good) === True && throws-a({ wants(&other-type) }) && throws-a({ wants(&other-arg) }) };
 law 'multi dispatch on the signature of the code', %subs.keys.sort.List, -> $k {
     my multi f(&c:(Int))      { 'Int' }
     my multi f(&c:(Str))      { 'Str' }

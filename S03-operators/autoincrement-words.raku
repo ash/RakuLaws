@@ -33,7 +33,7 @@ law 'a word of any script steps down as an odometer, and fails below the smalles
         ('--s' => same-str($new, $want), 'left in s' => same-str($p, $want), 's--' => same-str($old, $s), 'after s--' => same-str($q, $want), 'pred' => same-str($s.pred, $want)) }
     else { my $p = $s; my $r = --$p; my $failed = $r ~~ Failure; $r.so; my $t = $s.pred; my $f = $t ~~ Failure; $t.so; ('--s' => $failed, 'pred' => $f) } };
 law 'the steps go over a code point that no letter has', [(0x3A1 => 0x3A3),], -> $p { my $s = $p.key.chr; same-str(++$s, $p.value.chr) && same-str(--$s, $p.key.chr) };
-law 'only the word steps: what is before it and after its first dot stays', triples-of(('', '/tmp/', 'a-', '(', '12 ', '$').List, <pix000 pix001 123 124 A9 b0 zz 7 09>.map(~*).List, ('', '.jpg', '.456', '.tar.gz').List, :n(150)), -> $pre, $word, $post {
+law 'only the word steps: what is before it and after its first dot stays', (('', '123', '.456'), |triples-of(('', '/tmp/', 'a-', '(', '12 ', '$').List, <pix000 pix001 123 124 A9 b0 zz 7 09>.map(~*).List, ('', '.jpg', '.456', '.tar.gz').List, :n(150))).List, -> $pre, $word, $post {
     my $s = "$pre$word$post"; my $p = $s; ++$p; my $q = $s; my $want = down($word); my $r = --$q; my $low = $r ~~ Failure; $r.so if $low;
     ('++' => same-str($p, $pre ~ up($word) ~ $post), '--' => ($want.defined ?? same-str($q, $pre ~ $want ~ $post) !! $low)) };
 sub sup($t) { $t.trans('0123456789' => '⁰¹²³⁴⁵⁶⁷⁸⁹') }
@@ -42,14 +42,14 @@ law 'superscript digits step and carry as digits do, and back keeping the width'
 law 'a hundred steps in a row from superscript zero', [1], -> $ { my $a = '⁰'; my @up = (^101).map({ $a++ }); my @down = (^101).map({ --$a });
     ('up' => same-str(~@up, ~(^101).map({ sup(~$_) })), 'down' => same-str(~@down, ~(0 .. 100).reverse.map({ sup($_.fmt('%03d')) }))) };
 
-law '++ leaves True and -- leaves False in a Bool, undefined or not', pairs-of((Bool, False, True).List, (True, False).List, :n(24)), -> $was, $up { my Bool $p = $was; my Bool $q = $was; my Bool $r = $was;
+law '++ leaves True and -- leaves False in a Bool, undefined or not', (|((Bool, False, True) X (True, False)), |pairs-of((Bool, False, True).List, (True, False).List, :n(24))).List, -> $was, $up { my Bool $p = $was; my Bool $q = $was; my Bool $r = $was;
     my $after = $up ?? $p++ !! $p--; my $before = $up ?? ++$q !! --$q; my $free = $was; $up ?? $free++ !! $free--;
     ('postfix gives the old' => same($after, $was.so), 'and leaves' => same($p, $up), 'prefix gives the new' => same($before, $up), 'and leaves it' => same($q, $up), 'untyped' => same($free, $up),
      'succ or pred' => same($up ?? $r.succ !! $r.pred, $up)) };
 law 'undefined counts as zero, and prefix gives the new value', (Any, Mu, Int, Num, Rat).List, -> Mu $T { my Mu $p = $T; my $a = $p++; my Mu $q = $T; my $b = $q--; my Mu $r = $T; my $c = ++$r; my Mu $s = $T; my $d = --$s;
     ('x++' => equal($a, 0) && equal($p, 1), 'x--' => equal($b, 0) && equal($q, -1), '++x' => equal($c, 1) && equal($r, 1), '--x' => equal($d, -1) && equal($s, -1)) };
 class Dial { has Int $.value; has Int $.step; method succ { Dial.new(value => $!value + $!step, :$!step) }; method pred { Dial.new(value => $!value - 2 * $!step, :$!step) } }
-law '++ and -- ask an object for its own succ and pred', pairs-of(ints(:n(40)), small-ints(), :n(150)), -> $v, $n { my sub dial { Dial.new(value => $v, step => $n) }; my $p = dial; my $q = dial; my $r = dial; my $s = dial;
+law '++ and -- ask an object for its own succ and pred', (|((0, 42), (100, 21)), |pairs-of(ints(:n(40)), small-ints(), :n(150))).List, -> $v, $n { my sub dial { Dial.new(value => $v, step => $n) }; my $p = dial; my $q = dial; my $r = dial; my $s = dial;
     my $a = $p++; my $b = ++$q; my $c = $r--; my $d = --$s;
     ('o++' => equal($a.value, $v) && equal($p.value, $v + $n), '++o' => equal($b.value, $v + $n) && equal($q.value, $v + $n), 'o--' => equal($c.value, $v) && equal($r.value, $v - 2 * $n), '--o' => equal($d.value, $v - 2 * $n) && equal($s.value, $v - 2 * $n)) };
 law '++ and -- on a declaration step the new variable', [1], -> $ { my $a = (my $i)++; my $b = ++(my $j); my $c = (my $k)--; my $d = --(my $l); ('a' => same($a, 0) && same($i, 1), 'b' => same($b, 1) && same($j, 1), 'c' => same($c, 0) && same($k, -1), 'd' => same($d, -1) && same($l, -1)) };

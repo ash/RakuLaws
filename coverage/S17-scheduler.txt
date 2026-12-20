@@ -1,0 +1,78 @@
+S17-scheduler/at.t
+  12,14: S17-scheduler/scheduler.raku#23
+  15,17: S17-scheduler/timers.raku#4
+  29,35: S17-scheduler/scheduler.raku#23
+  36,38: S17-scheduler/timers.raku#4
+  45,49: S17-scheduler/scheduler.raku#19,#23,#25
+  51,55: S17-scheduler/scheduler.raku#18,#23
+  57: S17-scheduler/scheduler.raku#20
+  65: S17-scheduler/scheduler.raku#1
+  71,73: S17-scheduler/scheduler.raku#25
+  74: S17-scheduler/scheduler.raku#4,#25
+  86,92,93: S17-scheduler/scheduler.raku#25
+  107,110,114: S17-scheduler/scheduler.raku#19,#23,#25
+  120,123,127: S17-scheduler/scheduler.raku#18,#25
+  133,136,140: S17-scheduler/scheduler.raku#20
+
+S17-scheduler/basic.t
+  7: S17-scheduler/scheduler.raku#1
+  11: S17-scheduler/timers.raku#6
+  19: S17-scheduler/scheduler.raku#10
+  22: S17-scheduler/scheduler.raku#24
+  24: S17-scheduler/scheduler.raku#10
+  35: no law: [contradiction] the test asks whether a sub assigned to uncaught_handler is a Cancellation, which it is on neither engine and cannot be
+  37: S17-scheduler/timers.raku#5
+  47: S17-scheduler/scheduler.raku#26
+  51: S17-scheduler/scheduler.raku#24
+  53: S17-scheduler/scheduler.raku#26
+  64: S17-scheduler/scheduler.raku#24
+  66: S17-scheduler/scheduler.raku#26
+  71,73,75,77,79: S17-scheduler/scheduler.raku#21
+  86: S17-scheduler/scheduler.raku#1
+  91: S17-scheduler/scheduler.raku#2
+  94: S17-scheduler/scheduler.raku#25
+  96: S17-scheduler/scheduler.raku#2
+  106,108: S17-scheduler/scheduler.raku#25,#7
+  117,121,123,133,135: S17-scheduler/scheduler.raku#25
+  140: S17-scheduler/scheduler.raku#22
+  142,144,146,148,150: S17-scheduler/scheduler.raku#21
+
+S17-scheduler/every.t
+  13: S17-scheduler/scheduler.raku#23
+  16: S17-scheduler/timers.raku#1 S17-scheduler/scheduler.raku#15
+  26: S17-scheduler/scheduler.raku#23
+  31: S17-scheduler/timers.raku#1 S17-scheduler/scheduler.raku#15
+  34: S17-scheduler/scheduler.raku#15
+  43: S17-scheduler/scheduler.raku#23
+  46,48: S17-scheduler/timers.raku#1
+  55: S17-scheduler/scheduler.raku#23
+  58: S17-scheduler/timers.raku#1
+  66: S17-scheduler/scheduler.raku#23
+  69,71: S17-scheduler/timers.raku#1
+  78: S17-scheduler/scheduler.raku#23
+  81: S17-scheduler/timers.raku#1
+  88: S17-scheduler/scheduler.raku#23
+  91: S17-scheduler/scheduler.raku#14
+  99: S17-scheduler/scheduler.raku#23
+  102,104: S17-scheduler/timers.raku#1
+  114,119,121,125,127: S17-scheduler/timers.raku#2,#3
+
+S17-scheduler/in.t
+  14,16: S17-scheduler/scheduler.raku#23
+  17,19: S17-scheduler/timers.raku#4
+  31,37: S17-scheduler/scheduler.raku#23
+  38,40: S17-scheduler/timers.raku#4
+  47,51: S17-scheduler/scheduler.raku#19,#23,#25
+  53,57: S17-scheduler/scheduler.raku#18,#23
+  58: S17-scheduler/scheduler.raku#20
+  71,73: S17-scheduler/scheduler.raku#25
+  74: S17-scheduler/scheduler.raku#4,#25
+  86,92,93: S17-scheduler/scheduler.raku#25
+  107,110,114: S17-scheduler/scheduler.raku#19,#23,#25
+  120,123,127: S17-scheduler/scheduler.raku#18,#25
+  133,136,140: S17-scheduler/scheduler.raku#20
+
+S17-scheduler/times.t
+  11,13: S17-scheduler/scheduler.raku#11,#23
+  24: S17-scheduler/scheduler.raku#8,#25
+  25: S17-scheduler/scheduler.raku#3

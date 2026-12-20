@@ -1,6 +1,6 @@
 # Laws behind roast/S05-capture/alias.t and array-alias.t
-# Not covered: hash.t (hash aliases %<x>=, which the reference implementation does not have), and the tests of
-# alias.t and array-alias.t that capture into a lexical or package variable, skipped in Roast for the same reason.
+# The hash aliases %<x>= of hash.t are in hash-alias.raku. Not covered: $foo=( ), and what @foo= holds when its group
+# has a capture of its own. Roast skips @foo= for Rakudo, which does not have it, so the last law is broken there.
 use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 
@@ -46,5 +46,10 @@ law 'two list aliases share out the repetitions', @ab, -> $s {
 law 'a list alias of a subrule holds the matches of the subrule', @ab, -> $s {
     my $m = $s ~~ / ^ @<c>=(<alpha>)+ $ /;
     same-str($m<c>.map(*<alpha>).join, $s) };
+law '@x= puts the matches into a variable, declared with my or our, and captures nothing', ('GATTACA', 'A', |(^40).map({ (^(1 + rnd(8))).map({ <A C G T>[rnd(4)] }).join }).eager), -> $s {
+    my @mine; our @ours = ();
+    my $m = $s ~~ / ^ @mine=(A|C|G|T)+ $ /; my $o = "a{$s}d" ~~ / ^ a @ours=(A|C|G|T)+ d $ /;
+    ('matches' => ?$m && ?$o, 'my' => same-str("@mine[]", $s.comb.join(' ')), 'our' => same-str("@ours[]", $s.comb.join(' ')),
+     'no name' => equal(($m ?? $m.hash.elems !! -1), 0) && equal(($o ?? $o.hash.elems !! -1), 0)) };
 
 done-laws;

@@ -1,0 +1,242 @@
+S03-metaops/cross.t
+  8: S03-metaops/one-by-one.raku#1
+  12: S03-metaops/one-by-one.raku#1 S03-metaops/cross.raku#1
+  16: S03-metaops/one-by-one.raku#3 S03-metaops/cross.raku#4
+  18: S03-metaops/one-by-one.raku#6 S03-metaops/cross.raku#12
+  21,23: S03-metaops/one-by-one.raku#2
+  32,40,44,49: S03-metaops/one-by-one.raku#1
+  56,68: S03-metaops/lazy-and-assigning.raku#3
+  72,74: S03-metaops/one-by-one.raku#2
+  79: S03-metaops/cases.raku#3
+  85,86,87,88,89: S03-metaops/lazy-and-assigning.raku#5
+  96,97,98,100: S03-metaops/lazy-and-assigning.raku#6
+  104,105,106: S03-metaops/one-by-one.raku#2
+  108: S03-metaops/one-by-one.raku#3
+  112: S03-metaops/one-by-one.raku#5
+  114: S03-metaops/lazy-and-assigning.raku#3
+  121: S03-metaops/one-by-one.raku#7
+  126: S03-metaops/one-by-one.raku#6 S03-metaops/cross.raku#12
+  132: S03-metaops/one-by-one.raku#7
+  138,142,146: S03-metaops/lazy-and-assigning.raku#2
+  151,152,153,154,155,156,160,161,162,163,164,165: S03-metaops/lazy-and-assigning.raku#1
+  168,169: S03-metaops/cases.raku#3
+  171,172,173: S03-metaops/meta-forms.raku#2,#4,#5,#6,#7,#12
+  178,183,185,187,192,194,199,201,206,208,213,215,220,222,224,229,231,233: S03-metaops/thunking.raku#3,#4,#5,#6,#7
+  237,239,241,243: S03-metaops/one-by-one.raku#5
+  250,251,252,253: S03-metaops/meta-forms.raku#2,#4,#5,#6,#7,#12
+  258: S03-metaops/cases.raku#1
+  261: S03-metaops/one-by-one.raku#6 S03-metaops/cross.raku#12
+  265,266,267,268: S03-metaops/one-by-one.raku#1,#2
+  274,276: S03-metaops/lazy-and-assigning.raku#3
+  282: S03-metaops/cases.raku#1
+
+S03-metaops/eager-hyper.t
+  11,12,19,20: S03-metaops/lazy-and-assigning.raku#15
+  27,28: S03-metaops/cases.raku#2 S04-statements/gather.raku#13
+  37,38: S03-metaops/lazy-and-assigning.raku#16
+
+S03-metaops/hyper.t
+  22,23,24,25,26,27,28,29,31,32,33,34,35,36,37,38: S03-metaops/place-by-place.raku#2,#1
+  42: S03-metaops/place-by-place.raku#13
+  49,54,61,65: S03-metaops/place-by-place.raku#7
+  72,76,82: S03-metaops/place-by-place.raku#1
+  84: S03-metaops/cases.raku#3 S03-metaops/place-by-place.raku#1
+  92,96,100,104,108,112,116,120,124,128,134,138,142,146,150,154,158,162,166,170: S03-metaops/place-by-place.raku#1
+  176,178,181,184,190,192,195,198,202,205,208,211: S03-metaops/hyper-shapes.raku#4
+  220,224,231,234: S03-metaops/place-by-place.raku#7
+  243,246,250: S03-metaops/hyper-calls.raku#7
+  257,258,259,260,268,269,270,273: S03-metaops/hyper-calls.raku#16,#17,#18
+  280,281,283,284: S03-metaops/cases.raku#1
+  285: S03-metaops/cases.raku#3
+  288,290: S03-metaops/hyper-calls.raku#8
+  296,297: S03-metaops/hyper-calls.raku#12,#13
+  307: S03-metaops/place-by-place.raku#8
+  310,314,318,322,325: S03-metaops/hyper-calls.raku#6
+  331,336: S03-metaops/hyper-calls.raku#15
+  343,344: S03-metaops/place-by-place.raku#9
+  352,353: S03-metaops/hyper-calls.raku#5
+  355,356,357,359,360,361,362,363,364,365,366,367,368,369,370,371,372,373,374,375,376,377,378,379,380,381,382,383,384,385,386,387,388,389,390,391,392,393,394,395,396,397,398,399,400,401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,418,419,420,421,422,423: S03-metaops/hyper-calls.raku#1,#2,#3,#4
+  425: no law: [nothing-asked] the expected text of the .splice test is an empty placeholder, marked todo, so nothing is asked
+  452,453,457,458,462,463,471,472,476,477,481,482: S03-metaops/hyper-shapes.raku#1,#2
+  491,497: S03-metaops/place-by-place.raku#1
+  525,528: S03-metaops/hyper-calls.raku#14
+  535,536,537,538: S03-metaops/hyper-shapes.raku#12
+  550,551,552,553,556,557,558,559,562,563,564,565,568,569,570,571,574,575,576,579,580,581,584,585,586,587,590,591,592,595,596,597,598,601,602,603: S03-metaops/place-by-place.raku#11
+  609,610,611,612,615,616,617,618,619,620,621,622,625,626,627,628,629,630,631,632: S03-metaops/place-by-place.raku#12
+  643,644,645,646: S03-metaops/hyper-calls.raku#16,#17,#18
+  653,654,655,656,659,660,661,662,665,666,667,668,671,672,673,674,680,681,682,683: S03-metaops/place-by-place.raku#12
+  693,694,695,696,697,700,701,702,703,704,707,708,709,710,711,714,715,716,717,718,721,722,723,724,725,726,727,728,729,739,740,741,742,743,746,747,748,749,750,753,754,755,756,757,760,761,762,763,764,767,768,769,770,771,772,773,774,775: S03-metaops/hyper-shapes.raku#1
+  781,782,783,784,785,788,789,790,791,792,795,796,797,798,799,800,801,802,803,804: S03-metaops/hyper-shapes.raku#6,#7
+  813: S03-metaops/cases.raku#3
+  821: S03-metaops/place-by-place.raku#1
+  829,833,837,841,845,849: S03-metaops/hyper-shapes.raku#5
+  856: S03-metaops/hyper-calls.raku#16,#17,#18
+  861: S03-metaops/place-by-place.raku#7
+  867,868,869,870: S03-metaops/place-by-place.raku#1
+  880,881,886,887: S03-metaops/place-by-place.raku#10
+  894,896: S03-metaops/hyper-shapes.raku#11
+  900: S03-metaops/place-by-place.raku#2
+  905,908,919: S03-metaops/hyper-calls.raku#12,#13
+  926: S03-operators/more-operators.raku#8
+  931,932: S03-metaops/place-by-place.raku#3
+  938,939,940,941,943,944,945,946,950,951,952,953,958,959,960,961,965,966,967,968: S03-metaops/hyper-shapes.raku#3
+  973: S03-metaops/cases.raku#3
+  977,979: S03-metaops/place-by-place.raku#1
+  983: S03-metaops/place-by-place.raku#6
+  988,989,991,992,993,994,996,997,998,999,1001,1002,1003,1004,1007,1008: S03-metaops/meta-forms.raku#2,#4,#5,#6,#7,#12
+  1011: S03-metaops/meta-rules.raku#3
+  1023,1024,1025,1026,1027,1031,1032,1033,1034,1035,1037,1038,1039,1040,1041,1043,1044,1045,1046,1047: S03-metaops/hyper-calls.raku#9
+  1059,1061,1066,1068,1073,1075,1080,1082,1091,1092,1097,1098,1103,1104,1109,1110: S03-metaops/hyper-calls.raku#10,#11
+  1118: S03-metaops/place-by-place.raku#5
+  1122: S03-metaops/place-by-place.raku#4
+  1129,1131: S03-metaops/place-by-place.raku#5
+  1135: S03-metaops/hyper-shapes.raku#9
+  1141: S03-metaops/place-by-place.raku#3
+  1148,1150,1152: S03-metaops/hyper-shapes.raku#9
+  1158: S03-metaops/cases.raku#3
+  1167,1169: S03-metaops/hyper-shapes.raku#10
+
+S03-metaops/infix.t
+  72,73,74,75: S03-metaops/hyper-hashes.raku#1,#2,#3
+  78,79,81,82,84,85,87,88: S03-metaops/hyper-hashes.raku#1
+  114,115,116,117,120,121,123,124,126,127,129,130: S03-metaops/hyper-hashes.raku#1,#2,#3
+  134,135: S03-metaops/hyper-hashes.raku#3
+  136,137: S03-metaops/hyper-hashes.raku#1,#2,#3
+  140,141: S03-metaops/hyper-hashes.raku#3
+  142,143,145,146: S03-metaops/hyper-hashes.raku#1,#2,#3
+  150,151: S03-metaops/hyper-hashes.raku#3
+  152,153: S03-metaops/hyper-hashes.raku#1,#2,#3
+  156,157,158,159: S03-metaops/hyper-hashes.raku#3
+  193,194,195,196,199,200,202,203,205,206,208,209,213,214,215,216,219,220,221,222,224,225,229,230,231,232,235,236,237,238: S03-metaops/hyper-hashes.raku#4,#5
+  275,276,277,278,281,282,284,285,287,288,290,291,295,296,297,298,301,302,303,304,306,307,311,312,313,314,317,318,319,320: S03-metaops/hyper-hashes.raku#6,#7
+
+S03-metaops/misc.t
+  20,22,28,30: S03-metaops/cases.raku#2 S03-metaops/infix.raku#7
+  36,42: S03-metaops/lazy-and-assigning.raku#11
+  47,55,56: S03-metaops/cases.raku#2 S03-metaops/infix.raku#7
+  60,61,62,63,66: S03-metaops/lazy-and-assigning.raku#12
+  72,73: S03-metaops/cases.raku#2 S03-metaops/infix.raku#7
+
+S03-metaops/not.t
+  13,14,15,16,17,18,19,20,21,22: S03-operators/in-order.raku#1,#3
+  24,25,26,27,28,29,30,31,32,33: S03-operators/in-order.raku#3
+  35,36,37,38: S03-operators/in-order.raku#1,#3
+  43,44,45,46,47,48: S03-operators/same-or-not.raku#1
+  52: S03-metaops/cases.raku#3
+  53,54: S03-metaops/meta-forms.raku#9
+  57,58,59,60,61,62: S03-operators/true-or-false.raku#4
+  64,65: S03-metaops/cases.raku#3
+  67,68,69,70,71: S03-metaops/meta-forms.raku#2,#4,#5,#6,#7,#12
+  77,78: S03-metaops/not.raku#13
+  81,82,83,84: S03-metaops/meta-rules.raku#4
+  86,87: S03-metaops/not.raku#13
+  90,91,92,93: S03-metaops/meta-rules.raku#4
+
+S03-metaops/reduce.t
+  22,23,24,25,26: S03-metaops/one-by-one.raku#10
+  27: S03-metaops/one-by-one.raku#12
+  28,29,31,32: S03-metaops/one-by-one.raku#10
+  36,37: S03-metaops/one-by-one.raku#11
+  41,42,43,44,45,46,47,48,52,53,54,55,56,57: S03-metaops/one-by-one.raku#13
+  62,63,64,65,67,74,75,76,77,78: S03-metaops/reduce-edges.raku#2,#3,#4
+  82,83,84,85,86,87,88,89: S03-metaops/one-by-one.raku#13
+  90,91: S03-metaops/one-by-one.raku#12
+  96: S03-metaops/reduce-edges.raku#14
+  97: S03-metaops/one-by-one.raku#11
+  102: S03-metaops/one-by-one.raku#14
+  103: S03-metaops/thunking.raku#1,#9
+  108: S03-metaops/one-by-one.raku#14
+  109: S03-metaops/thunking.raku#1,#9
+  113: S03-metaops/thunking.raku#2
+  119,120: S03-metaops/one-by-one.raku#14
+  121,122: S03-metaops/thunking.raku#1,#9
+  145,146,147: S03-metaops/one-by-one.raku#15
+  151: S03-metaops/reduce-edges.raku#13
+  159: S03-metaops/one-by-one.raku#11
+  163,165: S03-metaops/place-by-place.raku#2 S03-metaops/cases.raku#1
+  169,170: S03-metaops/reduce-edges.raku#6
+  176: S03-metaops/meta-forms.raku#10
+  195,196: S03-metaops/one-by-one.raku#15
+  198,199,200: S03-metaops/one-by-one.raku#10
+  201,202,203: S03-metaops/one-by-one.raku#11
+  204: S03-metaops/reduce-edges.raku#10
+  205,206: S03-metaops/one-by-one.raku#13
+  207: S03-metaops/reduce-edges.raku#10
+  209: S03-metaops/one-by-one.raku#16
+  212,213: S03-metaops/reduce-edges.raku#11
+  215,216,218,219: S03-metaops/reduce-edges.raku#5
+  223,224,225,226,228,229,231,232,233,234,235,236: S03-metaops/meta-rules.raku#1
+  238: S03-metaops/reduce-edges.raku#7
+  244,245,246,247,248,249,250,251,252,253: S03-metaops/meta-rules.raku#1
+  254,255,256,257,258,259,260,261,262: S03-metaops/meta-rules.raku#1 S03-operators/short-circuit.raku#7
+  269,270,271,272,273,274,275,276,277: S03-metaops/meta-rules.raku#1
+  278,279,280,281,282,283,284,285: S03-metaops/meta-rules.raku#1 S03-operators/short-circuit.raku#7
+  292,293,294,295,296,297,298,299,300,301: S03-metaops/meta-rules.raku#1
+  302,303,304,305,306,307,308,309,310: S03-metaops/meta-rules.raku#1 S03-operators/short-circuit.raku#7
+  315,318,326,329: S03-metaops/thunking.raku#2
+  346,347,348: S03-metaops/one-by-one.raku#11
+  352,355,358: S03-metaops/cases.raku#1
+  363: S03-metaops/one-by-one.raku#10
+  368: S03-metaops/reduce-edges.raku#16
+  373: S03-metaops/reduce-edges.raku#15
+  379,380,381,386: S03-metaops/cases.raku#1
+  390,391,392: S03-metaops/meta-forms.raku#2,#4,#5,#6,#7,#12
+  397: S03-metaops/lazy-and-assigning.raku#9
+  404,405,406,407,410,411,412,413,416,417,418,419,422,423,424,425,428,429,430,431,434,435,436,437,440,441,442,443,446,447,448,449,452,453,456,457,460,461,464,465,468,469,472,473,476,477,480,481,484,485,486,487,490,491,492,493,496,497,498,499,502,503,504,505,508,509,510,511,514,515,516,517,520,521,522,523,526,527,528,529: S03-metaops/thunking.raku#1,#8
+  532,533,534,535,538,539,540,541,544,545,546,547,550,551,552,553,556,557,558,559,562,563,564,565,568,569,570,571,574,575,576,577,580,581,584,585,588,589,592,593,596,597,600,601,604,605,608,609,612,613,614,615,618,619,620,621,624,625,626,627,630,631,632,633: S03-metaops/thunking.raku#2
+  638,639: S03-metaops/reduce-edges.raku#12
+  645,646,647,648,649,652,653,654,655,656,659,660,661,662,663,666,667,668,669,670,672,673,674,675,676,678,679,680,681,682,684,685,686,687,688,690,691,692,693,694: S03-metaops/meta-rules.raku#2
+  699,700,701,702: S03-metaops/reduce-edges.raku#8
+  710,712: S03-metaops/reduce-edges.raku#9
+  717,722,727,739,744,749,759,760,761: S03-metaops/reduce-edges.raku#17,#18
+  769: S03-metaops/meta-forms.raku#11
+
+S03-metaops/reverse.t
+  17,18,19,20,21,22: S03-metaops/one-by-one.raku#8 S03-metaops/reverse.raku#1 S03-operators/in-order.raku#1
+  23,24: S03-metaops/one-by-one.raku#8 S03-metaops/reverse.raku#1 S03-operators/in-order.raku#14
+  28,29,30,31,32,33: S03-metaops/one-by-one.raku#8 S03-metaops/reverse.raku#1 S03-operators/on-paper.raku#1
+  34,35: S03-metaops/one-by-one.raku#8 S03-metaops/reverse.raku#1 S03-operators/on-paper.raku#4
+  36,37,38,39: S03-metaops/one-by-one.raku#8 S03-metaops/reverse.raku#1 S03-operators/on-paper.raku#2
+  40,41: S03-metaops/one-by-one.raku#8 S03-metaops/reverse.raku#1 S03-operators/on-paper.raku#7
+  45,46,47,48,49,50,51,52: S03-metaops/one-by-one.raku#8 S03-metaops/reverse.raku#1 S03-operators/in-order.raku#1
+  55,56: S03-metaops/cases.raku#1
+  57: S03-metaops/lazy-and-assigning.raku#14
+  60: S03-metaops/lazy-and-assigning.raku#12
+  64: S03-metaops/one-by-one.raku#9
+  69: S03-metaops/cases.raku#3
+  77: S03-metaops/one-by-one.raku#9
+  81: S03-metaops/cases.raku#1
+  88: S03-metaops/one-by-one.raku#9
+  94,97,100,105,107,109,114,116,121,123,128,130,135,137,142,144,146,151,153,155: S03-metaops/thunking.raku#3,#4,#5,#6,#7
+  158,159: S03-metaops/cases.raku#3
+  161,162,163,164,169,171: S03-metaops/meta-forms.raku#2,#4,#5,#6,#7,#12
+  174: S03-metaops/one-by-one.raku#9
+  180,181,183,184: S03-metaops/lazy-and-assigning.raku#10
+  191,192: S03-metaops/one-by-one.raku#9
+  197: S03-metaops/cases.raku#3
+
+S03-metaops/zip.t
+  4,6: S03-metaops/one-by-one.raku#1
+  8: S03-metaops/one-by-one.raku#2
+  10,12: S03-metaops/one-by-one.raku#1
+  14,16: S03-metaops/one-by-one.raku#2
+  19,20: S03-metaops/one-by-one.raku#6
+  23,24,25: S03-metaops/one-by-one.raku#2
+  30,31,33,36,40,41: S03-metaops/hyper-shapes.raku#5
+  46: S03-metaops/one-by-one.raku#3
+  51: S03-metaops/one-by-one.raku#1
+  56,57,58: S03-metaops/lazy-and-assigning.raku#3
+  62: S03-metaops/one-by-one.raku#1
+  67: S03-metaops/lazy-and-assigning.raku#8
+  72: S03-metaops/lazy-and-assigning.raku#4
+  78: S03-metaops/lazy-and-assigning.raku#8
+  82: S03-metaops/one-by-one.raku#4 S03-metaops/cases.raku#1
+  83: S03-metaops/lazy-and-assigning.raku#7
+  86: S03-metaops/one-by-one.raku#4 S03-metaops/cases.raku#1
+  87: S03-metaops/one-by-one.raku#4
+  91,92,93,94,95,96,97,98,102,103,104,105,106,107,108,109: S03-metaops/lazy-and-assigning.raku#1
+  112,113: S03-metaops/cases.raku#3
+  115,116,117,118: S03-metaops/meta-forms.raku#2,#4,#5,#6,#7,#12
+  123,128,130,132,137,139,144,146,151,153,158,160,165,167,169,174,176,178: S03-metaops/thunking.raku#3,#4,#5,#6,#7
+  182,184,186,188: S03-metaops/lazy-and-assigning.raku#4
+  191,195: S03-metaops/cases.raku#1

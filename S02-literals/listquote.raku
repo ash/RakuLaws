@@ -15,8 +15,10 @@ law 'any run of spaces, tabs and line ends separates the words', @list-gap, -> $
 law 'white space at the two ends is ignored',                    @list-gap, -> $w, $g { alike(EVAL('<' ~ $g ~ $w.join(' ') ~ $g ~ '>'), $w.List) };
 law 'the result is a List of Str with as many elements as words', @lists, -> $w { my $l := EVAL("<$w.join(' ')>");
     ('List' => $l.WHAT === List, 'elems' => equal($l.elems, $w.elems), 'Str' => so $l.all ~~ Str) };
-law 'characters that are not white space do not separate', pairs-of(@lists, (',', '/', '\\', ';', "\xA0", '.', '|', '-', '=', '"', "'", "\x[2060]", '_'), :n(250)), -> $w, $sep {
-    str-is(EVAL('<' ~ $w.join($sep) ~ '>'), $w.join($sep)) };
+# \q, \qq, \qx, \qw ... begin a quote inside this one (\qq[...]), so a backslash before a word that is such a name is written twice.
+sub slash($w) { $w ~~ /^ q q? [ ww? | x ]? $/ ?? '\\\\' !! '\\' }
+law 'characters that are not white space do not separate', (|((['a', 'qx'], '\\'),), |pairs-of(@lists, (',', '/', '\\', ';', "\xA0", '.', '|', '-', '=', '"', "'", "\x[2060]", '_'), :n(250))).List, -> $w, $sep {
+    str-is(EVAL('<' ~ ($sep eq '\\' ?? $w[0] ~ $w.skip.map({ slash($_) ~ $_ }).join !! $w.join($sep)) ~ '>'), $w.join($sep)) };
 law 'a no-break space is part of a word',  @lists, -> $w { alike(EVAL('<' ~ $w.join("\xA0") ~ ' x>'), ($w.join("\xA0"), 'x')) };
 law 'one word is a Str; none is the empty List', @words, -> $w {
     ('one' => str-is(EVAL("< $w >"), $w), 'none' => alike(EVAL('< >'), ()), '<> is an error' => !(try EVAL('<>')).defined) };
@@ -43,8 +45,8 @@ law 'a pair value :k<a b> is the list quote', @lists, -> $w { my $t = $w.join(' 
     alike(EVAL(":k<$t>"), 'k' => $w.List) && alike(EVAL(":k<$w[0]>"), 'k' => $w[0]) };
 
 # ---- backslashes and the delimiter ----
-law 'a backslash is kept except before \\ or the delimiter', @words, -> $w {
-    ('kept' => str-is(EVAL("<a\\$w>"), "a\\$w"), 'doubled' => str-is(EVAL("<a\\\\$w>"), "a\\$w"), 'delimiter' => str-is(EVAL("<a\\>$w>"), "a>$w")) };
+law 'a backslash is kept except before \\ or the delimiter', ('q', 'qx', |@words).List, -> $w {
+    ('kept' => str-is(EVAL("<a{slash($w)}$w>"), "a\\$w"), 'doubled' => str-is(EVAL("<a\\\\$w>"), "a\\$w"), 'delimiter' => str-is(EVAL("<a\\>$w>"), "a>$w")) };
 law 'balanced angle brackets nest',           @words, -> $w { str-is(EVAL("<a<$w>b>"), "a<$w>b") && alike(EVAL("<a <$w> b>"), ('a', "<$w>", 'b')) };
 law '# does not start a comment in a list quote', @lists, -> $w { alike(EVAL("<$w.join(' #')>"), ($w[0], |$w[1..*].map({ "#$_" })).List) };
 

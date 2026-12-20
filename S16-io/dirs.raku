@@ -10,7 +10,7 @@ END { if $dir { wipe($dir) } }
 my @names = words-domain(:n(15)).unique(:as(&fc)).list;
 
 law '$*CWD, $*HOME and $*TMPDIR are absolute paths of directories', (1,), -> $ { my %d = CWD => $*CWD, HOME => $*HOME, TMPDIR => $*TMPDIR;
-    (|%d.sort(*.key).map(-> $p { $p.key => $p.value ~~ IO::Path && $p.value.is-absolute && $p.value.d && same-str((EVAL $p.value.raku).Str, $p.value.Str) })) };
+    (|%d.sort(*.key).map(-> $p { $p.key => $p.value ~~ IO::Path && $p.value.is-absolute && $p.value.d && same-str((EVAL $p.value.raku).Str, $p.value.Str) && $p.value.gist.contains($p.value.Str.subst(/'/' $/, '')) })) };
 law 'all three can be set for a scope, and are what they were after it', @names, -> $n { my @before = ($*CWD, $*HOME, $*TMPDIR).map(*.Str); my @in;
     { temp $*CWD = "/$n".IO; temp $*HOME = "/$n/h".IO; temp $*TMPDIR = "/$n/t".IO; @in = ($*CWD, $*HOME, $*TMPDIR).map(*.Str) }
     ('within' => alike(@in.List, ("/$n", "/$n/h", "/$n/t")), 'after' => alike(($*CWD, $*HOME, $*TMPDIR).map(*.Str).List, @before.List)) };

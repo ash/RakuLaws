@@ -2,7 +2,7 @@
 use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 
-my @pos = flat naturals, rats.map(*.abs), tame-nums;
+my @pos = flat naturals, rats.map(*.abs), tame-nums, 2, 5, 42, 1/42, 1e2;
 
 law 'sqrt(x)**2 is x',            @pos, -> $x { near $x.sqrt ** 2, $x };
 law 'sqrt(x) >= 0',               @pos, -> $x { $x.sqrt >= 0 };

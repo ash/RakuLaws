@@ -1,0 +1,15 @@
+S19-command-line-options/01-dash-uppercase-i.t
+  76,91: S19-command-line-options/dash-n-p-i.raku#6
+
+S19-command-line-options/02-dash-n.t
+  26: S19-command-line-options/dash-n-p-i.raku#1
+  35: S19-command-line-options/dash-n-p-i.raku#3
+  50,51,52: S19-command-line-options/dash-n-p-i.raku#1
+  57,68,79: S19-command-line-options/dash-n-p-i.raku#4
+
+S19-command-line-options/03-dash-p.t
+  23,33,44: S19-command-line-options/dash-n-p-i.raku#2
+
+S19-command-line-options/04-negation.t
+  13: S19-command-line-options/dash-n-p-i.raku#8
+  21,28: no law: [contradiction] asks that standard output has the words SORRY and cannot be negated: they go to standard output on neither engine; that such options are refused is a law

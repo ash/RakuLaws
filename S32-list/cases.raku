@@ -1,0 +1,28 @@
+# Tables of cases behind roast/S32-list: forms, declarations and single facts that no rule states. The rules are in by-hand.raku, by-hand-in-order.raku
+# and the files of the single routines.
+use lib $*PROGRAM.parent(2).add('lib').Str;
+use Test::Laws;
+use MONKEY-SEE-NO-EVAL;
+
+# A row is a name, what is done, and what comes of it. A Seq is compared by what it gives.
+sub gives($, &do, Mu $want) { my Mu $got := do(); $got := $got.List if $got ~~ Seq:D; alike($got, $want) }
+
+law 'lists made and declared in each way', (
+    ('a multi named cross', { EVAL 'multi sub cross() { 42 }; cross()' }, 42), ('cross after it', { cross((1, 2), (3,)) }, ((1, 3), (2, 3))), ('list()', { my $l = list(1, 2, 3); $l }, (1, 2, 3)), ('+list()', { my $l = list(1, 2, 3); +$l }, 3), ('List.new', { my $l = List.new(4, 5, 6); $l }, (4, 5, 6)), ('+List.new', { my $l = List.new(4, 5, 6); +$l }, 3), ('is List', { my @l is List = 1, 2, 3; @l }, (1, 2, 3)), ('is List, its type', { my @l is List = 1, 2, 3; @l.WHAT }, List), ('is List, one', { my @l is List = 'foo'; @l }, ('foo',)), ('+ is List, one', { my @l is List = 'foo'; +@l }, 1)), &gives;
+law 'first written as a listop, with a block and then its list', (
+    ('', { first { $^a % 2 }, 1, 2, 3, 4, 5, 6, 7, 8 }, 1), (':v', { first { $^a % 2 }, :v, 1, 2, 3, 4, 5, 6, 7, 8 }, 1), (':k', { first { $^a % 2 }, :k, 1, 2, 3, 4, 5, 6, 7, 8 }, 0), (':kv', { (first { $^a % 2 }, 1, 2, 3, 4, 5, 6, 7, 8, :kv) }, (0, 1)), (':p', { first { $^a % 2 }, :p, 1, 2, 3, 4, 5, 6, 7, 8 }, 0 => 1), (':end', { first { $^a % 2 }, :end, 1, 2, 3, 4, 5, 6, 7, 8 }, 7), (':end :k', { first { $^a % 2 }, :end, :k, 1, 2, 3, 4, 5, 6, 7, 8 }, 6), (':end :kv', { (first { $^a % 2 }, 1, 2, 3, 4, 5, 6, 7, 8, :end, :kv) }, (6, 7)), (':end :p', { first { $^a % 2 }, :end, :p, 1, 2, 3, 4, 5, 6, 7, 8 }, 6 => 7), ('of a junction', { (first 'c' | 'b', <a b c b a>) }, 'b'), ('on an array', { my @l = 1 ... 10; first { ($^a % 2) }, |@l }, 1)), &gives;
+my role Foo[$v] { method foo { $v } }
+law 'single facts of duckmap, map and grep', (
+    ('duckmap roles', { my $l = ((1 but Foo["a"]), 2, (3 but Foo["b"])); $l.duckmap({ .foo }) }, ("a", 2, "b")), ('a list with nothing before its comma', { my @r = map { (), }, <a b c d>; @r }, [((),), ((),), ((),), ((),)]), ('a sub with a slurpy, part given', { map(&sprintf.assuming("%x"), 9..12) }, <9 a b c>.map(*.Str).List), ('in an array', { [foo => (1, 2, 3).map: { $_ }].[0].value.join(":") }, '1:2:3'), ('in a hash', { my $h = { foo => (1, 2, 3).map: { $_ } }; $h<foo>.join(":") }, '1:2:3'), ('a Slip type object', { Any.map({ Slip }) }, (Slip,)), ('LAST', { my $ran; my $it := (^20).map({ LAST $ran = True; last if $_ == 10; $_ }).iterator; my $n = 0; until (my \v = $it.pull-one) =:= IterationEnd { $n++ }; ($n, $ran) }, (10, True)), ('redo', { my $n = 0; my $got = (1..5).grep({ if $_ == 3 { $n++; redo unless $n == 3 }; $_ }).join('|'); ($got, $n) }, ('1|2|3|4|5', 3))), &gives;
+law 'end without a thing does not compile', (' end() ',), -> $code { exception-of({ EVAL $code }) ~~ X::TypeCheck::Argument };
+law 'a block whose last parameter may be left out is taken by reduce and by produce', ('reduce', 'produce'), -> $how { my $got = EVAL "$how -> \$a, \$b, \$c? \{ \$a + \$b * (\$c//1) \}, 1, 2"; $how eq 'reduce' ?? alike($got, 3) !! alike($got[0], 1) };
+law 'a block after a colon is the argument of grep', ((1 .. 10).List, (1, 2), ()), -> @l { my @r = EVAL '@l.grep :{ ($_ % 2) }'; my @k = EVAL '@l.grep :{ ($_ % 2) }, :k'; alike(@r, @l.grep({ $_ % 2 }).Array) && alike(@k, (^@l).grep({ @l[$_] % 2 }).Array) };
+my @nums = 5, -3, 7, 0, 1, -9; my %raku = r => 1, a => 2, k => 3, u => 4;
+law 'single facts of min and sort', (
+    ('a block with a colon and no space', { (@nums.min:{ $^a <=> $^b }) }, -9), ('pairs', { my @s = %raku.sort: { .value }; (@s[0].WHAT, (@s.map: { .key }).join) }, (Pair, 'raku')), ('an empty array', { EVAL '(.elems, .sort.elems) with @' }, (0, 0)), ('objects', { class Plain { }; my ($x, $y) = Plain.new, Plain.new; my @s = ($x, $y).sort; (+@s, so @s.grep(* === $x), so @s.grep(* === $y)) }, (2, True, True))), &gives;
+sub pulls-of($n is rw) { Seq.new: class :: does Iterator { method pull-one { $n++; IterationEnd } }.new }
+sub counts-only($n is rw, $count) { Seq.new: class :: does PredictiveIterator { method pull-one { $n++; IterationEnd }; method count-only { $count } }.new }
+law 'single facts of a Seq: written down, sunk, counted, and from a for', (
+    ('.raku of one within a list', { (1, $((2, 3).Seq)).raku.EVAL.flat.map({ $_ ~~ Seq ?? .List !! $_ }) }, (1, (2, 3))), ('.raku of a consumed one', { my $s := (1, 2).Seq; $s.List.elems; my $t = $s.raku.EVAL; ($t ~~ Seq:D, exception-of({ $t.list }).WHAT) }, (True, X::Seq::Consumed)), ('.sink of a cached one', { my $n = 0; my $s = pulls-of($n); $s.cache; $s.sink; $n }, 0), ('.sink', { my $n = 0; my $s = pulls-of($n); $s.sink; my $once = $n > 0; $s.sink; $once }, True), ('.Numeric counts without a pull', { my $n = 0; (counts-only($n, 7).Numeric, $n) }, (7, 0)), ('.elems, then twice through', { given Seq.new((1, 2, 3).iterator) { (.elems, (so 1 | 2 | 3 ~~ .all), (so 1 | 2 | 3 ~~ .all)) } }, (3, True, True)), ('lazy for', { my $sum = 0; my $s = (lazy for ^4 { $sum += $_; $_ }); my $t = $s.WHAT; my $early = +$sum; my $l = $s.head(4).eager.List; ($t, $early, $l, +$sum) }, (Seq, 0, (0, 1, 2, 3), 6)), ('for', { my $sum = 0; my $s = (for ^4 { $sum += $_; $_ }); ($s.WHAT, $sum) }, (List, 6)), ('junctions in a sequence', { ({ 1 | -1 } ... *)[^3].map({ ($_ ~~ Junction, so $_ == 1, so $_ == -1) }) }, ((True, True, True), (True, True, True), (True, True, True))), ('junctions, .raku', { ({ 1 | -1 } ... *)[^3].raku }, '(any(1, -1), any(1, -1), any(1, -1))')), &gives;
+
+done-laws;

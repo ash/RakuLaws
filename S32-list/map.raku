@@ -2,7 +2,7 @@
 use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 
-my @lists = int-lists(:n(200));
+my @lists = (|int-lists(:n(200)), (1, 2, 3, 4, 5), (1, 2, 3, 4), (1, 2, 3), (1, 4, 2, 5, 3, 6)).List;
 my @two   = pairs-of(@lists, @lists);
 my @three = triples-of(@lists, @lists, @lists, :n(200));
 
@@ -26,9 +26,11 @@ law 'a hyper method call is a map',              @lists, -> @a { alike(@a».abs.
 law 'a block of two parameters takes two at a time', @lists.grep(*.elems %% 2).list, -> @a {
     ('sums' => alike(@a.map(-> $x, $y { $x + $y }).List, @a.rotor(2).map({ .[0] + .[1] }).List),
      'placeholders' => alike(@a.map({ $^a - $^b }).List, @a.rotor(2).map({ .[0] - .[1] }).List),
-     'count' => equal(@a.map(-> $x, $y { 1 }).elems, @a.elems div 2)) };
+     'count' => equal(@a.map(-> $x, $y { 1 }).elems, @a.elems div 2),
+     'sub' => alike((map -> $x, $y { $x + $y }, @a).List, (^(@a.elems div 2)).map(-> $i { @a[2 * $i] + @a[2 * $i + 1] }).List)) };
 law 'a block of three parameters takes three at a time', @lists.grep(*.elems %% 3).list, -> @a {
-    alike(@a.map(-> $x, $y, $z { $x + $y * $z }).List, @a.rotor(3).map({ .[0] + .[1] * .[2] }).List) };
+    alike(@a.map(-> $x, $y, $z { $x + $y * $z }).List, @a.rotor(3).map({ .[0] + .[1] * .[2] }).List) &&
+    alike(map({ $^x + $^y * $^z }, @a).List, (^(@a.elems div 3)).map(-> $i { @a[3 * $i] + @a[3 * $i + 1] * @a[3 * $i + 2] }).List) };
 law 'an optional second parameter takes what is left', @lists, -> @a {
     alike(@a.map(-> $x, $y = 100 { $x + $y }).List, @a.batch(2).map({ .[0] + (.elems > 1 ?? .[1] !! 100) }).List) };
 law 'a block that gives Empty drops the element', @lists, -> @a {
@@ -115,11 +117,11 @@ my &more = -> Int $x { $x * 2 + 1 }; my &odd = { $_ ~~ Int ?? $_ * 2 + 1 !! $_ }
 law 'duckmap with a block for Int goes into what is not one, keeping arrays arrays and lists lists', (^120).map({ nest(3, &odd, False).List }).List, -> $x { alike($x[0].duckmap(&more), $x[1]) && alike(duckmap(&more, $x[0]), $x[1]) };
 law 'duckmap with a block for anything asks about the elements only, not about what is in them', (^80).map({ nest(3, &odd, False)[0] }).List, -> $l { my @e = |$l; my $f = { $_ ~~ Str ?? $_ ~ 'b' !! $_ ~~ Iterable ?? .elems !! Any }; my @want = @e.map($f);
     ('answers' => alike($l.duckmap($f).List, @want.List), 'kind' => $l.duckmap($f).WHAT === $l.WHAT, 'sub' => alike(duckmap($f, $l).List, @want.List)) };
-law 'the lists that deepmap gives inside a list are items', pairs-of(@lists, @lists, :n(60)), -> @a, @b { my $r := (@a.List, @b.List, 5).deepmap(* + 1); same-str($r.raku, '($(' ~ shown(@a) ~ '), $(' ~ shown(@b) ~ '), 6)') };
+law 'the lists that deepmap gives inside a list are items', (|(((0, 1), (2, 3)),), |pairs-of(@lists, @lists, :n(60))).List, -> @a, @b { my $r := (@a.List, @b.List, 5).deepmap(* + 1); same-str($r.raku, '($(' ~ shown(@a) ~ '), $(' ~ shown(@b) ~ '), 6)') };
 sub shown(@a) { !@a ?? ' ' !! @a == 1 ?? "{@a[0] + 1}," !! @a.map(* + 1).join(', ') }
 law 'next in the block of deepmap, nodemap, duckmap and map leaves that element out', pairs-of(lists-of(<a b c d>, :n(80)), <a b c>), -> @a, $no { my @want = @a.grep(* ne $no).map(*.uc); my &f = { next if $_ eq $no; .uc };
     ('deepmap' => alike(@a.List.deepmap(&f).List, @want.List), 'nodemap' => alike(@a.List.nodemap(&f).List, @want.List), 'duckmap' => alike(@a.List.duckmap(&f).List, @want.List), 'map' => alike(@a.map(&f).List, @want.List)) };
-law 'deepmap of a typed array is typed as long as the answers fit, else a List', pairs-of(lists-of(<a bb cccc>, :n(40)), @lists.head(60)), -> @w, @n { my Str @s = @w; my Int @i = @n;
+law 'deepmap of a typed array is typed as long as the answers fit, else a List', (|((<a bb cccc>.List, (1, 2, 4)),), |pairs-of(lists-of(<a bb cccc>, :n(40)), @lists.head(60))).List, -> @w, @n { my Str @s = @w; my Int @i = @n;
     ('Str to Str' => alike(@s.deepmap('x' ~ *), Array[Str].new(@w.map('x' ~ *))), 'Int to Int' => alike(@i.deepmap(* + 1), Array[Int].new(@n.map(* + 1))),
      |('Str to Int' => alike(@s.deepmap(*.chars), @w.map(*.chars).List) if @w), |('Int to Rat' => alike(@i.deepmap(* / 2), @n.map(* / 2).List) if @n)) };
 
@@ -139,7 +141,7 @@ law 'a block of four or of five parameters takes as many at a time', (lists-of((
     for ^(@b / 4) -> $i { @x.push(@b[4 * $i] ~ @b[4 * $i + 1] ~ @b[4 * $i + 2] ~ @b[4 * $i + 3]) }; for ^(@c / 5) -> $i { @y.push((^5).map({ @c[5 * $i + $_] }).join) };
     ('four' => alike(@b.map({ $^a ~ $^b ~ $^c ~ $^d }).List, @x.List), 'five' => alike(@c.map({ $^a ~ $^b ~ $^c ~ $^d ~ $^e }).List, @y.List), 'five, pointy' => alike(@c.map(-> $a, $b, $c, $d, $e { "$a$b$c$d$e" }).List, @y.List)) };
 law 'a block that needs more elements than are left dies', pairs-of((1 .. 11).list, ((2, { $^a + $^b }), (3, { $^a + $^b + $^c }), (4, -> $a, $b, $c, $d { $a }))), -> $n, ($k, &f) { my $dies = throws-a({ (^$n).List.map(&f).eager }, Exception); $n %% $k ?? (^$n).List.map(&f).elems == $n div $k !! $dies };
-law 'a block that gives an undefined value gives one element each time', pairs-of(@lists, (-> $ { Mu }, -> $ { Any }, -> $ { Int }, { my $u; $u }, { my $u = Mu; $u }, -> $ { Nil }, -> $ { Failure })), -> @a, &f { my @r = map(&f, @a); my @m = @a.map(&f); +@r == @a && +@m == @a && @a.map(&f).elems == @a && !@m.grep(*.defined) };
+law 'a block that gives an undefined value gives one element each time', (|((<a b c d>.List, -> $ { Mu }), (<a b c d>.List, { my $u = Mu; $u })), |pairs-of(@lists, (-> $ { Mu }, -> $ { Any }, -> $ { Int }, { my $u; $u }, { my $u = Mu; $u }, -> $ { Nil }, -> $ { Failure }))).List, -> @a, &f { my @r = map(&f, @a); my @m = @a.map(&f); +@r == @a && +@m == @a && @a.map(&f).elems == @a && !@m.grep(*.defined) };
 law 'a method call, or a call, with nothing before it works on the element', @lists, -> @a { my @calls = @a.map(-> $v { -> { $v * 3 } }); my @want = @a.map(-> $v { $v * 3 }); my @abs = @a.map(-> $v { $v < 0 ?? -$v !! $v }); $_ = 4; my @r = @a.map: { .abs };
     ('.abs' => alike(@r.List, @abs.List), '$_.abs' => alike(@a.map({ $_.abs }).List, @abs.List), 'outside' => .Int === 4, '.()' => alike(@calls.map({ .() }).List, @want.List), '$_()' => alike(@calls.map({ $_() }).List, @want.List), 'after a lone $_' => alike(@calls.map({ $_; $_() }).List, @want.List)) };
 law 'a block that says what it returns gives its values, kept or sunk', @lists, -> @a { my $i = 0; @a.map(-> \x --> Int { $i++ }).sink; my $j = 0; my @r = @a.map(-> \x --> Int { $j++; x }); my @s = @a.map(sub (Int $x --> Int:D) { $x }); $i == @a && $j == @a && alike(@r.List, @a.List) && alike(@s.List, @a.List) };

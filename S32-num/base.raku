@@ -35,4 +35,11 @@ table 'num-base',  pairs-of(tame-nums, (2, 10, 16)), -> $x, $b { $x.base($b) };
 table 'base-bad',  ((1, 1), (1, 0), (1, 37), (1, -1), (255, 16.0), (255, 2.9)), -> $n, $b { $n.base($b) };
 table 'base-repeating', pairs-of(small-rats, (2, 10, 16), :n(150)), -> $x, $b { $x.base-repeating($b) };
 
+# The digits by hand, so that the value does not rest on parse-base.
+sub by-hand($n is copy, $b) { my $sign = $n < 0 ?? '-' !! ''; $n = $n.abs; my $s = ''; repeat { $s = @digits[$n % $b] ~ $s; $n div= $b } while $n; $sign ~ $s }
+my @roast = ((0, 8), (0, 2), (42, 10), (42, 16), (42, 2), (35, 36), (36, 36), (-12, 16), (121, 11)).List;
+law 'n.base(b) and n.base(b, d) are the digits by hand, with the radix as an Int or a string', (|@roast, |pairs-of(ints, @radix, :n(200))).List, -> $n, $b { my $want = by-hand($n, $b);
+    ('base(b)' => same-str($n.base($b), $want), 'base("b")' => same-str($n.base(~$b), $want), 'base(b, 0)' => same-str($n.base($b, 0), $want) && same-str($n.base(~$b, 0), $want), 'base(b, 3)' => same-str($n.base($b, 3), "$want.000") && same-str($n.base(~$b, 3), "$want.000")) };
+law 'a number of digits beyond all measure is refused, in words about numbers of digits', (((255, 16), (1, 2), (0, 10), (-7, 36)).list X (9999999999999999999999999999999999999999999999999, 10 ** 20, 2 ** 100)).map({ (|.[0], .[1]) }).List, -> $n, $b, $d { my $e = exception-of({ $n.base($b, $d) }); $e.defined && !$e.message.contains('repeat count') };
+
 done-laws;

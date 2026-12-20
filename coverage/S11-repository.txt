@@ -1,0 +1,16 @@
+S11-repository/cur-candidates.t
+  58,59,60,62,63,64,68,69,70,71,73,74,75,76,78: S11-repository/repositories.raku#1
+  88,89,90,91,95,96,97,98,99,102,103,104,105,106: S11-repository/repositories.raku#2
+  109,110: S11-repository/repositories.raku#3
+  114,117,118,119,120,123,124,125,126: S11-repository/repositories.raku#2
+  164,165,166,168,169,170,171: S11-repository/repositories.raku#6
+  174,175,176: S11-repository/repositories.raku#7
+  182,183,185,186,187,189,192,193: S11-repository/repositories.raku#8
+
+S11-repository/cur-current-distribution.t
+  16,25,34,48,57,66,85,94,103: S11-repository/repositories.raku#9
+
+S11-repository/curli-install.t
+  15,16,17,18,19: S11-repository/repositories.raku#5
+  30: S11-repository/repositories.raku#4
+  36,37,38,39,40,43,47,48,49,51,55,57,58: S11-repository/repositories.raku#5

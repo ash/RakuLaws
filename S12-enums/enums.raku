@@ -49,14 +49,14 @@ law 'a member smart-matches itself and not the others', pairs-of(@days, @days), 
 # Strings as values.
 law 'an enum of strings: Str and value are the value, key the name', (red, green, blue), -> $m { my %w = Word.enums; same-str($m.value, %w{$m.key}) && same-str($m.Str, $m.value) && $m ~~ Str && $m ~~ Word && Word($m.value) === $m && $m.raku eq "Word::{$m.key}" };
 law 'an enum of two types, or of values not of its type, is refused', [1], -> $ { throws-a({ EVAL 'my enum Mixed (a => 1, b => "bar")' }) && throws-a({ EVAL 'my Str enum Strs (a => 1)' }) };
-law 'an enum declared Cool may hold numbers and strings', pairs-of((0 .. 20).list, <x bar z9>, :n(20)), -> $n, $s {
+law 'an enum declared Cool may hold numbers and strings', pairs-of((0 .. 20).list, <x bar z9>, :n(63)), -> $n, $s {
     my @got = EVAL "my Cool enum Both (a => $n, b => '$s'); (a.value, b.value)"; ('number' => same(@got[0], $n), 'string' => same-str(@got[1], $s)) };
 
 # Enums from generated source: names without a value count on from the one before, with .succ.
 my @decls = (^30).map(-> $ { my $n = 1 + rnd(6); my $next = 0; (^$n).map(-> $i { my $given = !rnd(3); my $v = $given ?? rnd(40) - 10 !! $next; $next = $v + 1; ("m$i", $v, $given) }).eager.List }).List;
 law 'a name without a value is one more than the name before it', @decls, -> $d { my $source = $d.map(-> ($k, $v, $given) { $given ?? "$k => $v" !! "'$k'" }).join(', '); my %got = EVAL "my enum E ($source,); E.enums";
     alike(%got, %($d.map({ $_[0] => $_[1] }))) };
-law 'a list of words is numbered from 0, also when the list is computed', (1 .. 20).list, -> $n { my %got = EVAL "my enum E ({ '"k" X~ ^' ~ $n }); E.enums"; my %anon = EVAL "enum < { (^$n).map({ "w$_" }).join(' ') } >"; alike(%got, %((^$n).map({ "k$_" => $_ }))) && alike(%anon, %((^$n).map({ "w$_" => $_ }))) };
+law 'a list of words is numbered from 0, also when the list is computed', (1 .. 20).list, -> $n { my %got = EVAL "my enum E ({ '"k" X~ ^' ~ $n }); E.enums"; my %anon = EVAL "enum < { (^$n).map({ "w$_" }).join(' ') } >"; alike(%got, %((^$n).map({ "k$_" => $_ }))) && alike(%anon, %((^$n).map({ "w$_" => $_ }))) && (EVAL "my enum E ({ '"k" X~ ^' ~ $n }); E.enums").WHAT === Map };
 law 'values count on from a string as .succ does',  <a x az z9 file1>, -> $s { my %got = EVAL "my enum E (first => '$s', 'second', 'third'); E.enums"; same-str(%got<second>, $s.succ) && same-str(%got<third>, $s.succ.succ) };
 law 'an anonymous enum is a Map of names to numbers', [1], -> $ { my $e = enum < ook! ook. ook? >; my %e = enum :: < foo bar baz >; $e ~~ Map && alike($e.Hash, { 'ook!' => 0, 'ook.' => 1, 'ook?' => 2 }) && alike(%e, { foo => 0, bar => 1, baz => 2 }) };
 
@@ -86,7 +86,7 @@ law 'the enum itself is not any of its members', @members, -> $m { my \e = $m.WH
 law '.enums is a Map, of the core enums too',       (Day, Word, Bool, Order, Endian, Signal), -> \e { e.enums.WHAT === Map && e.enums.elems > 0 && so e.enums.kv.map(-> $k, $v { e::{$k}.value eqv $v }).all };
 law 'an enum from a list of pairs, from Z=> or from a hash has those names and values', (1 .. 9).list, -> $n { my $names = '(^' ~ $n ~ ').map({ "n-" ~ $_ })'; my $pairs = '(^' ~ $n ~ ').map({ "n-" ~ $_ => 2 ** $_ })'; my %want = (^$n).map({ "n-$_" => 2 ** $_ });
     ('Z=>' => alike((EVAL "my enum E (($names) Z=> (1, 2, 4 ... *)); E.enums").Hash, %want), 'pairs' => alike((EVAL "my enum E ($pairs); E.enums").Hash, %want), 'hash' => alike((EVAL 'BEGIN my %h = ' ~ $pairs ~ '; my enum E (%h); E.enums').Hash, %want),
-     'a value' => equal((EVAL "my enum E (($names) Z=> (1, 2, 4 ... *)); E::<n-0>").value, 1)) };
+     'a value' => equal((EVAL "my enum E (($names) Z=> (1, 2, 4 ... *)); E::<n-0>").value, 1), 'a Map each time' => (EVAL "my enum E (($names) Z=> (1, 2, 4 ... *)); E.enums").WHAT === Map && (EVAL "my enum E ($pairs); E.enums").WHAT === Map && (EVAL 'BEGIN my %h = ' ~ $pairs ~ '; my enum E (%h); E.enums').WHAT === Map) };
 my Array enum Sizes ( Letter => [0, 0, 612, 793], Tabloid => [0, 0, 792, 1224], Odd => [7] );
 law 'an enum of arrays: pairs, keys, values, kv, antipairs and invert are those of the pairs', (1,), -> $ { my @p = Letter => [0, 0, 612, 793], Odd => [7], Tabloid => [0, 0, 792, 1224]; my &key = { .key }; my &by-key = *.sort({ .key ~~ Str ?? .key !! .value });
     ('pairs' => alike(by-key(Sizes.pairs).List, @p.List), 'keys' => alike(Sizes.keys.sort.List, <Letter Odd Tabloid>), 'values' => alike(Sizes.values.sort(*.elems).map(*.List).head.List, (7,)) && equal(Sizes.values.elems, 3), 'kv' => equal(Sizes.kv.elems, 6) && alike(Sizes.kv.grep(Str).sort.List, <Letter Odd Tabloid>),

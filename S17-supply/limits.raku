@@ -37,17 +37,17 @@ law 'interval ticks by the scheduler it is given, from 0, after the delay', trip
 law 'a tiny, zero or negative period counts from 0 all the same', (.0001, .00001, 0, -1, -100).list, -> $t { CONTROL { when CX::Warn { .resume } }; my @got; in-time { react { whenever Supply.interval($t) { @got.push: $_; done if $_ == 5 } } }; alike @got, [0 .. 5] };
 
 # ---- throttle with a control and a status ----
-law 'throttle with a limit of 0 holds everything until the control supply gives a limit', triples-of((0 .. 12).list, (1 .. 5).list, (True, False).list, :n(20)), -> $k, $n, $twice { my ($control, $status) = Supplier.new, Supplier.new; my $told = Promise.new; my %last; $status.Supply.tap: { if .<id> eq 'done' { %last = %$_; try $told.keep } };
+law 'throttle with a limit of 0 holds everything until the control supply gives a limit', triples-of((0 .. 12).list, (1 .. 5).list, (True, False).list, :n(130)), -> $k, $n, $twice { my ($control, $status) = Supplier.new, Supplier.new; my $told = Promise.new; my %last; $status.Supply.tap: { if .<id> eq 'done' { %last = %$_; try $told.keep } };
     my atomicint $inside = 0; my atomicint $over = 0; my atomicint $ran = 0; my @seen; my $end = Promise.new;
     (1 .. $k).Supply.throttle(0, { $ran⚛++; $over⚛++ if ++⚛$inside > $n; my $x = (^200).sum; $inside⚛--; $_ * 10 }, :$control, :$status).tap: { @seen.push: .result }, done => { $end.keep };
     my $held = ⚛$ran == 0 && @seen == 0; if $k > 0 { $control.emit: "limit: 0" if $twice; $held &&= ⚛$ran == 0; $control.emit: "limit: $n" }
-    await Promise.anyof(Promise.allof($end, $told), Promise.in(10));
-    ('held' => $held, 'done' => ?$end && ?$told, 'values' => alike(@seen.Bag, (1 .. $k).map(* * 10).Bag), 'at once' => equal(⚛$over, 0), |($k == 0 ?? () !! ('allowed' => equal(%last<allowed>, $n), 'limit' => equal(%last<limit>, $n), 'emitted' => equal(%last<emitted>, $k), 'bled' => equal(%last<bled>, 0), 'buffered' => equal(%last<buffered>, 0), 'running' => equal(%last<running>, 0)))) };
+    await Promise.anyof(Promise.allof($end, $told), Promise.in($k ?? 10 !! 1));
+    ('held' => $held, 'done' => ?$end && ?$told, 'values' => alike(@seen.Bag, (1 .. $k).map(* * 10).Bag), 'in order, one at a time' => $n > 1 || alike(@seen.List, (1 .. $k).map(* * 10).List), 'at once' => equal(⚛$over, 0), |($k == 0 ?? () !! ('allowed' => equal(%last<allowed>, $n), 'limit' => equal(%last<limit>, $n), 'emitted' => equal(%last<emitted>, $k), 'bled' => equal(%last<bled>, 0), 'buffered' => equal(%last<buffered>, 0), 'running' => equal(%last<running>, 0)))) };
 
 # ---- folding ----
 # The smallest and the largest so far, each time one of them changes.
 sub growing(@a, &key) { my ($lo, $hi, @out); for @a -> $x { if !@out { $lo = $hi = $x } elsif key($x) before key($lo) { $lo = $x } elsif key($x) after key($hi) { $hi = $x } else { next }; @out.push: ($lo<>, $hi<>) }; @out }
-law 'minmax(key) emits the range so far whenever it grows', pairs-of(lists-of(<a B c D e A b C d E>.list, :max(9), :n(60)), (*.uc, *.lc, *.ord, *.Str), :n(120)), -> @a, &key { gives @a, { .minmax(&key).map({ (.min, .max) }) }, growing(@a, &key) };
+law 'minmax(key) emits the range so far whenever it grows', (([flat 'a' .. 'e', 'A' .. 'E'], *.uc), ([reverse(flat 'a' .. 'e', 'A' .. 'E')], *.lc), |pairs-of(lists-of(<a B c D e A b C d E>.list, :max(9), :n(60)), (*.uc, *.lc, *.ord, *.Str), :n(120))).List, -> @a, &key { gives @a, { .minmax(&key).map({ (.min, .max) }) }, growing(@a, &key) };
 my @counted = lists-of((%(a => 1, b => 2), %(c => 42, b => 2), %(a => 12, e => 10), %(a => 3), %()).list, :max(6), :n(30)).grep(*.elems).List;
 sub added(@h) { my %sum; for @h -> %h { %sum{.key} += .value for %h.pairs }; %sum.grep(*.value).Hash }
 law 'produce and reduce with (+) count the keys of all the hashes so far', @counted, -> @h { my @p = emitted-live(@h, *.produce(&infix:<(+)>)); my @r = emitted-live(@h, *.reduce(&infix:<(+)>)); my &plain = { .hash.map({ .key => +.value }).Hash };

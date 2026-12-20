@@ -1,0 +1,27 @@
+# Laws behind roast/S02-types/{native,int-uint,signed-unsigned-native,compact,declare}.t, on the values of those files and more.
+use lib $*PROGRAM.parent(2).add('lib').Str;
+use Test::Laws;
+use MONKEY-SEE-NO-EVAL;
+
+# Native variables.
+my %default = int => 0, int8 => 0, int16 => 0, int32 => 0, int64 => 0, uint => 0, uint8 => 0, uint16 => 0, uint32 => 0, uint64 => 0, byte => 0, num => 0e0, num32 => 0e0, num64 => 0e0, str => '';
+law 'a native variable starts as zero or as an empty text', <int int8 int16 int32 int64 uint uint8 uint16 uint32 uint64 byte num num32 num64 str>, -> $t { same((EVAL "my $t \$x; \$x"), %default{$t}) };
+law 'a native variable refuses a type object and Nil', (('int', 'Int'), ('num', 'Num'), ('str', 'Str'), ('int', 'Nil')), -> $t, $v { throws-a({ EVAL "my $t \$x = $v;" }) };
+my %widths = int8 => (-128, 127), int16 => (-32768, 32767), int32 => (-2147483648, 2147483647), int64 => (-9223372036854775808, 9223372036854775807), int => (-9223372036854775808, 9223372036854775807), uint8 => (0, 255), byte => (0, 255), uint16 => (0, 65535), uint32 => (0, 4294967295), uint64 => (0, 18446744073709551615), uint => (0, 18446744073709551615);
+law 'a native integer holds its largest and smallest value, and wraps after them', %widths.keys.sort.List, -> $t { my ($min, $max) = %widths{$t}.list; my &v = -> $code { EVAL "my $t \$var = $code; \$var" };
+    ('bounds' => alike(::($t).Range.int-bounds, ($min, $max)), 'held' => equal(v("$max"), $max) && equal(v("$min"), $min), '++' => equal(v("$max; \$var++"), $min) && equal(v("0; \$var++"), 1), '--' => equal(v("$min; \$var--"), $max) && equal(v("1; \$var--"), 0)) };
+my @coerced = ('byte', 255, 255), ('byte', 256, 0), ('uint8', 255, 255), ('uint8', 256, 0), ('uint16', 65535, 65535), ('uint16', 65536, 0), ('uint32', 4294967295, 4294967295), ('uint32', 4294967296, 0), ('uint64', 18446744073709551615, 18446744073709551615), ('uint64', 18446744073709551616, 0), ('uint', 18446744073709551615, 18446744073709551615), ('uint', 18446744073709551616, 0),
+    ('int8', 255, -1), ('int8', 256, 0), ('int8', 127, 127), ('int8', 128, -128), ('int16', 65535, -1), ('int16', 65536, 0), ('int16', 32767, 32767), ('int16', 32768, -32768), ('int32', 4294967295, -1), ('int32', 4294967296, 0), ('int32', 2147483647, 2147483647), ('int32', 2147483648, -2147483648),
+    |<int64 int>.map({ |(($_, 9223372036854775807, 9223372036854775807), ($_, 9223372036854775808, -9223372036854775808), ($_, 18446744073709551615, -1), ($_, 18446744073709551616, 0)) });
+law 'the coercers of native integers, on Ints and on texts', @coerced, -> $m, $v, $want { equal($v."$m"(), $want) && equal("$v"."$m"(), $want) && equal(0."$m"(), 0) && equal("0"."$m"(), 0) };
+law 'the numbers of native.t, assigned', (('int8', 42), ('int8', -128), ('int16', 342), ('int32', 32771), ('uint8', 42), ('uint8', 2**8 - 1), ('uint16', 342), ('uint16', 2**16 - 1), ('uint32', 32771), ('uint32', 2**32 - 1), ('num', 42e0), ('num64', 44e0), ('num32', 43e0)), -> $t, $v { same((EVAL "my $t \$x; \$x = \$v; \$x"), $v) && same((EVAL "my $t \$y = \$v; \$y"), $v) };
+# The last four: Roast asks for False from == and from != as well, and both engines give it.
+law 'unsigned and signed variables set to -1, compared', (8, 16, 32, 64, ''), -> $w { my @r = EVAL "my uint$w \$u = -1; my int$w \$i = -1; (\$u, \$i, \$u == \$u, \$u != \$u, \$u < \$u, \$u <= \$u, \$u > \$u, \$u >= \$u, \$u == \$i, \$i == \$u, \$u != \$i, \$i != \$u)"; alike(@r, [2 ** ($w || 64) - 1, -1, True, False, False, True, False, True, False, False, False, False]) };
+law 'sums and calls with native variables', [1], -> $ { my int $x; my int $i = 3; my Int $I = 4; my num $n = 3e0; my str $s2 = 'foo'; my sub g(Int $x) { $x * 2 }; my sub h(int $x) { $x div 2 }; my int $a = 21; my Int $A = 84; my int $y; ($y) = (5);
+    ('int' => same($x + 1, 1) && same($x - 1, -1) && same($i * $I, 12), 'num' => same($n * 2e0, 6e0) && same($n * 2e0 == 6e0, True), 'str' => same($s2 ~ $s2, 'foofoo'), 'boxed and unboxed' => equal(g($a), 42) && equal(h($A), 42), 'in a list' => equal($y, 5) && same($y.WHAT === Int, True)) };
+law 'a multi sees native and boxed arguments apart', [1], -> $ { my multi f(int $x) { 'int' }; my multi f(Int $x) { 'Int' }; my multi f(num $x) { 'num' }; my multi f(Num $x) { 'Num' }; my multi f(str $x) { 'str' }; my multi f(Str $x) { 'Str' }; my int $i = 3; my Int $I = 4; my num $n = 5e0; my Num $N = 6e0; my str $s = '7'; my Str $S = '8'; my num $one = 1.1e0; alike((f($i), f($I), f($n), f($N), f($s), f($S), f($one)), <int Int num Num str Str num>) && same($one.isa(Num), True) };
+law 'a compact array of the letters', ('A' .. 'Z').List, -> $l { my uint8 @buffer = ('A' .. 'Z').map({ .ord }).list; my $i = $l.ord - 65; equal(@buffer[$i], ord($l)) && equal(@buffer.elems, 26) && equal(@buffer[0], 65) && equal(@buffer[25], 90) };
+my class Overlap is repr('CUnion') { has uint32 $.u32; has uint16 $.u16; has uint8 $.u8 };
+law 'unsigned attributes that share their bytes', (1234567, 4294967295, 65535, 40000), -> $n { my $o = Overlap.new(u32 => $n); equal($o.u32, $n) && equal($o.u16, $n mod 65536) && equal($o.u8, $n mod 256) && (1234567 != $n || (equal($o.u16, 54919) && equal($o.u8, 135))) };
+law 'an Int too wide for an int is refused, and the message tells how wide', ((2**100, 101), (2**64, 65), (2**70, 71)), -> $v, $bits { my $e = exception-of({ my int $x; $x = $v }); same($e.defined, True) && same($e.message.contains("Cannot unbox $bits bit wide bigint into native integer"), True) };
+done-laws;

@@ -3,7 +3,7 @@ use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 use MONKEY-SEE-NO-EVAL;
 
-my @r  = rats;
+my @r  = (|rats, 1/128, 1/4, 16/5, 5/4, Rat.new(807412079564, 555), Rat.new, 3147483648/1, <9999999999999999999999/10000000000000000000000>).List;
 my @s  = small-rats;
 my @ss = pairs-of(@s, @s);
 my @sss = triples-of(@s, @s, @s);
@@ -16,7 +16,7 @@ law 'the denominator is positive',               @r, -> $x { $x.denominator > 0 
 law 'numerator and denominator are Ints',        @r, -> $x { $x.numerator ~~ Int && $x.denominator ~~ Int };
 law 'Rat.new(n, d) == n / d',                    pairs-of((-5000 .. 5000), (1 .. 5000)), -> $n, $d { Rat.new($n, $d) == $n / $d };
 law 'Rat.new(n, d) == Rat.new(-n, -d)',          pairs-of((-5000 .. 5000), (1 .. 5000)), -> $n, $d { Rat.new($n, $d) == Rat.new(-$n, -$d) };
-law 'n / d is a Rat for Ints',                   pairs-of((-5000 .. 5000), (1 .. 5000)), -> $n, $d { ($n / $d) ~~ Rat };
+law 'n / d is a Rat for Ints',                   (|pairs-of((-5000 .. 5000), (1 .. 5000)), (1, 4)).List, -> $n, $d { ($n / $d) ~~ Rat };
 law 'n / 1 == n',                                ints(:n(60)).grep(*.abs < 2 ** 60).list, -> $n { $n / 1 == $n && ($n / 1) ~~ Rat };
 
 # The field laws, exactly.

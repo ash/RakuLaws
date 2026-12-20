@@ -5,8 +5,8 @@ use Test::Laws;
 use MONKEY-SEE-NO-EVAL;
 
 my @x     = small-ints(:max(60)).list;
-my @two   = pairs-of(@x, @x, :n(120));
-my @three = triples-of(@x, @x, @x, :n(150));
+my @two   = (|((22, 27), (2, 3), (3, 3), (4, 3), (1, 2), (2, 1), (8, 5), (1, 2)), |pairs-of(@x, @x, :n(120))).List;
+my @three = (|((1, 2, 3),), |triples-of(@x, @x, @x, :n(150))).List;
 my @words = (|words-domain(:n(40)), 'foo', 'bar', 'lovelorn', '01').List;
 my @lists = (|int-lists(:n(40)), (1, 2, 3, 4)).List;
 
@@ -35,17 +35,17 @@ law 'a starred expression has a signature with a parameter for each star', (1,),
 law 'every operator that curries: code that does what the operator does', @two, -> $a, $b { my $less = * !< $b; my $min = * min $b; my $max = * max $b; my $most = * max *; my $odd = !(* % 2);
     ('kind' => so(($less, $min, $max, $most, $odd, * + 2).all ~~ Code), '!<' => $less($a) === ($a >= $b), 'min' => same($min($a), ($a, $b).sort[0]), 'max' => same($max($a), ($a, $b).sort[1]), 'max, two stars' => same($most($a, $b), ($a, $b).sort[1]), '!' => $odd($a) === ($a %% 2)) };
 law 'an enum value beside a star', (1,), -> $ { my enum Some <b c>; my $f = (b < *); $f ~~ Code && $f(c) === True && $f(b) === False && (* eq 'c')(c) === True };
-law 'an operator of your own with stars on the left, the right, both and nested', triples-of(@words, @words, @words, :n(60)), -> $a, $b, $c { my sub infix:<quack>($x, $y) { "$x|$y" };
+law 'an operator of your own with stars on the left, the right, both and nested', (|((5, 3, 1), (3, 7, 'a'), (1, 2, 3), (2, 3, 'a')), |triples-of(@words, @words, @words, :n(60))).List, -> $a, $b, $c { my sub infix:<quack>($x, $y) { "$x|$y" };
     ('kind' => so((* quack 5, 5 quack *, * quack *).all ~~ Code), 'left' => same-str((* quack $b)($a), "$a|$b"), 'right' => same-str(($a quack *)($b), "$a|$b"), 'both' => same-str((* quack *)($a, $b), "$a|$b"), 'three' => same-str(((* quack *) quack *)($a, $b, $c), "$a|$b|$c"), 'last is a value' => same-str(((* quack *) quack $c)($a, $b), "$a|$b|$c")) };
-law 'X and Z with two stars, or a star between two lists', pairs-of(@lists, @lists, :n(80)), -> $k, $l { my $cross = (* X+ *); my $zip = (* Z+ *); my $x = ($k.list X~ * X~ $l.list); my $z = ($k.list Z~ * Z~ $l.list); my $n = min($k.elems, $l.elems, 2);
+law 'X and Z with two stars, or a star between two lists', (|(((1, 2), (3, 4)), ((-1,), (1,)), ((41,), (43,))), |pairs-of(@lists, @lists, :n(80))).List, -> $k, $l { my $cross = (* X+ *); my $zip = (* Z+ *); my $x = ($k.list X~ * X~ $l.list); my $z = ($k.list Z~ * Z~ $l.list); my $n = min($k.elems, $l.elems, 2);
     ('kind' => so(($cross, $zip, $x, $z).all ~~ Code), 'X+' => alike($cross($k.list, $l.list).List, (for $k.list -> $i { |(for $l.list -> $j { $i + $j }) }).List), 'Z+' => alike($zip($k.list, $l.list).List, (^min($k.elems, $l.elems)).map({ $k[$_] + $l[$_] }).List), 'numbers' => $k.elems == 0 || alike($cross($k[0], 2).List, ($k[0] + 2,)) && alike($zip($k[0], 2).List, ($k[0] + 2,)),
      'X~ * X~' => alike($x(<a b>).List, (for $k.list -> $i { |(for <a b> -> $m { |(for $l.list -> $j { "$i$m$j" }) }) }).List), 'Z~ * Z~' => alike($z(<a b>).List, (^$n).map({ $k[$_] ~ <a b>[$_] ~ $l[$_] }).List)) };
-law 'a hyper operator with a list that never ends goes as far as the other one', pairs-of((0 .. 9).list, @x), -> $n, $a { alike(((0 xx $n).List >>+>> (Slip.new($a, $a + 1) xx *)).List, (^$n).map({ $a + $_ % 2 }).List) };
+law 'a hyper operator with a list that never ends goes as far as the other one', (|((6, 1),), |pairs-of((0 .. 9).list, @x)).List, -> $n, $a { alike(((0 xx $n).List >>+>> (Slip.new($a, $a + 1) xx *)).List, (^$n).map({ $a + $_ % 2 }).List) };
 law 'called by its name an operator does not curry', (1,), -> $ { throws-a({ &infix:<+>(*, 42) }) && throws-a({ &infix:<R+>(*, 42) }) };
 law 'called by its name, without the ampersand, it does not either', (1,), -> $ { throws-a({ infix:<+>(*, 42).sink }) };
 law 'the type objects Whatever and WhateverCode are values like any other, and make no block', (1,), -> $ { (Whatever eqv 42) === False && (WhateverCode eqv 42) === False && (Whatever === Whatever) === True && *.WHAT === Whatever && (my Whatever $y).WHAT === Whatever };
 law 'a variable that holds a star can be given something else', (|@x, |@words).List, -> $v { my $star = *; my $was = $star ~~ Whatever:D; $star = $v; $was && same($star, $v) };
-law 'the stars of a long expression are taken from left to right', triples-of((1 .. 99).list, (1 .. 99).list, (1 .. 99).list, :n(150)), -> $a, $b, $c { my sub back($n) { $n.comb.reverse.join.Int }; my $v = 42; my $big = 100000; my $s = sub (Whatever) { 100 }; my $t = sub (|) { 4200 };
+law 'the stars of a long expression are taken from left to right', (|((23, 45, 67),), |triples-of((1 .. 99).list, (1 .. 99).list, (1 .. 99).list, :n(150))).List, -> $a, $b, $c { my sub back($n) { $n.comb.reverse.join.Int }; my $v = 42; my $big = 100000; my $s = sub (Whatever) { 100 }; my $t = sub (|) { 4200 };
     ('call, power, sum' => same((22 + *.flip + *² + *.flip²)($a, $b, $c), 22 + back($a) + $b * $b + back($c) * back($c)), 'comparison' => (22 + *.flip < *² + *.flip² < *)($a, $b, $c, 1000) === (22 + back($a) < $b * $b + back($c) * back($c) && $b * $b + back($c) * back($c) < 1000),
      'a sub given a star' => same((* + $v + $s(*) + *.flip + *.flip²)($a, $b, $c), $a + 142 + back($b) + back($c) ** 2), 'less' => (* + $v + $s(*) < *.flip + *.flip² < 2000)($a, $b, $c) === ($a + 142 < back($b) + back($c) ** 2 && back($b) + back($c) ** 2 < 2000),
      'more' => (* + $v > $s(*) + *.flip + *.flip² > 2000)($a, $b, $c) === ($a + 42 > 100 + back($b) + back($c) ** 2 && 100 + back($b) + back($c) ** 2 > 2000), 'more, then less' => (* + $big > $t(*) + *.flip + *.flip² < 2000)($a, $b, $c) === ($a + $big > 4200 + back($b) + back($c) ** 2 && 4200 + back($b) + back($c) ** 2 < 2000),
@@ -56,7 +56,7 @@ law 'a chained comparison with a call in the middle', (|@words.grep(/^\d+$/), |^
 law 'a declaration in a starred expression belongs to the scope around it', @two, -> $a, $b { my $x = 3; my $sum; my $inner; { $sum = (* + (my $x = $b)).($a); $inner = $x }; same($sum, $a + $b) && same($inner, $b) && same($x, 3) };
 law 'a star is a writable place: ++, --, two at once, and the same container', @two, -> $a, $b { my $f = $a; my $g = $b; my $up = (*++); my $down = (*--); my $was = $up($f); $down($g); my $both = (*++ + *--); my $sum = $both($f, $g); my $pre = (++*)($f);
     ('kind' => so((*++, ++*).all ~~ Code), '*++' => same($was, $a), 'both' => same($sum, $a + 1 + $b - 1), 'changed' => same($f, $a + 3) && same($g, $b - 2), '++*' => same($pre, $f), 'container' => ($f ~~ (* =:= $f)) === True && ($f ~~ (* =:= $g)) === False) };
-law 'the topic in a starred block is the topic where the block was written', pairs-of(@words, @words), -> $a, $b { my sub twice($x) { (* ~ $x)($_) given $x };
+law 'the topic in a starred block is the topic where the block was written', (|(('foo', 'bar'), ('x' x 42, 'bar')), |pairs-of(@words, @words)).List, -> $a, $b { my sub twice($x) { (* ~ $x)($_) given $x };
     ('each time' => same-str(twice($a) ~ twice($b), $a ~ $a ~ $b ~ $b), 'as an argument' => alike(do { $_ = $a.chars; (Int).map(*.new($_)).List }, ($a.chars,))) };
 law 'a starred block in a loop: the primes found with //= and a closure', (10, 30, 60).List, -> $n { my @p = False, False; alike((for 1 .. $n -> $i { if @p[$i] //= so $i %% none(2 ..^ $i) { $i } }).List, (2 .. $n).grep(*.is-prime).List) };
 law 'a starred block inside use fatal throws', (1,), -> $ { throws-a({ use fatal; "a".map: *.Int }, X::Str::Numeric) };

@@ -18,6 +18,8 @@ multi trait_mod:<is>(Routine $r, Str :$described!)   { $r does description($desc
 multi trait_mod:<is>(Routine $r, Bool :$described!)  { $r does description('none') }
 multi trait_mod:<is>(Routine $r, :$times!)           { $r.wrap(-> |c { $times * callsame }) }
 multi trait_mod:<is>(Routine $r, :$logged!)          { $r.wrap(-> |c { @calls.push($r.name); callsame }) }
+multi trait_mod:<is>(Routine $r, :$replaced!)        { $r.wrap: sub { $replaced } }
+sub empty-one is replaced('the wrapper')   { }
 sub by-role($x) is description('computes') { $x }
 sub no-arg($x) is description              { $x }
 sub by-name($x) is described('tasty')      { $x }
@@ -31,7 +33,7 @@ class TraitedKid is Traited { }
 
 law 'a trait that mixes a role into a routine leaves its work alone', @values, -> $x {
     ('role with an argument' => same(by-role($x), $x) && &by-role.description eq 'computes', 'role without' => same(no-arg($x), $x) && &no-arg.description eq 'none', 'named with a string' => same(by-name($x), $x) && &by-name.description eq 'tasty', 'named without' => same(by-flag($x), $x) && &by-flag.description eq 'none', 'still a sub' => &by-name ~~ Sub && &by-name.name eq 'by-name' && &by-name.arity == 1) };
-law 'a trait that wraps a routine changes every call', @ints, -> $x { equal(doubled($x), 2 * $x) && equal(&doubled($x), 2 * $x) && equal(twice($x), 10 * $x) && equal(both($x), 3 * $x) && &both.description eq 'both' && equal(Traited.w($x), 4 * $x) && equal(TraitedKid.w($x), 4 * $x) };
+law 'a trait that wraps a routine changes every call', @ints, -> $x { equal(doubled($x), 2 * $x) && equal(&doubled($x), 2 * $x) && equal(twice($x), 10 * $x) && equal(both($x), 3 * $x) && &both.description eq 'both' && equal(Traited.w($x), 4 * $x) && equal(TraitedKid.w($x), 4 * $x) && empty-one() eq 'the wrapper' && &empty-one() eq 'the wrapper' };
 law 'a wrapper put on by a trait runs once for each call', (0 .. 8).list, -> $n { @calls = (); logged($_) for ^$n; alike(@calls.List, ('logged' xx $n).List) };
 law 'a trait on a method and on a submethod', @values, -> $x { same(Traited.m($x), $x) && Traited.^lookup('m').description eq 'a method' && same(Traited.s($x), $x) && Traited.^lookup('s').description eq 'a submethod' && same(TraitedKid.m($x), $x) && throws-a({ TraitedKid.s($x) }, X::Method::NotFound) };
 law 'a trait is applied when the routine is compiled, not when it is called', words-domain(:n(10)), -> $w { my $got = EVAL "my sub f is described('$w') \{ die \}; \&f.description"; same-str($got, $w) };

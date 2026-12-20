@@ -10,9 +10,11 @@ my @words = words-domain(:n(40));
 law 'a native is copy parameter is changed in the sub only', pairs-of(@ints, @nums, :n(100)), -> $i, $n {
     my sub int-copy(int $x is copy) { $x = $x + 1; $x }
     my sub num-copy(num $x is copy) { $x = 1e0; $x }
+    my sub num-both(num $x is copy) { my $was = $x; $x = 4.2e0; ($was, $x + 0) }
     my sub str-copy(str $x is copy) { $x = $x ~ '!'; $x }
     my int $iv = $i; my num $nv = $n; my str $sv = ~$i;
-    ('int' => equal(int-copy($iv), $i + 1) && equal($iv, $i), 'num' => equal(num-copy($nv), 1) && equal($nv, $n), 'str' => same-str(str-copy($sv), "$i!") && same-str($sv, ~$i)) };
+    ('int' => equal(int-copy($iv), $i + 1) && equal($iv, $i), 'num' => equal(num-copy($nv), 1) && equal($nv, $n), 'str' => same-str(str-copy($sv), "$i!") && same-str($sv, ~$i),
+     'variables that are not native' => do { my $io = $i; my $no = $n; my $so = ~$i; my @got = int-copy($io), num-copy($no), str-copy($so); alike(@got, [$i + 1, 1e0, "$i!"]) && equal($io, $i) && equal($no, $n) && same-str($so, ~$i) }, 'what arrived' => alike(num-both($nv), ($n, 4.2e0)) && equal($nv, $n)) };
 law 'a native is rw parameter is the variable of the caller', pairs-of(@ints, @nums, :n(100)), -> $i, $n {
     my sub int-rw(int $x is rw) { my $old = $x; $x = $i; $old }
     my sub num-rw(num $x is rw) { my $old = $x; $x = $n; $old }
@@ -39,7 +41,7 @@ law 'a native parameter takes values of its own type only; with is rw only varia
     my $variable = '$v';
     my sub lives($trait, $a) { !exception-of({ EVAL "my $arg \$v = $value; my sub f($param \$x $trait) \{ 1 \}; f($a)" }).defined }
     ('plain' => lives('', $value) === ($param eq $arg), 'is copy' => lives('is copy', $value) === ($param eq $arg), 'is copy, variable' => lives('is copy', $variable) === ($param eq $arg),
-     'is rw, variable' => lives('is rw', $variable) === ($param eq $arg), 'is rw, value' => !lives('is rw', $value)) };
+     'is rw, variable' => lives('is rw', $variable) === ($param eq $arg), 'is rw, value' => !lives('is rw', $value), 'is rw, declared in the call' => lives('is rw', "my $arg \$w") === ($param eq $arg)) };
 law 'assigning to a plain native parameter is refused when compiled', (<int num str> X ('sub (PARAM) { $x = VALUE }', '-> PARAM { $x = VALUE }', 'my class C { method m(PARAM) { $x = VALUE } }')).map(*.List).eager.List, -> $type, $code {
     throws-a({ EVAL $code.subst('PARAM', "$type \$x").subst('VALUE', %args{$type}) }, X::Assignment::RO::Comp) };
 law 'an Int too large for a native int does not bind', (2**63, 2**64, -(2**63) - 1, 10**30), -> $big {

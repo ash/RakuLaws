@@ -1,0 +1,80 @@
+S03-junctions/associative.t
+  18,19,21,22,24,25,27,28: S03-junctions/operators.raku#14
+  30,31: S03-junctions/values.raku#10
+
+S03-junctions/autothreading.t
+  26,27: S03-junctions/calls.raku#5,#6
+  43,45,49,51: S03-junctions/calls.raku#1,#4
+  64,65,66,68,74,75,76,82,83,84,91,92,93,99,100,101,118,119,120,122,126,127,128,132,133,134: S03-junctions/calls.raku#2,#3
+  143,145,146,147,148,149,160,161,163,164,165,166,167: S03-junctions/calls.raku#7,#8
+  186,187,192,193,198,203: S03-junctions/calls.raku#1,#4
+  211,212,213: S03-junctions/operators.raku#15
+  227: S03-junctions/calls.raku#18
+  235: S03-junctions/operators.raku#18
+  242,253: S03-junctions/operators.raku#17
+  261,263,265,267: S03-junctions/calls.raku#9
+  279,286: S03-junctions/calls.raku#10
+  293,294,295,298,299,300,303,304: S03-junctions/calls.raku#17
+  311: S03-junctions/calls.raku#7,#8
+  317: S03-junctions/values.raku#8
+  335,347: S03-junctions/operators.raku#16
+  352,353,354,355,356,357,358,360,361,362,363,364: S03-junctions/values.raku#1,#2,#3
+  366,367,368: S03-junctions/values.raku#4
+  372,373,374,375,376,377,378,379,380,387,388,389,391,392,393,394,395,397,398,399,400,402,403,404,405: S03-junctions/values.raku#1,#2,#3
+  437,439,443,445: S03-junctions/values.raku#11
+
+S03-junctions/boolean-context.t
+  8,9,10,11,12,13,14: S03-junctions/operators.raku#1,#2
+  15,16: S03-junctions/operators.raku#4
+  17,18,19,21,22,23,24,25,26,28,29,30,31,32,33,42,43,44,45,46,47: S03-junctions/operators.raku#1,#2
+  57,59,60,62,63,64,65,66: S03-junctions/operators.raku#3
+  69,70,71: S03-junctions/operators.raku#5
+  77,78,79,80: S03-junctions/operators.raku#10
+  86,87,88,89,90,91,92,93: S03-junctions/calls.raku#14
+  103: S03-junctions/operators.raku#8
+  108,111: S03-junctions/operators.raku#7
+  120: S03-junctions/calls.raku#15
+  123,125,127,129: S03-junctions/operators.raku#5
+  131,132,133,134: S03-junctions/calls.raku#16
+  138,139: S03-junctions/operators.raku#5
+  143,144: S03-junctions/calls.raku#11
+
+S03-junctions/misc.t
+  15,16: S03-junctions/operators.raku#19
+  33,34,40,41,43,44,47,48,54,60,61,62,64,65,66: S03-junctions/operators.raku#11
+  70,71,75,76: S03-junctions/operators.raku#12
+  88,93,94,97,103,111,112,113,118,119,120: S03-junctions/operators.raku#11
+  128: S03-junctions/values.raku#16
+  136: S03-junctions/operators.raku#19
+  139: S03-junctions/values.raku#16
+  163,167: S03-junctions/operators.raku#15
+  175,179,184,188: S03-junctions/operators.raku#6
+  197,201,205: S03-junctions/operators.raku#18
+  241,245,249,253,257: S03-junctions/calls.raku#12
+  267,270,273: S03-junctions/values.raku#9
+  278,279,280,281,282,283,284,285: S03-junctions/operators.raku#1
+  291,293,295,298,300,304,308: S03-junctions/calls.raku#15
+  313,316: S03-junctions/calls.raku#19
+  321: S03-junctions/operators.raku#20
+  325: S03-junctions/operators.raku#17
+  327,328,329,334,335,336,341,342,343,348,349,350,355,356,357: S03-junctions/calls.raku#13
+  362,369: S03-junctions/operators.raku#22
+  376: S03-junctions/values.raku#17
+  382,383,384,385: S03-junctions/operators.raku#19
+  390,391,392,393,396: S03-junctions/operators.raku#13
+  403,410: S03-junctions/operators.raku#18
+  416,418,420,422,424,430,436: S03-junctions/values.raku#5,#6
+  447,448: S03-junctions/values.raku#14
+  452: S03-junctions/operators.raku#20
+  455,456: S03-junctions/operators.raku#9
+  460,461,462,463,465,466,467,468,470,471,472,473,475,476,477,478,482,483,484,486,487,488,490,491,492,494,495,496: S03-junctions/values.raku#7
+  498,500: S03-junctions/operators.raku#21
+  507: S03-junctions/values.raku#18
+  513,515,517,519: S03-junctions/values.raku#12
+  528: S03-junctions/operators.raku#23
+  533,534,535,538,540: S03-junctions/values.raku#13
+  549: S03-junctions/values.raku#19
+  558,561: S03-junctions/operators.raku#16
+  590,591,592,593: S03-junctions/operators.raku#24
+  601,602: S03-junctions/values.raku#15
+  607,608,609,610: S03-junctions/calls.raku#13

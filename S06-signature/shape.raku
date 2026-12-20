@@ -3,7 +3,7 @@ use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 
 # Shapes of arrays to pass; the empty one is an ordinary array without a shape.
-my @shapes = ((), (2,), (3,), (4,), (3, 2), (4, 4), (4, 3), (3, 4), (4, 4, 3), (3, 3, 3)).map(*.item).eager.List;
+my @shapes = ((), (2,), (3,), (4,), (3, 2), (4, 4), (4, 3), (3, 4), (4, 4, 3), (3, 3, 3), (2, 2), (3, 3), (4, 5), (5, 4), (4, 4, 4), (1,)).map(*.item).eager.List;
 sub made(@shape) { @shape ?? Array.new(:shape(@shape.List)) !! Array.new }
 my sub one(@a[3])         { 1 }
 my sub two(@a[4, 4])      { 1 }
@@ -25,5 +25,10 @@ law 'the elements are there under the parameter', (1 .. 6).list, -> $n {
     my sub f(@a[$n]) { @a.List }
     my @b[$n] = 1 .. $n;
     alike(f(@b), (1 .. $n).List) };
+
+law 'it is the declared shape that counts, not the elements that happen to be there', ((Array.new(1, 2, 3), Array.new([1 .. 4], [1 .. 4]), Array.new()).map(*.item).List), -> $a {
+    ('[3]' => !takes(&one, $a), '[4,4]' => !takes(&two, $a), '[*]' => takes(&any-one, $a), '[*,*]' => !takes(&any-two, $a), '[4,*]' => !takes(&part, $a)) };
+law 'a shape from an earlier parameter: a number, or * for any size', ((3, (3,), True), (Whatever.new, (3,), True), (4, (3,), False), (4, (), False), (4, (4, 3), False), (Whatever.new, (3, 3), False)), -> $n, @s, $want {
+    takes(&given, $n, made(@s)) === $want };
 
 done-laws;

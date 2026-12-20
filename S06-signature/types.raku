@@ -74,4 +74,16 @@ law 'a Failure passes in place of a definite value', words-domain(:n(20)), -> $w
     my $r = f();
     ('Failure' => $r ~~ Failure, 'message' => same-str($r.exception.message, $w), 'handled' => !$r.so) };
 
+law 'returns T says the same as --> T, and lets the same through, with return and without it', ((Int, 3), (Int, 'm'), (Int, 2.5), (Str, 'm'), (Str, 3), (Rat, 2.5), (Rat, 3), (List, (1, 2)), (List, 5)), -> $t, $v {
+    my $name = $t.^name;
+    my ($with, $without, $arrow) = EVAL "my sub f(\$x) returns $name \{ return \$x }; my sub g(\$x) returns  $name \{ \$x }; (&f, &g, -> () --> $name \{ })";
+    my $fits = $v.^name eq $name;
+    my sub passes(&f) { my $e = exception-of({ f($v) }); $e.defined ?? ($e ~~ X::TypeCheck::Return ?? False !! $e.^name) !! True }
+    ('return' => alike(passes($with), $fits), 'no return' => alike(passes($without), $fits), '.returns' => $with.returns === $t && $without.returns === $t, '.of' => $with.of === $t && $without.of === $t,
+     'Callable' => ?($with ~~ Callable[$t]) && ?($without ~~ Callable[$t]), 'a pointy block with empty parentheses' => $arrow.of === $t) };
+
+law 'returns T says it for an anonymous sub too', (Int, Str, Rat, List), -> $t {
+    my &f = EVAL "sub (\$x) returns {$t.^name} \{ return \$x }";
+    ('.returns' => &f.returns === $t, '.of' => &f.of === $t, 'Callable' => ?(&f ~~ Callable[$t]), 'another value' => throws-a({ f(1e0) }, X::TypeCheck::Return)) };
+
 done-laws;

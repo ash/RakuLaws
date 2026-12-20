@@ -65,4 +65,41 @@ my %refused = EVAL 'Map.new(' ~ (%what.keys.sort X @clashes).map(-> $x { "'$x[0]
 law 'adverbs that clash or are not known are refused, with their names and what they were asked of', (%what.keys.sort X @clashes).map({ (.[0], |.[1]) }).List, -> $at, $text, $known, $unknown { my Mu $said; my $e = exception-of({ $said = %refused{$at ~ $text}(); Nil }) // $said;
     $e !~~ X::Adverb ?? Mismatch.new(got => $e.^name, want => 'X::Adverb') !! ('source' => same-str($e.source, '%h'), 'what' => same-str($e.what, $at eq '{}' && !$known ?? '{} slice' !! %what{$at}), 'nogo' => alike($e.nogo.sort.List, $known.words.List), 'unexpected' => alike($e.unexpected.sort.List, $unknown.words.List)) };
 
+# ---- every spelling, on the hash a => 1 .. d => 4 of four kinds, the subscript written as a programmer writes it ----
+
+my @four = 'Hash' => { my % = @$_ }, 'Hash[Int]' => { my Int % = @$_ }, 'Hash{Cool}' => { my %{Cool} = @$_ }, 'Hash[Int,Cool]' => { my Int %{Cool} = @$_ };
+my %four = @four;
+my @four-names = @four.map(*.key);
+# What %{Cool} gives for a key that is not there is asked below; here only that every adverb gives the same.
+my %none = 'Hash' => Any, 'Hash[Int]' => Int, 'Hash[Int,Cool]' => Int;
+my @subscripts = ('<b>', <b>), ('<B>', <B>), ('{@b}', <b>), ('{@B}', <B>), ('<b c>', <b c>), ('<B C>', <B C>), ('<b C>', <b C>), ('{@bc}', <b c>), ('{@BC}', <B C>), ('{@bC}', <b C>),
+    ('{"b" .. "c"}', <b c>), ('{"B" .. "C"}', <B C>), ('{"b"}', <b>), ('{"B"}', <B>), ('{*}', <a b c d>), ('{}', <a b c d>);
+my @every = (|@plain, |@spelt).map(*[0]).grep({ $_ eq '' || !.contains('exists') }).List;
+my %written = EVAL 'my @b = <b>; my @B = <B>; my @bc = <b c>; my @BC = <B C>; my @bC = <b C>; Map.new(' ~ (@subscripts X @every).map(-> ($at, $adverb) { "'$at[0]$adverb' => -> \%h \{ \%h$at[0]$adverb \}" }).join(",\n") ~ ')';
+law 'each subscript with each adverb, in every spelling, on a plain, an Int, a Cool and an Int and Cool hash', (@four-names X @subscripts X @every).map({ (.[0], .[1][0], .[1][1].List, .[2]) }).List, -> $kind, $at, @keys, $adverb {
+    my %h := %four{$kind}([:1a, :2b, :3c, :4d]); my %in = :1a, :2b, :3c, :4d; my Mu $none := %none{$kind}:exists ?? %none{$kind} !! %h<zzz>; my $form = %means{$adverb}[2]; my Mu $got := %written{$at ~ $adverb}(%h); my @want = answers($adverb, @keys, %in, $none);
+    $at eq '{}' && !$adverb ?? $got =:= %h !! $at eq '{*}' | '{}' ?? ($form.ends-with('kv') ?? alike($got.map({ $^k => $^v }).sort.List, @keys.map({ $_ => %in{$_} }).List) !! alike($got.List.sort.List, @want.map(*.Slip).sort.List))
+    !! $at eq '<b>' | '<B>' | '{"b"}' | '{"B"}' ?? alike($got<>, $form.ends-with('kv') ?? @want[0].List !! @want[0] ?? @want[0][0] !! ()) !! $got ~~ List | Seq && alike($got.List, @want.map(*.Slip).List) };
+law 'a hash of Cool keys that names no type for its values gives Mu for a key that is not there', (('<B>', -> %h { %h<B> }), (':!v', -> %h { %h<B>:!v }), (':v($no)', -> %h { %h<B>:v($no) })), -> $, &ask { my %c{Cool} = :1a, :2b; my Mu $got := ask(%c); $got<> =:= Mu };
+my @at-names = @subscripts.map(*[0]);
+my @wrong = (':k:v', 'k v', ''), (':kv:p:zip:zop', 'kv p', 'zip zop'), (':zorp', '', 'zorp');
+my %wrongly = EVAL 'my @b = <b>; my @B = <B>; my @bc = <b c>; my @BC = <B C>; my @bC = <b C>; Map.new(' ~ (@subscripts X @wrong).map(-> ($at, $w) { "'$at[0]$w[0]' => -> \%h \{ my \$r = \%h$at[0]$w[0]; \$r.so; \$r ~~ Failure ?? \$r.exception !! Nil \}" }).join(",\n") ~ ')';
+law 'each subscript refuses two forms at once and adverbs it does not know, on each of the four', (@four-names X @at-names X @wrong).map({ (.[0], .[1], |.[2]) }).List, -> $kind, $at, $text, $known, $unknown { my %h := %four{$kind}([:1a, :2b, :3c, :4d]); my Mu $said; my $e = exception-of({ $said = %wrongly{$at ~ $text}(%h); Nil }) // $said;
+    $e !~~ X::Adverb ?? Mismatch.new(got => $e.^name, want => 'X::Adverb') !! ('source' => same-str($e.source, %h.name), 'what' => $at eq '{}' || same-str($e.what, 'slice'), 'nogo' => alike($e.nogo.sort.List, $known.words.List), 'unexpected' => alike($e.unexpected.sort.List, $unknown.words.List), 'kept' => alike(%h.sort.List, (:1a, :2b, :3c, :4d))) };
+
+# ---- and every spelling with :exists and :delete, of keys there and not, in a plain and an Int hash ----
+
+my @known-hashes = ('Hash', 'Hash[Int]');
+my @one-names = @texts.grep({ !negated($_) }).map({ "one $_" }); my @slice-names = @texts.map({ "slice $_" });
+law 'one key that is there, and one that is not, with every spelling of the adverbs', (@one-names X @known-hashes X <b g>).map({ (.[0], .[1], 'a1 b2 c3 d4', (), .[2], 'd') }).List, &holds;
+law 'two keys that are there, one of the two, or none of them, with every spelling of the adverbs', (@slice-names X (('Hash', <a c>), ('Hash[Int]', <b X>), ('Hash', <X b>), ('Hash[Int]', <X Y>))).map({ (.[0], .[1][0], 'a1 b2 c3 d4', .[1][1].List, 'a', 'b') }).List, &holds;
+
+# The key written down, and not in a variable.
+my @written-keys = ('<b>', ('b',)), ('{"b"}', ('b',)), ('<g>', ('g',)), ('<b g>', ('b', 'g'));
+my @written-texts = @texts.grep({ !negated($_) && !senseless($_) }).List;
+my @written = (@written-keys X @written-texts).grep({ .[0][0] eq '<b>' || !.[1].contains('(') && .[1].contains('delete' | 'exists') }).map({ (.[0][0], .[0][1], .[1]) }).List;
+my %by-word = EVAL 'Map.new(' ~ @written.map(-> ($at, $, $a) { "'$at$a' => -> \\h \{ h$at$a \}" }).join(",\n") ~ ')';
+law 'a key written as a word or as a string, with every spelling of the adverbs: the answer, and what is left', @written, -> $at, @keys, $text { my %in = :1a, :2b, :3c, :4d; my %h = %in; my Mu $got := %by-word{$at ~ $text}(%h); my @want = answers($text, @keys, %in, Any); my $form = %means{$text}[2];
+    ('answer' => alike($got<>, @keys == 1 ?? ($form.ends-with('kv') ?? @want[0].List !! @want[0] ?? @want[0][0] !! ()) !! @want.map(*.Slip).List) || alike($got.List, @want.map(*.Slip).List), 'left' => alike(%h, left-over($text, @keys, %in).Hash), 'how many' => equal(+%h, +left-over($text, @keys, %in))) };
+
 done-laws;

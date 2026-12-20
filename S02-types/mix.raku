@@ -42,8 +42,9 @@ law 'a Mix forgets weights as a Set: the keys',     @pos,  -> $l { alike($l.Mix.
 law 'a Mix with whole positive weights is that Bag', @ints, -> $l { alike($l.Bag.Mix.Bag, $l.Bag) && alike($l.Bag.Mix, $l.Mix) };
 
 # The operators, key by key (weights not negative).
-law 'union is the larger weight',          @two, -> $a, $b { alike(counts($a.Mix (|) $b.Mix), by-key($a.Mix, $b.Mix, &max)) };
-law 'intersection is the smaller weight',  @two, -> $a, $b { alike(counts($a.Mix (&) $b.Mix), by-key($a.Mix, $b.Mix, &min)) };
+# Of two equal weights of different types, 1 and 1.0, either may be given: so by ==.
+law 'union is the larger weight',          @two, -> $a, $b { weigh(counts($a.Mix (|) $b.Mix), by-key($a.Mix, $b.Mix, &max)) };
+law 'intersection is the smaller weight',  @two, -> $a, $b { weigh(counts($a.Mix (&) $b.Mix), by-key($a.Mix, $b.Mix, &min)) };
 law 'addition adds the weights',           @twoN, -> $a, $b { weigh(counts($a.Mix (+) $b.Mix), by-key($a.Mix, $b.Mix, &[+])) };
 law 'multiplication multiplies the weights', @twoN, -> $a, $b { weigh(counts($a.Mix (.) $b.Mix), by-key($a.Mix, $b.Mix, &[*])) };
 law 'difference subtracts the weights, below 0 too', @twoN, -> $a, $b { weigh(counts($a.Mix (-) $b.Mix), by-key($a.Mix, $b.Mix, &[-])) };

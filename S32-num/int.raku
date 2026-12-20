@@ -3,7 +3,7 @@ use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 use MONKEY-SEE-NO-EVAL;
 
-my @i   = ints;
+my @i   = (|ints, 42, -42, -12, 256, 11, 8).List;
 my @nz  = @i.grep(* != 0).list;
 my @ii  = pairs-of(@i, @i);
 my @iii = triples-of(@i, @i, @i);
@@ -55,8 +55,8 @@ law 'a +& a == a, a +| 0 == a, a +^ a == 0', @i, -> $a { ($a +& $a) == $a && ($a
 law '+^(a +& b) == +^a +| +^b',          @ii,  -> $a, $b { +^($a +& $b) == (+^$a +| +^$b) };
 law 'a +& (b +| c) == (a +& b) +| (a +& c)', @iii, -> $a, $b, $c { ($a +& ($b +| $c)) == (($a +& $b) +| ($a +& $c)) };
 law 'bit operators commute',             @ii,  -> $a, $b { ($a +& $b) == ($b +& $a) && ($a +| $b) == ($b +| $a) && ($a +^ $b) == ($b +^ $a) };
-law '2**msb <= n < 2**(msb+1)',          positives, -> $n { 2 ** $n.msb <= $n < 2 ** ($n.msb + 1) };
-law 'lsb is the number of trailing zero bits', @nz.map(*.abs).list, -> $n { $n %% 2 ** $n.lsb && !($n %% 2 ** ($n.lsb + 1)) };
+law '2**msb <= n < 2**(msb+1)',          (|positives, 1, 2, 256, 0b01011, 0b00010).List, -> $n { 2 ** $n.msb <= $n < 2 ** ($n.msb + 1) && same(msb($n), $n.msb) };
+law 'lsb is the number of trailing zero bits', @nz.map(*.abs).list, -> $n { $n %% 2 ** $n.lsb && !($n %% 2 ** ($n.lsb + 1)) && same(lsb($n), $n.lsb) };
 
 # Order.
 law 'exactly one of <, ==, > holds',     @ii,  -> $a, $b { ($a < $b) + ($a == $b) + ($a > $b) == 1 };
@@ -95,5 +95,11 @@ table 'int-coerce', ('12', ' 12 ', '1_000', '1__0', '0x1F', '0b101', '0o17', '12
     -> $s { $s.Int };
 table 'int-from-num', (flat finite-nums, Inf, -Inf, NaN), -> $x { $x.Int };
 table 'int-shift-negative', pairs-of((-9 .. 9), (-70 .. 70), :n(200)), -> $a, $n { ($a +< $n, $a +> $n).join(' ') }, :format({ $_ });
+
+# The bits as two's complement has them: of a negative number, the highest set bit is its sign bit.
+law 'msb and lsb of a number of either sign, counted bit by bit', (|(-300 .. 300), |ints(:n(60)), -32768, 2 ** 100, -(2 ** 100), -(2 ** 100) - 1).List, -> $n { my ($high, $low) = Nil, Nil;
+    if $n { my $left = $n < 0 ?? -$n - 1 !! $n; my $count = 0; while $left { $count++; $left = $left div 2 }; $high = $n < 0 ?? $count !! $count - 1; $low = 0; my $m = $n.abs; while $m %% 2 { $low++; $m = $m div 2 } }
+    ('msb' => ($n.msb // -1) == ($high // -1) && (msb($n) // -1) == ($high // -1), 'lsb' => ($n.lsb // -1) == ($low // -1) && (lsb($n) // -1) == ($low // -1), 'zero' => $n != 0 || $n.msb === Nil && $n.lsb === Nil) };
+law 'a range X+> a range is every shift, row after row', ((300, 9), (7, 3), (2, 70)).list, -> $m, $n { my @got = (-$m .. $m) X+> (0 .. $n); my @want = (-$m .. $m).map(-> $a { |(0 .. $n).map({ $a div 2 ** $_ }) }); ('count' => equal(+@got, (2 * $m + 1) * ($n + 1)), 'values' => alike(@got.List, @want.List)) };
 
 done-laws;

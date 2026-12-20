@@ -22,4 +22,10 @@ law 'snip by a type cuts at the first other type', pairs-of(@lists, @lists), -> 
 
 table 'snip', @ln, -> @a, $n { @a.snip(* < $n).map(*.List).List };
 
+# Each test in turn takes what it can from the front; what is left after the last is one more piece.
+sub cut-up(@l, @tests) { my @p; my $at = 0; for @tests -> $t { last if $at >= @l; my @piece; @piece.push(@l[$at++]) while $at < @l && @l[$at] ~~ $t; @p.push(@piece.List) }; @p.push(@l[$at ..^ +@l].List) if $at < @l; @p.List }
+my @limits = (* < 10,), (* < 10, * < 20), (Int,), (Int, Str), (* < 3, * < 7, * < 14);
+law 'snip gives each test what it takes from the front and then the rest: of an array, of many arguments and as a method', (|(((2, 2, 2, 5, 5, 7, 13, 9, 6, 2, 20, 4), (1, 12, 25), (2, 3, 8)) X @limits).map({ (.[0], .[1]) }).grep({ cut-up(.[0], .[1]).all.elems }), ((2, 2, 2, 5, 5, "a", "b", "c"), (Int,)), ((1, 2, "a", 3.5, "b"), (Int, Str))).List, -> @l, @at { my @a = @l; my $want = cut-up(@l, @at); my \cut = @at == 1 ?? @at[0] !! @at;
+    ('method' => alike(@a.snip(cut).map(*.List).List, $want), 'sub' => alike(snip(cut, @a).map(*.List).List, $want), 'arguments' => alike(snip(cut, |@l).map(*.List).List, $want), 'the pieces are Lists' => @a.snip(cut).map({ .WHAT === List }).all.so) };
+
 done-laws;

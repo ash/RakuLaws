@@ -23,7 +23,7 @@ sub throws(&code) { my $r = try code(); $! }
 
 # ---- names that are not declared ----
 
-law 'a variable not declared is X::Undeclared with its name', pairs-of(<$ @ %>, @names, :n(12)), -> $sigil, $name {
+law 'a variable not declared is X::Undeclared with its name', (|(('@', 'a'),), |pairs-of(<$ @ %>, @names, :n(12))).List, -> $sigil, $name {
     my $x = first-of("$sigil$name", X::Undeclared);
     $x.defined && $x.symbol eq "$sigil$name" && $x.what eq 'Variable' };
 law 'so it is inside a string and inside a block', pairs-of(<$ @>, @names, :n(6)), -> $sigil, $name {
@@ -107,7 +107,8 @@ law 'what is not a variable cannot be bound to: X::Bind', @names, -> $name {
     so ("sub $name\() \{ \}; $name\() := 2", "my \$$name; \$$name + 1 := 2").map({ first-of($_, X::Bind).defined }).all };
 law 'a whole array or hash slice cannot be bound: X::Bind::ZenSlice', @names, -> $name {
     my ($x, $y) = first-of("my \@$name; \@$name\[] := <a b>", X::Bind::ZenSlice), first-of("my \%$name; \%$name\{} := a => 1", X::Bind::ZenSlice);
-    $x.defined && $x.type === Array && $y.defined && $y.type === Hash };
+    my $three = first-of("my \%$name; \%$name\{} := foo=>1, bar=>2, baz=>3", X::Bind::ZenSlice);
+    $x.defined && $x.type === Array && $y.defined && $y.type === Hash && $three.defined && $three.type === Hash };
 
 # ---- numbers ----
 
@@ -146,7 +147,8 @@ law 'parameters in the wrong order are X::Parameter::WrongOrder', ('$a?, $b', '*
 law 'a variable with a name that cannot be declared', ('$0', '$1', '$12'), -> $var {
     first-of("my $var", X::Syntax::Variable::Numeric).defined && first-of("my sub f($var) \{ \}", X::Syntax::Variable::Numeric).defined };
 law 'a declaration in a scope it cannot have is X::Declaration::Scope', pairs-of(('has',), <sub package module class>), -> $scope, $what {
-    my $x = first-of("$scope $what a \{ \}", X::Declaration::Scope); $x.defined && $x.scope eq $scope && $x.declaration eq $what };
+    my $x = first-of("$scope $what a \{ \}", X::Declaration::Scope); my $y = $what eq 'sub' ?? first-of("$scope sub a() \{ \}", X::Declaration::Scope) !! $x;
+    $x.defined && $x.scope eq $scope && $x.declaration eq $what && $y.defined && $y.scope eq $scope && $y.declaration eq $what };
 law 'an attribute outside a class is refused', <module package>, -> $kind {
     my $x = first-of("my $kind A \{ has \$.x \}", X::Attribute::Package); $x.defined && $x.package-kind eq $kind };
 law 'what is unfinished says what is missing', ('[1,2', '(1,2', '{ 1', '"abc', 'my @a = <a b', 'say ｢abc', '„foo'), -> $code {

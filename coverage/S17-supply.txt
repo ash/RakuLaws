@@ -1,0 +1,338 @@
+S17-supply/Channel.t
+  5: S17-supply/tap.raku#17
+  13,15,18,19,21: S17-supply/live.raku#12
+  33,48,49: S17-supply/live.raku#13
+
+S17-supply/Promise.t
+  5: S17-supply/tap.raku#17
+  13,14,16,20,21,26: S17-supply/live.raku#14
+
+S17-supply/Seq.t
+  5: S17-supply/limits.raku#16
+  12,14,15,16: S17-supply/live.raku#15
+
+S17-supply/act.t
+  5: S17-supply/tap.raku#17
+  13,15: S17-supply/tap.raku#13
+  23,25: S17-supply/limits.raku#14
+
+S17-supply/basic.t
+  12: S17-supply/limits.raku#15
+  26: S17-supply/tap.raku#2
+  27: S17-supply/limits.raku#14 S17-supply/tap.raku#10
+  32: S17-supply/tap.raku#2
+  33: S17-supply/limits.raku#14 S17-supply/tap.raku#10
+  44,48,49: S17-supply/tap.raku#7
+  51: S17-supply/limits.raku#13
+  53,54: S17-supply/tap.raku#7
+  55: S17-supply/limits.raku#13
+  59,62: S17-supply/tap.raku#11
+  68,69,70,73,74,75,78: S17-supply/tap.raku#2,#8 S17-supply/limits.raku#14
+  81,82,83,87: S17-supply/tap.raku#10,#8
+  93: S17-supply/tap.raku#2
+  99,100,101,104,105,106,109: S17-supply/tap.raku#2,#8 S17-supply/limits.raku#14
+  112,113,114,118: S17-supply/tap.raku#9,#8
+  124: S17-supply/live.raku#19
+  131: S17-supply/whenever.raku#1
+  148: S17-supply/tap.raku#10
+  160: S17-supply/tap.raku#9
+
+S17-supply/batch.t
+  7: S17-supply/tap.raku#17
+  12: S17-supply/cases.raku#1
+  22,43: S17-supply/clock.raku#1
+  59: S17-supply/cases.raku#1
+
+S17-supply/categorize.t
+  7,8,9: S17-supply/tap.raku#17
+  22,26,33,34,35,48,52,59,60,65: S17-supply/live.raku#7
+
+S17-supply/classify.t
+  7,8,9: S17-supply/tap.raku#17
+  22,26,33,34,35: S17-supply/live.raku#7
+
+S17-supply/collate.t
+  8: S17-supply/limits.raku#16
+  14,16,18: S17-supply/cases.raku#4
+
+S17-supply/comb.t
+  14: S17-supply/limits.raku#1,#2,#3,#4
+  20: S17-supply/cases.raku#2
+  27: S17-supply/limits.raku#1,#2,#3,#4
+  34: S17-supply/cases.raku#2
+  41: S17-supply/limits.raku#1,#2,#3,#4
+  47: S17-supply/cases.raku#2
+  53: S17-supply/limits.raku#1,#2,#3,#4
+  59,65: S17-supply/cases.raku#2
+  70,75: S17-supply/limits.raku#4
+
+S17-supply/construction-recursion.t
+  44,45,54,55: S17-supply/blocks.raku#12
+
+S17-supply/decode.t
+  30,35,39: S17-supply/cases.raku#2
+
+S17-supply/delayed.t
+  7: S17-supply/tap.raku#17
+  17,22,31,42: S17-supply/clock.raku#6
+  48,49: S17-supply/live.raku#6 S17-supply/cases.raku#5
+
+S17-supply/do.t
+  7: S17-supply/tap.raku#17
+  14: S17-supply/cases.raku#5
+  16: S17-supply/map.raku#11
+
+S17-supply/elems.t
+  10: S17-supply/cases.raku#4
+  14: S17-supply/clock.raku#3
+
+S17-supply/encode.t
+  30,35: S17-supply/cases.raku#2
+
+S17-supply/first.t
+  13,18,23,28: S17-supply/cases.raku#3
+
+S17-supply/flat.t
+  10: S17-supply/cases.raku#1
+  19,24,25,29,30,34,35: S17-supply/live.raku#8
+
+S17-supply/from-list.t
+  7: S17-supply/tap.raku#18
+  14,15: S17-supply/cases.raku#5
+  17: S17-supply/live.raku#6
+  20,23,26: S17-supply/cases.raku#5
+
+S17-supply/grab.t
+  7: S17-supply/tap.raku#17
+  12,13: S17-supply/cases.raku#4
+
+S17-supply/grep.t
+  7: S17-supply/tap.raku#17
+  12,16,20,25: S17-supply/cases.raku#3
+
+S17-supply/head.t
+  7: S17-supply/live.raku#2
+  12,13,14,15,18,22,23: S17-supply/cases.raku#3
+  45: S17-supply/live.raku#10
+  58: S17-supply/live.raku#11
+
+S17-supply/interval.t
+  8: S17-supply/tap.raku#18
+  12,21: S17-supply/limits.raku#8
+  29,41: S17-supply/live.raku#19
+  58,72: S17-supply/limits.raku#9
+
+S17-supply/lines.t
+  11: S17-supply/tap.raku#17
+  16,19,23,26,31,35,40,44,51,66: S17-supply/cases.raku#2
+  88: S17-supply/cases.raku#2 S17-supply/strings.raku#2
+
+S17-supply/list.t
+  7: S17-supply/limits.raku#16
+  14,16,17,18: S17-supply/live.raku#15
+
+S17-supply/map.t
+  7: S17-supply/tap.raku#17
+  12,16,19: S17-supply/cases.raku#4
+
+S17-supply/max.t
+  7: S17-supply/tap.raku#17
+  8: S17-supply/live.raku#1
+  13,15,17,19: S17-supply/cases.raku#4
+
+S17-supply/merge.t
+  13,27: S17-supply/cases.raku#5
+  35: S17-supply/live.raku#6
+  36: S17-supply/cases.raku#5
+  39: S17-supply/live.raku#4
+
+S17-supply/migrate.t
+  4: S17-supply/tap.raku#17
+  12,16,23,32,39,41: S17-supply/live.raku#9
+
+S17-supply/min.t
+  7: S17-supply/tap.raku#17
+  8: S17-supply/live.raku#1
+  13,15,17,19: S17-supply/cases.raku#4
+
+S17-supply/minmax.t
+  7: S17-supply/tap.raku#17
+  8: S17-supply/live.raku#1
+  13,15: S17-supply/cases.raku#4
+  17,20: S17-supply/limits.raku#11
+
+S17-supply/on-demand.t
+  7: S17-supply/tap.raku#18
+  14,15: S17-supply/cases.raku#5
+  17: S17-supply/live.raku#6
+
+S17-supply/produce.t
+  7: S17-supply/tap.raku#17
+  8: S17-supply/live.raku#1
+  13,15,17: S17-supply/cases.raku#4
+  23: S17-supply/limits.raku#12
+
+S17-supply/reduce.t
+  7: S17-supply/tap.raku#17
+  8: S17-supply/live.raku#1
+  13,15,17: S17-supply/cases.raku#4
+  23: S17-supply/limits.raku#12
+
+S17-supply/repeated.t
+  10,14,18,22,26,32,36: S17-supply/cases.raku#3
+
+S17-supply/return-in-tap.t
+  33: S17-supply/blocks.raku#13
+
+S17-supply/reverse.t
+  7: S17-supply/tap.raku#17
+  12: S17-supply/cases.raku#4
+
+S17-supply/rotate.t
+  7: S17-supply/tap.raku#17
+  12,13,14,15,16: S17-supply/cases.raku#4
+
+S17-supply/rotor.t
+  7: S17-supply/tap.raku#17
+  9: S17-supply/live.raku#5
+  14,18,22,27,31,35,40,44,48,52,56,60: S17-supply/cases.raku#1
+
+S17-supply/schedule-on.t
+  7: S17-supply/tap.raku#17
+  15: S17-scheduler/scheduler.raku#1
+  18: S17-supply/cases.raku#5
+
+S17-supply/skip.t
+  7: S17-supply/live.raku#3
+  13,14,15: S17-supply/cases.raku#3
+
+S17-supply/snip.t
+  8: S17-supply/six-e.raku#3
+  13,17,21: S17-supply/six-e.raku#1
+
+S17-supply/sort.t
+  8: S17-supply/limits.raku#16
+  13,14,15: S17-supply/cases.raku#4
+
+S17-supply/split.t
+  15: S17-supply/cases.raku#2
+  20,27,33,39,44,49: S17-supply/limits.raku#5,#6,#7 S17-supply/strings.raku#13
+  53: S17-supply/cases.raku#2
+  57: S17-supply/limits.raku#5,#6,#7 S17-supply/strings.raku#13
+
+S17-supply/squish.t
+  10,14,18,22,26,32,36: S17-supply/cases.raku#3
+
+S17-supply/stable.t
+  7: S17-supply/tap.raku#17
+  15: no law: [old-form] calls .emit and .done on a Supply (Supply.new), methods no Supply has since 6.c; the meaning of stable is law clock.raku#7
+  35,36: S17-supply/live.raku#6 S17-supply/cases.raku#5
+
+S17-supply/start.t
+  5: S17-supply/tap.raku#17
+  20,29,35,36,43,44,45: S17-supply/live.raku#16
+
+S17-supply/supplier-preserving.t
+  8,30,34: S17-supply/live.raku#18
+
+S17-supply/syntax-nonblocking-await.t
+  31: S17-supply/blocks.raku#11
+  53,55,57,59: S17-supply/live.raku#20
+  65,67,70,72: S17-supply/blocks.raku#9
+
+S17-supply/syntax.t
+  7: S17-supply/limits.raku#15
+  18,19,20: S17-supply/whenever.raku#2 S17-supply/syntax.raku#1
+  24: S17-supply/syntax.raku#3
+  38,39,40,53,54,55: S17-supply/whenever.raku#2
+  67,68,69: S17-supply/blocks.raku#1
+  82,83,84: S17-supply/whenever.raku#2
+  101,102,105,106,108,109,112,113: S17-supply/whenever.raku#3
+  133,134,135,136: S17-supply/syntax.raku#10
+  159: S17-supply/syntax.raku#15
+  177,178,179,205,206,207,208: S17-supply/whenever.raku#4
+  222,225,228: S17-supply/blocks.raku#2
+  245,246,247,275,277,278: S17-supply/whenever.raku#5
+  298,299,321,322: S17-supply/blocks.raku#3
+  333,340: S17-supply/whenever.raku#14
+  372: S17-supply/blocks.raku#10
+  376,377: S17-supply/syntax.raku#24
+  392: S17-supply/whenever.raku#9
+  423: S17-supply/whenever.raku#10
+  441,442,444,449,452: S17-supply/whenever.raku#6
+  475: S17-supply/whenever.raku#7
+  487,489,492,512,514: S17-supply/blocks.raku#4
+  518,530: S17-supply/whenever.raku#12
+  541: S17-supply/whenever.raku#13
+  552,560: S17-supply/syntax.raku#7 S17-supply/whenever.raku#15
+  571,575,581,592: S17-supply/whenever.raku#15
+  613: S17-supply/whenever.raku#8
+  618: S17-supply/whenever.raku#11
+  640: S17-supply/whenever.raku#14
+  666,668: S17-supply/blocks.raku#8
+  669: S17-supply/blocks.raku#7,#8
+  695: S17-supply/blocks.raku#7
+  697,699: S17-supply/blocks.raku#7,#8
+  704: S17-supply/whenever.raku#18
+  727: S17-supply/whenever.raku#16
+  735: S17-supply/blocks.raku#5,#6
+  739,748: S17-supply/whenever.raku#16
+  767,792: S17-supply/blocks.raku#5,#6
+
+S17-supply/tail.t
+  7: S17-supply/live.raku#2
+  12,13,14,15,16,17,18: S17-supply/cases.raku#3
+
+S17-supply/throttle.t
+  5: S17-supply/tap.raku#17
+  23,24: S17-supply/clock.raku#8
+  25: no law: [timing] an upper bound on the time between two values, which depends on the load of the machine
+  44,45: S17-supply/clock.raku#9
+  46: no law: [timing] an upper bound on the time between two values, which depends on the load of the machine
+  77,82,83,86,87,88,89,90,91,92: S17-supply/limits.raku#10
+  103,107: S17-supply/clock.raku#8
+
+S17-supply/unique.t
+  10,14,18,22: S17-supply/cases.raku#3
+  30,49,68,88: S17-supply/clock.raku#4
+
+S17-supply/wait.t
+  5: S17-supply/tap.raku#17
+  10,12,18,38: S17-supply/live.raku#17
+
+S17-supply/watch-path.t
+  10,21,26: S17-supply/watch-path.raku#1
+  116: no law: [platform] asks for the exact number of events so far, which each file system counts in its own way and time; that a change gives one is a law
+  118,125,135,141,144,149,152: S17-supply/watch-path.raku#1
+  155: no law: [platform] asks for the exact number of events so far, which each file system counts in its own way and time; that a change gives one is a law
+  160,163: S17-supply/watch-path.raku#1
+  166: no law: [platform] asks for the exact number of events so far, which each file system counts in its own way and time; that a change gives one is a law
+  169: S17-supply/watch-path.raku#1
+  172: no law: [platform] asks for the exact number of events so far, which each file system counts in its own way and time; that a change gives one is a law
+  174: S17-supply/watch-path.raku#1
+  177: no law: [platform] asks for the exact number of events so far, which each file system counts in its own way and time; that a change gives one is a law
+  182,185: S17-supply/watch-path.raku#1
+  188: no law: [platform] asks for the exact number of events so far, which each file system counts in its own way and time; that a change gives one is a law
+  193,197: S17-supply/watch-path.raku#1
+  200: no law: [platform] asks for the exact number of events so far, which each file system counts in its own way and time; that a change gives one is a law
+  205,208: S17-supply/watch-path.raku#1
+  211: no law: [platform] asks for the exact number of events so far, which each file system counts in its own way and time; that a change gives one is a law
+  213: S17-supply/watch-path.raku#1
+
+S17-supply/words.t
+  7: S17-supply/tap.raku#17
+  12,18: S17-supply/cases.raku#2
+
+S17-supply/zip-latest.t
+  14,35,63: S17-supply/cases.raku#5
+  85: S17-supply/live.raku#6
+  86: S17-supply/cases.raku#5
+  90: S17-supply/live.raku#4
+  109: S17-supply/clock.raku#10
+
+S17-supply/zip.t
+  14,28: S17-supply/cases.raku#5
+  39: S17-supply/live.raku#6
+  40: S17-supply/cases.raku#5
+  43: S17-supply/live.raku#4
+  54,59,61: S17-supply/clock.raku#10

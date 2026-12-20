@@ -11,7 +11,7 @@ my @names = <a b foo x y bar-baz n1>;
 
 # A literal as a parameter, and the number it stands for, reached without writing that literal.
 my @literals = ('42', 42), ('+42', 42), ('-42', 0 - 42), ('−42', 0 - 42), ('0', 0), ('0x2A', 42), ('1_000', 1000), ('-١', 0 - 1), ('٤٢', 42),
-    ('½', 1 / 2), ('+½', 1 / 2), ('-½', 0 - 1 / 2), ('−½', 0 - 1 / 2), ('¾', 3 / 4), ('1.5', 3 / 2), ('-1.5', 0 - 3 / 2), ('<1/2>', 1 / 2), ('<-1/2>', 0 - 1 / 2), ('<−1/2>', 0 - 1 / 2), ('<+1/2>', 1 / 2),
+    ('½', 1 / 2), ('+½', 1 / 2), ('-½', 0 - 1 / 2), ('−½', 0 - 1 / 2), ('¾', 3 / 4), ('1.5', 3 / 2), ('-1.5', 0 - 3 / 2), ('−1.5', 0 - 3 / 2), ('<1/2>', 1 / 2), ('<-1/2>', 0 - 1 / 2), ('<−1/2>', 0 - 1 / 2), ('<+1/2>', 1 / 2),
     ('1e2', 100.Num), ('+1e2', 100.Num), ('-1e2', (0 - 100).Num), ('−1e2', (0 - 100).Num), ('1e+2', 100.Num), ('-1e+2', (0 - 100).Num), ('−1e+2', (0 - 100).Num), ('1e-2', (1 / 100).Num), ('1e−2', (1 / 100).Num), ('-1e-2', (0 - 1 / 100).Num), ('−1e−2', (0 - 1 / 100).Num),
     ('<1+2i>', Complex.new(1, 2)), ('<-1+2i>', Complex.new(0 - 1, 2)), ('<−1+2i>', Complex.new(0 - 1, 2)), ('<+1+2i>', Complex.new(1, 2)), ('<1-2i>', Complex.new(1, 0 - 2)), ('<1−2i>', Complex.new(1, 0 - 2)), ('<-1-2i>', Complex.new(0 - 1, 0 - 2)), ('<−1−2i>', Complex.new(0 - 1, 0 - 2)),
     ('Inf', 9e999), ('+Inf', 9e999), ('-Inf', 0 - 9e999), ('−Inf', 0 - 9e999), ('∞', 9e999), ('+∞', 9e999), ('-∞', 0 - 9e999), ('−∞', 0 - 9e999),
@@ -28,7 +28,7 @@ law 'a signature with a slurpy hash does not fit one that takes nothing', ((':(*
 # ---- the text of a signature ----
 
 my @as-written = '', '|c', '|', '\x', '$a;; $b', '$a, $b;; $c', 'Callable $a', 'Int $a, Str $b', ':$a', ':$a!', ':f($foo)', ':f(:g($foo))', ':$', '$, $, $, $', '$a?', '*@a', '**@a', '+@a', '*%h', '$a, $b?, *@c, *%d', '@a', '%h', '&c', '$', '@', 'Int:D $a', '$a, :$b!, :$c';
-law 'the text of a signature: .raku is what was written with a colon, .gist the same without it', @as-written, -> $text { my $s = EVAL ":($text)"; same-str($s.raku, ":($text)") && same-str($s.gist, "($text)") };
+law 'the text of a signature: .raku is what was written with a colon, .gist the same without it', @as-written, -> $text { my $s = EVAL ":($text)"; my $sub = EVAL("sub ($text) \{ }").signature; same-str($s.raku, ":($text)") && same-str($s.gist, "($text)") && same-str($sub.raku, ":($text)") && same-str($sub.gist, "($text)") };
 law 'the text of a signature with a type alone has a nameless parameter, and the type in its full form', (('Callable', 'Callable $'), ('Int', 'Int $'), ('Array of Callable', 'Array[Callable] $'), ('Hash of Callable', 'Hash[Callable] $'), ('Array of Int', 'Array[Int] $')), -> $text, $want { same-str((EVAL ":($text)").raku, ":($want)") };
 law 'the text of a signature, evaluated, is that signature', (|@as-written, 'Int', 'Int() $a', 'Int(Cool) $', 'Callable $', 'Array[Int] $', 'Array of Int', 'Hash of Int', 'Str(Any) $x', 'Rat(Int) $, Int(Str) :$n', '%h ($a, $b)', '@a [$x, *@y]', 'Int @a', 'Str %h'), -> $text { my $s = EVAL ":($text)"; alike($s.raku.EVAL, $s) };
 law 'the text of a signature inside a signature names its variables', pairs-of(@names, @names, :n(20)).grep({ .[0] ne .[1] }).eager.List, -> $p, $q { so(("%h (\$$p, \$$q)", "@a [\$$p, \$$q]", "\$ (:\$$p, :\$$q)", "@a [\$$p, [\$$q, \*@]]").map(-> $text { my $r = (EVAL ":($text)").raku; $r ~~ / '$' $p >> / && $r ~~ / '$' $q >> / }).all) };
@@ -45,5 +45,9 @@ my @shapes = '([])', '(@)', '([$a])', '([$a, *@])', '([$a, $b])', '([$a, [$b]])'
 law 'signatures that take an array apart are the same when they do it in the same way', (@shapes X @shapes).map(*.List.item).List, -> $t { my ($p, $q) = $t.list; (EVAL(":$p") eqv EVAL(":$q")) === ($p eq $q) };
 my subset Any-of where True;
 law '.of is the type after the arrow, Mu without one', ((-> --> Int { }, Int), (-> --> Str:D { }, Str:D), (-> --> Int:U { }, Int:U), (-> --> Any-of { }, Any-of), ({;}, Mu), (-> { }, Mu), (-> $x { }, Mu), (sub { }, Mu), (sub (--> Str) { }, Str), (sub (--> Any-of) { }, Any-of), (sub (--> Array[Int]) { }, Array[Int])), -> &code, \type { &code.of =:= type };
+
+my @constants = <π pi τ tau 𝑒 e>;
+law 'the same for the literals that are no constants of the language', @literals.grep({ .[0] ∉ @constants }).List, -> $text, $value { my &f = EVAL "sub ($text) \{ 'taken' }"; ('taken' => same-str(f($value), 'taken'), 'another' => throws-a({ f($value.abs == Inf ?? 5 !! $value + 1) }), 'its negative' => $value == 0 || throws-a({ f(0 - $value) })) };
+law 'a constant as a parameter takes its number', @literals.grep({ .[0] ∈ @constants }).List, -> $text, $value { my &f = EVAL "sub ($text) \{ 'taken' }"; same-str(f($value), 'taken') };
 
 done-laws;

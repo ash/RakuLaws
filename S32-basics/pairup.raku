@@ -18,4 +18,8 @@ law 'pairs already in the list stay as they are', @even, -> @l { my @with = flat
 law 'an odd number of elements is X::Pairup::OddNumber', @odd, -> @l { try { my @r = @l.pairup }; $! ~~ X::Pairup::OddNumber };
 law 'pairup of a type object is an empty Seq', [Any, Int, Str, List], -> \T { T.pairup eqv ().Seq };
 
+law 'pairup is a Seq of pairs, the same for an Array, a List, a Range and a Seq', (0, 2, 4, 6, 10).List, -> $n { my $want = (1, 3 ...^ * > $n).map({ $_ => $_ + 1 }).List; my @a = 1 .. $n;
+    ('Array' => @a.pairup ~~ Seq && alike(@a.pairup.List, $want), 'List' => @a.List.pairup ~~ Seq && alike(@a.List.pairup.List, $want), 'Range' => (1 .. $n).pairup ~~ Seq && alike((1 .. $n).pairup.List, $want), 'Seq' => alike(@a.map(* + 0).pairup.List, $want),
+     'hash' => do { my %h = @a.pairup; alike(%h.keys.sort(+*).List, $want.map(~*.key).List) && alike(%h.values.sort.List, $want.map(*.value).List) }, 'one more' => throws-a({ my @b = (|@a, 7); my @ = @b.pairup }, X::Pairup::OddNumber)) };
+
 done-laws;

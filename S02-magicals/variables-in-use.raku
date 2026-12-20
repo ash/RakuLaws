@@ -9,7 +9,7 @@ use MONKEY-SEE-NO-EVAL;
 sub str-is($got, $want) { $got.WHAT === Str ?? same-str($got, $want) !! Mismatch.new(:$got, :$want, :how('a Str')) }
 my @ints  = ints(:n(60)).grep(*.abs < 2 ** 60).List;
 my @small = (0 .. 12).List;
-my @two   = pairs-of(@ints, @ints, :n(80)).grep({ .[0] != .[1] }).List;
+my @two   = (|((42, 43), (43, 42)), |pairs-of(@ints, @ints, :n(80)).grep({ .[0] != .[1] })).List;
 my @words = words-domain(:n(40));
 
 # ---- the system ----
@@ -55,11 +55,11 @@ law 'binding $_ in the condition binds the $_ outside',  @two, -> $x, $y { my ($
     $_ := $d; ($_ := $c) if 1; @got.push: $_; alike(@got, [$y xx 5]) && $d == $x };
 law 'a loop condition goes on with its own $_, whatever the body binds', (1 .. 12).list, -> $n { my ($w, $u, $d) = 0, 0, 0; $_ := $d; while $_++ < $n { my $b = 99; $_ := $b; $w++ }; my $e = 0; $_ := $e; until $_++ >= $n { my $b = 99; $_ := $b; $u++ }; equal($w, $n) && equal($u, $n) && $d == $n + 1 };
 law 'for with a named parameter binds that and leaves $_, even when the body changes $_', int-lists(:n(40)), -> $l { $_ = 'mine'; my (@v, @t); for $l.list -> $v { @v.push: $v; @t.push: $_ }; $_ = 0; for $l.list -> $v { $_++ }; my $count = $_; ('parameter' => alike(@v, [|$l]), '$_' => @t.grep(* eq 'mine') == $l.elems, 'changed' => $count == $l.elems) };
-law 'a variable bound to the outer $_ follows it, and for around leaves it bound', pairs-of(@ints, @small, :n(40)), -> $x, $n { my $a := $_; $_ = $x; for ^$n { $a++ }; $a == $x + $n && $_ == $x + $n && $_ =:= $a };
+law 'a variable bound to the outer $_ follows it, and for around leaves it bound', (|((30, 3),), |pairs-of(@ints, @small, :n(40))).List, -> $x, $n { my $a := $_; $_ = $x; for ^$n { $a++ }; $a == $x + $n && $_ == $x + $n && $_ =:= $a };
 
 # ---- &?ROUTINE and &?BLOCK ----
 sub fac($n) { [*] 1 .. $n }
-law 'a sub or block made by a sub: &?ROUTINE and &?BLOCK are that one, with the variables it closed over', pairs-of(@small.grep(* > 0).List, @words, :n(40)), -> $n, $w { my @log;
+law 'a sub or block made by a sub: &?ROUTINE and &?BLOCK are that one, with the variables it closed over', (|((4, 'a'),), |pairs-of(@small.grep(* > 0).List, @words, :n(40))).List, -> $n, $w { my @log;
     my sub plain($a)   { sub inner($k) { @log.push: $a; $k <= 1 ?? 1 !! $k * &?ROUTINE($k - 1) } }; my sub nested($a) { sub inner($k) { my $do = { @log.push: $a; $k <= 1 ?? 1 !! $k * &?ROUTINE($k - 1) }; $do() } }; my sub block($a) { -> $k { @log.push: $a; $k <= 1 ?? 1 !! $k * &?BLOCK($k - 1) } };
     |((&plain, 'sub'), (&nested, 'sub with a block'), (&block, 'block')).map(-> ($make, $name) { @log = (); my ($one, $two) = $make($w), $make('other'); my $r = $one($n); $name => $r == fac($n) && @log.elems == $n && so @log.map(* eq $w).all }) };
 law '&?ROUTINE in an operator is the operator',          @small, -> $n { my sub postfix:<!!!>(Int $k) { $k < 2 ?? 1 !! $k * &?ROUTINE($k - 1) }; my sub prefix:<¡>(Int $k) { $k < 2 ?? 1 !! $k * &?ROUTINE($k - 1) }; my sub infix:<upto>($a, $b) { $a >= $b ?? $b !! $a + &?ROUTINE($a + 1, $b) };
@@ -68,5 +68,6 @@ law '&?ROUTINE in a regex, a token or a rule is that regex', <a b z>, -> $c { my
     $c ~~ &foo; $c ~~ &bar; $c ~~ &baz; @seen.elems == 3 && @seen[0] === &foo && @seen[1] === &bar && @seen[2] === &baz };
 law '&?ROUTINE.package is where the routine was declared', <Bar Bar::Baz Quux::A::B>, -> $p { state $n = 0; my $q = $p ~ 'Laws' ~ $n++; EVAL("package $q \{ our sub f \{ \&?ROUTINE.package.^name ~ '|' ~ \&?ROUTINE.name \}; \}; {$q}::f()") eq "$q|f" && EVAL('sub f { &?ROUTINE.package.^name }; f()') eq 'GLOBAL' };
 law 'the signature of each description is a Blob, if only its type', ('$*DISTRO', '$*KERNEL', '$*VM', '$*RAKU', '$*RAKU.compiler').List, -> $src { (EVAL $src).signature ~~ Blob };
+law 'the kernel names its hardware', [1], -> $ { text($*KERNEL.hardware) };
 
 done-laws;

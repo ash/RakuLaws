@@ -63,7 +63,7 @@ sub as-rule(@c) { my @n = Uni.new(|@c).NFC.list; my @want = clusters(@n).map(*.L
 
 law 'every pair of classes breaks, or does not, as UAX #29 says', @pairs,   -> @c { as-rule(@c) };
 law 'and with a combining mark between the two', @bridged, -> @c { as-rule(@c) };
-law 'longer sequences break as UAX #29 says', @seqs,    -> @c { as-rule(@c) };
+law 'longer sequences break as UAX #29 says', ([0x94D, 0x924].item, |@seqs).List, -> @c { as-rule(@c) };
 law 'emoji, flags, conjuncts, Hangul and prepended marks break as UAX #29 says', @long, -> @c { as-rule(@c) };
 
 # Consequences, with nothing taken from the rules above
@@ -112,7 +112,7 @@ table 'graphemes', @long, -> @c { text(@c).comb.map(*.ords.List.raku).join(' ') 
 
 # ---- long strings ----
 my @composing = (^40).map({ [ one-of((0x44, 0x64, 0x41, 0x6F, 0x53, 0x75)), |(^(1 + rnd(3))).map({ one-of((0x307, 0x323, 0x301, 0x302, 0x308, 0x327)) }).eager ] }).map(*.item).List;
-law 'n times a letter with its marks is n characters, and in NFC n times what one of them is', pairs-of(@composing, (1, 2, 10, 100, 1000, 4000).List, :n(40)), -> @c, $n { my $s = Uni.new(|(@c.list xx $n).flat).Str; my @one = Uni.new(|@c).NFC.list; my $nfc = $s.NFC;
+law 'n times a letter with its marks is n characters, and in NFC n times what one of them is', (|((10, 100, 1000, 10000).map({ ([0x44, 0x307, 0x323], $_) })), |pairs-of(@composing, (1, 2, 10, 100, 1000, 4000).List, :n(40))).List, -> @c, $n { my $s = Uni.new(|(@c.list xx $n).flat).Str; my @one = Uni.new(|@c).NFC.list; my $nfc = $s.NFC;
     ('chars' => equal($s.chars, $n), 'codes' => equal($nfc.codes, $n * @one), 'first' => $nfc[^@one].List eqv @one.List, 'last' => $nfc[* - @one .. *].List eqv @one.List, 'all' => $nfc.list.rotor(+@one).map(*.join(' ')).unique.List eqv (@one.join(' '),)) };
 
 # ---- character classes ----

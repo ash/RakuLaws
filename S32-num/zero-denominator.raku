@@ -26,7 +26,7 @@ law 'isNaN is true for 0/0 and nothing else',     @both, -> $x, $kind { $x.isNaN
 law '== : 0/0 equals nothing, n/0 equals what has its sign', @square, -> $a, $ka, $b, $kb {
     my $want = ordinary($ka) || ordinary($kb) ?? $ka eq $kb !! $ka == $kb != 0;
     ('==' => ($a == $b) === $want, '!=' => ($a != $b) === !$want) };
-law '=== : the same type and the same sign',      @square, -> $a, $ka, $b, $kb { ($a === $b) === ($a.WHAT === $b.WHAT && $ka eq $kb) };
+law '=== : the same type and the same sign',      (|@square, (1/2, '1/2', 1/3, '1/3'), (1/2, '1/2', 1/2, '1/2')).List, -> $a, $ka, $b, $kb { my $same = $a.WHAT === $b.WHAT && $ka eq $kb; ($a === $b) == $same && ($a !=== $b) != $same };
 law 'eqv : the same type and the same sign',      @square, -> $a, $ka, $b, $kb { ($a eqv $b) === ($a.WHAT === $b.WHAT && $ka eq $kb) };
 
 # What works and what is refused.
@@ -49,7 +49,7 @@ law 'the types themselves are false',             (Rat, FatRat, RatStr, Custom).
 # A class of rationals whose numerator is a class of one's own.
 class Foo is Int { }
 class Bar does Rational[Foo, Foo] { }
-law 'numerator and denominator are reduced and keep their class', pairs-of((-42 .. 42).list, (0 .. 12).list), -> $n, $d { my $x = Bar.new(Foo.new($n), Foo.new($d)); my $g = ($n gcd $d) || 1;
+law 'numerator and denominator are reduced and keep their class', (|((10, 20), (2, 4), (42, 0)), |pairs-of((-42 .. 42).list, (0 .. 12).list)).List, -> $n, $d { my $x = Bar.new(Foo.new($n), Foo.new($d)); my $g = ($n gcd $d) || 1;
     ('numerator' => alike($x.numerator, Foo.new($n div $g)), 'denominator' => alike($x.denominator, Foo.new($d div $g))) };
 
 done-laws;

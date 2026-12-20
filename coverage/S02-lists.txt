@@ -1,0 +1,17 @@
+S02-lists/indexing.t
+  8: S02-lists/indexing.raku#10
+  11: S02-lists/indexing.raku#13
+  15: S02-lists/indexing.raku#7
+  18: S02-lists/indexing.raku#9
+
+S02-lists/tree.t
+  4,5: S02-lists/tree.raku#14
+  6: S02-lists/tree.raku#7
+  7,8: S02-lists/tree.raku#14,#12
+  11: S02-lists/tree.raku#12
+  13,15,18,24: S02-lists/tree.raku#14
+  32: S02-lists/tree.raku#3
+  33,34,35,36,37: S02-lists/tree.raku#16
+  38: S02-lists/tree.raku#13
+  41: S02-lists/tree.raku#15
+  43,44: S02-lists/tree.raku#11,#15

@@ -1,0 +1,42 @@
+S09-subscript/multidim-assignment.t
+  7,9,17,27,36,41: S09-subscript/slice-in-full.raku#11
+  45: S09-subscript/multidim-assignment.raku#11
+  52,62,72,81: S09-subscript/slice-in-full.raku#11
+
+S09-subscript/slice.t
+  16,17,19,24,25,26,27,29,30,31: S09-subscript/slice-in-full.raku#1
+  32: S09-subscript/slice.raku#28
+  33: S09-subscript/slice-in-full.raku#1,#2
+  34,35: S09-subscript/slice-in-full.raku#1
+  41: S09-subscript/slice.raku#29
+  46,47: S09-subscript/slice.raku#27
+  53,54,55,63: S09-subscript/slice-in-full.raku#1
+  69,70: S09-subscript/slice-in-full.raku#4
+  76: S09-subscript/slice.raku#30
+  77,79,81,90: S09-subscript/slice-in-full.raku#1
+  97,98: S09-subscript/slice-in-full.raku#4
+  105,112: S09-subscript/slice-in-full.raku#1
+  120: S09-subscript/slice-in-full.raku#3
+  124: S09-subscript/slice.raku#31
+  129: S09-subscript/slice-in-full.raku#4
+  136,137,138,139: S09-subscript/slice-in-full.raku#1,#2
+  140,141: S09-subscript/slice-in-full.raku#2
+  147: S09-subscript/slice-in-full.raku#1
+  148,149,150,151,152: S09-subscript/slice-in-full.raku#5,#6,#8
+  153: S09-subscript/slice.raku#24
+  154,155,157,158,159: S09-subscript/slice-in-full.raku#5,#6,#8
+  162,163,166,167: S09-subscript/slice-in-full.raku#6,#7,#9,#10
+  170,171: S09-subscript/slice.raku#25
+  176,177,181,182,186,187,191,192,196,197,201,202,206,207: S09-subscript/slice-in-full.raku#6,#7,#9,#10
+  211,212: S09-subscript/slice.raku#26
+  216,217,221,222,226,227: S09-subscript/slice-in-full.raku#6,#7,#9,#10
+  231,232,236,237,241,242,246,247,251,252: S09-subscript/slice.raku#26
+  256,257: S09-subscript/slice-in-full.raku#6,#7,#9,#10
+  261,262: S09-subscript/slice.raku#26
+  266,270,274,278,282,286,290,294: S09-subscript/slice-in-full.raku#5,#6,#8
+  302,304,307,309: S09-subscript/slice.raku#32
+  313,315,319,321,325,327,331,333,337,339: S09-subscript/slice.raku#33
+  343,345: S09-subscript/slice-in-full.raku#10
+  349,351: S09-subscript/slice.raku#33
+  355,357: S09-subscript/slice-in-full.raku#10
+  363: S09-subscript/slice-in-full.raku#1

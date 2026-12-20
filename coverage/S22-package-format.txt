@@ -1,0 +1,13 @@
+S22-package-format/local.t
+  25,26,27,31: no law: [nothing-asked] directories and a file made for the tests below; that a signal handler can be tapped is S17-procasync/process's law
+  35,36,37,38: S22-package-format/local.raku#1,#10
+  39: S22-package-format/local.raku#7,#10
+  42: S22-package-format/local.raku#1,#10
+  43: S22-package-format/local.raku#2
+  46: S22-package-format/local.raku#1,#10
+  47: S22-package-format/local.raku#2
+  48,49: S22-package-format/local.raku#1,#10
+  56,57: S22-package-format/local.raku#3
+  58: S22-package-format/local.raku#9
+  60,64,65: S22-package-format/local.raku#3
+  68: S22-package-format/local.raku#5

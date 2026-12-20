@@ -1,0 +1,5 @@
+S05-syntactic-categories/new-symbols.t
+  14: S05-syntactic-categories/new-symbols.raku#1
+  16,17,18: S05-syntactic-categories/slang.raku#1
+  22: S05-syntactic-categories/new-symbols.raku#1
+  33,34,35: S05-syntactic-categories/slang.raku#1

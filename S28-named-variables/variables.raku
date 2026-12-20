@@ -32,4 +32,6 @@ law '$*PROGRAM is the path of $*PROGRAM-NAME',    [1], -> $ { same-str($*PROGRAM
 law 'assigning to one inside a block with temp or my does not last', (1 .. 20).list, -> $n { my $t = $*TZ; { temp $*TZ = $n * 60; $*TZ == $n * 60 or return False; }; { my $*TZ = $n; $*TZ == $n or return False }; equal($*TZ, $t) };
 law '$~MAIN, $~Quote and $~Regex are defined',    ($~MAIN, $~Quote, $~Regex), -> $s { $s.defined };
 
+law '$*INIT-INSTANT is about the time of the INIT phase', (5 * (%*ENV<ROAST_TIMING_SCALE> // 1),), -> $seconds { ('not long before' => $init - $*INIT-INSTANT < $seconds, 'not long after' => $*INIT-INSTANT - $init < $seconds, 'defined' => $*INIT-INSTANT.defined && $*INIT-INSTANT.WHAT === Instant) };
+
 done-laws;

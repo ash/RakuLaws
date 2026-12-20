@@ -1,0 +1,178 @@
+S16-io/bare-say.t
+  9,10,11,12: S16-io/cases.raku#1
+  14: S16-io/print.raku#7
+  15: S16-io/print.raku#1 S16-io/cases.raku#2
+  16,18: S16-io/print.raku#7
+  19: S16-io/print.raku#4
+  20,22: S16-io/print.raku#7
+  23: S16-io/print.raku#3
+  24: S16-io/print.raku#7
+  29,32: S16-io/cases.raku#1
+  36: S16-io/print.raku#1 S16-io/cases.raku#2
+
+S16-io/basic-open.t
+  25: S16-filehandles/io.raku#2
+  32: S16-filehandles/io.raku#14
+  37: S16-filehandles/io.raku#2
+  43: S16-filehandles/io.raku#14
+  45: S16-filehandles/io.raku#2
+  49: S16-filehandles/io.raku#13
+  59: S16-filehandles/io.raku#5
+  65: S16-filehandles/io.raku#1
+
+S16-io/bom.t
+  10,11,19,32,33,36,39,40,55,58: S16-io/lines.raku#15
+
+S16-io/comb.t
+  31,38,45,49,56,63,70,77: S16-io/words-split-comb.raku#15,#8,#9
+  84,91: S16-io/words-split-comb.raku#13
+  98: S16-io/words-split-comb.raku#16,#8,#9
+  105: S16-io/words-split-comb.raku#18,#9
+  112: S16-io/words-split-comb.raku#16,#8
+  119,126: S16-io/words-split-comb.raku#17,#10
+  133: S16-io/words-split-comb.raku#14
+  141,143: S16-io/junctions-and-slices.raku#4
+  146: S16-io/words-split-comb.raku#9 S16-io/ways.raku#9
+  147: S16-io/words-split-comb.raku#12 S16-io/ways.raku#9
+
+S16-io/cwd.t
+  8,9,10: S16-io/dirs.raku#1
+
+S16-io/eof.t
+  11: S16-io/handle-position.raku#19,#13
+  27: no law: [platform] files of /proc are on Linux alone
+  40: no law: [platform] a terminal as the input is needed
+  56: S16-io/handle-position.raku#12
+  59,62,65,68,71: S16-io/handle-position.raku#19,#13
+  78: S16-io/junctions-and-slices.raku#6
+  80: S16-io/handle-position.raku#14
+  87,88,90: no law: [platform] /proc/PID/status is on Linux alone
+
+S16-io/getc.t
+  21: S16-io/handle-position.raku#1
+  25: S16-io/handle-position.raku#5
+  32: S16-io/handle-position.raku#1
+
+S16-io/handles-between-threads.t
+  10,11,12,15,16,17: S16-io/handle-position.raku#17
+  19: S16-io/cases.raku#3 S16-io/handle-position.raku#18
+  39: S16-io/cases.raku#3
+
+S16-io/home.t
+  11,12,13: S16-io/dirs.raku#1
+  16: no law: [platform] HOMEDRIVE and HOMEPATH count on Windows alone
+  25,34,41: S16-io/cases.raku#4 S16-io/dirs.raku#7
+  51,53: S16-io/dirs.raku#2
+
+S16-io/lines.t
+  22: S16-io/junctions-and-slices.raku#5 S32-io/spurt-slurp.raku#1
+  28: S16-filehandles/io.raku#14
+  32,38: S16-io/ways.raku#3 S16-io/lines.raku#1
+  40: S16-io/ways.raku#3 S16-io/lines.raku#11
+  41,45: S16-filehandles/io.raku#14
+  48,51,56,60: S16-io/ways.raku#3
+  64: S16-io/ways.raku#3 S16-io/lines.raku#1
+  76: no law: [platform] /proc is on Linux alone
+  82: S16-io/lines.raku#9,#11 S16-io/ways.raku#3
+  90: S16-filehandles/argfiles.raku#7
+  96: S16-io/ways.raku#3
+  103,106: S16-io/ways.raku#6
+  111,114,115,117: S16-io/lines.raku#9,#11 S16-io/ways.raku#3
+  118,122: S16-io/ways.raku#3 S16-io/lines.raku#11
+  124: S16-io/lines.raku#11 S16-io/ways.raku#4
+  125: S16-io/ways.raku#3 S16-io/lines.raku#11
+  128: S16-io/lines.raku#11 S16-io/ways.raku#4
+  129: S16-io/ways.raku#3 S16-io/lines.raku#11
+  132,134: S16-io/lines.raku#9,#11 S16-io/ways.raku#3
+  135,139,141,142,145,146: S16-io/ways.raku#3 S16-io/lines.raku#11
+  155: S16-io/ways.raku#5
+
+S16-io/newline.t
+  7,8,12,13,17,18: S16-io/lines.raku#14
+
+S16-io/note.t
+  23,24: S16-io/print.raku#2
+  25: S16-io/print.raku#5
+  27,28: S16-io/print.raku#2
+  32: S16-io/print.raku#12,#11
+
+S16-io/print.t
+  9: S16-io/print.raku#3 S16-io/cases.raku#2
+  10: S16-io/print.raku#5
+  13,14,15,18: S16-io/print.raku#3 S16-io/cases.raku#2
+  19: S16-io/print.raku#6
+  20: S16-io/print.raku#3 S16-io/cases.raku#2
+  23: S16-io/print.raku#1 S16-io/cases.raku#2
+  24: S16-io/print.raku#3 S16-io/cases.raku#2
+  25: S16-io/print.raku#1 S16-io/cases.raku#2
+  26,29: S16-io/print.raku#3 S16-io/cases.raku#2
+  42,58,59,60,61: S16-io/ways.raku#1
+  65,66,67: S16-io/junctions-and-slices.raku#2
+  75: S16-io/ways.raku#1 S16-io/print.raku#13
+  107: S16-io/junctions-and-slices.raku#1
+  108,109,110,111,112,113: S16-io/ways.raku#1 S16-io/print.raku#13
+  115,116,117,118,119,120,122,123,124,125,127: S16-io/junctions-and-slices.raku#1
+
+S16-io/prompt.t
+  21,23: S16-io/print.raku#15 S16-io/ways.raku#2
+  32,34: S16-io/ways.raku#2
+  50: S16-io/ways.raku#2,#11
+
+S16-io/put.t
+  16: S16-io/print.raku#4,#8 S16-io/cases.raku#2
+  18: S16-io/print.raku#8
+  20,22: S16-io/print.raku#4,#8 S16-io/cases.raku#2
+  24: S16-io/print.raku#8
+  26: S16-io/print.raku#4,#8 S16-io/cases.raku#2
+  31: S16-io/print.raku#14 S16-io/cases.raku#1
+
+S16-io/readchars.t
+  13: S16-io/handle-position.raku#2
+  16: S16-io/handle-position.raku#5
+  22,30: S16-io/handle-position.raku#2
+
+S16-io/say-and-ref.t
+  8: S16-io/print.raku#1
+  15: S16-io/print.raku#3
+  23: S16-io/print.raku#1
+
+S16-io/say.t
+  23,24: S16-io/print.raku#1
+  25: S16-io/print.raku#5
+  27,28: S16-io/print.raku#1
+  32: S16-io/print.raku#12,#11
+
+S16-io/split.t
+  27,34,41,48,55,62: S16-io/words-split-comb.raku#15,#4,#5
+  69,76: S16-io/words-split-comb.raku#13
+  83,90: S16-io/words-split-comb.raku#16,#6
+
+S16-io/supply.t
+  9: S16-io/ways.raku#10
+  15: S16-io/junctions-and-slices.raku#5 S32-io/spurt-slurp.raku#1
+  19: S16-io/handle-position.raku#15 S16-io/ways.raku#10
+  30: S16-io/handle-position.raku#16 S16-io/ways.raku#10
+
+S16-io/tmpdir.t
+  10,11,12: S16-io/dirs.raku#1
+  14: S16-io/dirs.raku#6
+  21,23: S16-io/dirs.raku#2
+
+S16-io/watch.t
+  44,47: S17-supply/watch-path.raku#1
+
+S16-io/words.t
+  24,25,29,30,32,35,36,38: S16-io/ways.raku#7,#8
+  41: S16-io/junctions-and-slices.raku#3
+  42,44,46,47,49,51,52: S16-io/ways.raku#7,#8
+  56,57,61,62,64,67,68,70: S16-io/ways.raku#7
+  73: S16-io/junctions-and-slices.raku#3
+  75,77,79,80,82,84,85: S16-io/ways.raku#7
+  89,90,94,95,97,100,101,103: S16-io/ways.raku#7,#8
+  106: S16-io/junctions-and-slices.raku#3
+  107,109,111,112,114,116,117,121,122,126,127,129,132,133,135,138,141,143,145,146,148,150,151,157,161,164: S16-io/ways.raku#7,#8
+  169: S16-io/junctions-and-slices.raku#3
+  170,171,174,178,181: S16-io/ways.raku#7,#8
+  184: S16-io/junctions-and-slices.raku#3
+  186,187: S16-io/ways.raku#7,#8
+  194: S16-filehandles/argfiles.raku#5

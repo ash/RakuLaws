@@ -11,7 +11,7 @@ law 'start gives a Promise of the value of its block', ints(:n(40)), -> $x {
     ('a Promise' => $p ~~ Promise, 'result' => equal(in-time({ await $p }), $x + 1), 'status' => same($p.status, Kept)) };
 law 'start of a list gives the list',          int-lists(:n(40)), -> @a { alike in-time({ (await start { @a.List }).List }), @a.List };
 law 'start of a lazy map gives its values',    int-lists(:n(40)), -> @a { alike in-time({ [await start { @a.map(* + 1) }] }), [@a.map(* + 1)] };
-law 'a start that dies, or fails, is Broken with the message', pairs-of(<die fail>, words-domain, :n(40)), -> $how, $w {
+law 'a start that dies, or fails, is Broken with the message', (('die', 'trying'), ('die', 'oh noe'), ('fail', 'oh noe'), |pairs-of(<die fail>, words-domain, :n(40))).list, -> $how, $w {
     my $p = start { $how eq 'die' ?? die($w) !! fail($w) };
     my $e = exception-of { in-time { await $p } };
     ('await' => same-str($e.?message // '', $w), 'status' => same($p.status, $how eq 'die' ?? Broken !! $p.status)) };
@@ -63,7 +63,7 @@ law 'a line of starts, each waiting for the next', (1, 10, 100, 200), -> $n {
     my @run = (^$n).map(-> $i { start { @p[$i].keep: 1 + await @p[$i + 1] } });
     @p[$n].keep(0);
     equal in-time({ await @p[0] }), $n };
-law 'starts can wait for a channel',           (1, 10, 60), -> $n {
+law 'starts can wait for a channel',           (1, 10, 60, 100), -> $n {
     my $c = Channel.new;
     my @p = (^$n).map({ start { await($c) + await($c) } }).eager;
     $c.send($_) for 1 .. 2 * $n;

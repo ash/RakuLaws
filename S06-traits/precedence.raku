@@ -10,8 +10,8 @@ law 'assoc says how a chain of one operator is grouped', <left right list none>,
     my @got = |EVAL $decl ~ ' { "(" ~ ' ~ ($how eq 'list' ?? '@a.join("|")' !! '"$a|$b"') ~ ' ~ ")" }; (' ~ (2 .. 5).map({ (1 .. $_).join(' op ') }).join(', ') ~ ')';
     my @want = (2 .. 5).map(-> $n { $how eq 'list' ?? '(' ~ (1 .. $n).join('|') ~ ')' !! $how eq 'right' ?? (1 .. $n).reverse.reduce({ "($^b|$^a)" }) !! (1 .. $n).reduce({ "($^a|$^b)" }) });
     same-str(@got.join(' '), @want.join(' ')) };
-law 'assoc<non> allows two operands and no more', (2, 3), -> $n {
-    my &run = { EVAL 'sub infix:<op>($a, $b) is assoc<non> { "($a|$b)" }; ' ~ (1 .. $n).join(' op ') };
+law 'assoc<non> allows two operands and no more', ((2, '$a, $b', '<non>'), (3, '$a, $b', '<non>'), (2, '$a, $b', "('non')"), (3, '$a, $b', "('non')"), (3, '*@a', '<non>')), -> $n, $signature, $non {
+    my &run = { EVAL "sub infix:<op>($signature) is assoc$non \{ '(' ~ ({ $signature.trans('*' => '') }).join('|') ~ ')' }; " ~ (1 .. $n).join(' op ') };
     $n == 2 ?? same-str(run(), '(1|2)') !! throws-a(&run, X::Syntax::NonAssociative) };
 sub infix:<below>($a, $b) is assoc<chain> { $a == $b - 1 }
 law 'assoc<chain> asks of every neighbour', int-lists.grep(*.elems > 3).list, -> @l {

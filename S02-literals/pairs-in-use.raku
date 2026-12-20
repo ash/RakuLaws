@@ -19,7 +19,7 @@ law 'the same for the attributes of an object', @ints, -> $v { my class Holder {
     alike(Holder.new(:a($v), :@b, :%c).pairs-of-all, (a => $v, b => @b, c => %c, a => $v)) };
 law ':$<name>, :@<name> and :%<name> are name => the capture', (1 .. 12).list, -> $n { 'a' x ($n + 3) ~~ / $<fee>=a $<fie>=[a+] $<foe>=( $<fum>=(a) ) /;
     ('$<>' => (:$<fee>).key eq 'fee' && (:$<fee>).value === $<fee>, '@<>' => (my $p = :@<fie>).key eq 'fie' && $p.value eqv @<fie>, '%<>' => (my $q = :%<foe>).key eq 'foe' && $q.value eqv %<foe>) };
-law 'colon pairs side by side, with white space, commas or nothing between them', pairs-of(@ints, @words.grep({ $_ ne any(<a b c>) }).List, :n(40)), -> $v, $w { my sub foo(:$a, :$b, :$c, *%rest) { ($a, $b, $c, %rest.elems) }; my $all = (True, $v, False, 0);
+law 'colon pairs side by side, with white space, commas or nothing between them', (|((42, 'C'),), |pairs-of(@ints, @words.grep({ $_ ne any(<a b c>) }).List, :n(40))).List, -> $v, $w { my sub foo(:$a, :$b, :$c, *%rest) { ($a, $b, $c, %rest.elems) }; my $all = (True, $v, False, 0);
     ('none' => alike(foo(:a:b($v):!c), $all), 'spaces' => alike(foo(:a :b($v) :!c), $all), 'commas' => alike(foo(:a, :b($v), :!c), $all), 'mixed' => alike(foo(:a:b($v), :!c), $all),
      'hash' => alike({:a<A> :b($v), :c($w)}, { a => 'A', b => $v, c => $w }) && alike({:a<A>, :b($v), :c($w)}, {:a<A> :b($v) :c($w)}), 'list' => alike((:a :b($v)), (a => True, b => $v))) };
 

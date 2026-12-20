@@ -150,7 +150,7 @@ law 'a false POST fires after the LEAVEs and stops the POSTs after it', @counts,
     my sub f { POST { @t.push('z'); True }; POST { @t.push('x'); False }; LEAVE @t.push('y'); 1 }
     for ^$n { try f() }
     alike(@t, [|<y x> xx $n]) };
-law 'PRE and POST without a block', @ints, -> $x {
+law 'PRE and POST without a block', (|@ints, 4, -4, 14), -> $x {
     my sub f($v) { PRE $v >= 0; POST $_ < 10; return $v }
     my $r = try f($x);
     0 <= $x < 10 ?? $r === $x !! (!$r.defined && $! ~~ X::Phaser::PrePost) };

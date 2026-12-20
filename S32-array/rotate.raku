@@ -2,8 +2,8 @@
 use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 
-my @lists = flat int-lists, lists-of(<a b c d e>, :n(60));
-my @by = pairs-of(@lists, (-20 .. 20));
+my @lists = flat int-lists, lists-of(<a b c d e>, :n(60)), <a b c d e>.Array.item;
+my @by = |([<a b c d e>,] X (1, 2, -2, 0, 5, 15, 7, -8)).map({ (.[0].Array.item, .[1]) }), |pairs-of(@lists, (-20 .. 20));   # the first are Roast's
 my @full = @by.grep(-> ($l, $n) { $l.elems }).list;
 
 # The elements of a rotation, as a List: what kind of list rotate returns is not part of these laws.

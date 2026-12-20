@@ -45,8 +45,10 @@ law 'the sub and the method agree',              @many, -> @a {
     ('reduce' => same(reduce(&[-], @a), @a.reduce(&[-])), 'block' => same(reduce({ $^a * 2 + $^b }, @a), @a.reduce({ $^a * 2 + $^b })),
      'of a slip' => same(reduce(&[-], |@a), @a.reduce(&[-])), 'produce' => alike(produce(&[-], @a).List, @a.produce(&[-]).List),
      'with a start' => same(reduce(&[+], 100, |@a), 100 + @a.sum)) };
-law 'reduce with a right-associative operator folds from the right', @powers.grep(*.elems > 1).list, -> @a {
-    ('**' => equal(@a.reduce(&[**]), (do { my $acc = @a[*-1]; $acc = $_ ** $acc for @a.head(*-1).reverse; $acc })), '[**]' => equal(([**] @a), @a.reduce(&[**])),
+law 'reduce with a right-associative operator folds from the right', ([2, 3, 3, 3], |@powers.grep(*.elems > 1)).list, -> @a {
+    # 2 ** 3 ** 3 ** 3 is too large for any number, 3 ** 2 ** 3 ** 3 takes for ever: these are asked with a 1 at the end
+    my @p = @a == 4 && @a[1] > 1 && @a[2] ** @a[3] > 9 ?? (|@a.head(3), 1) !! @a;
+    ('**' => equal(@p.reduce(&[**]), (do { my $acc = @p[*-1]; $acc = $_ ** $acc for @p.head(*-1).reverse; $acc })), '[**]' => equal(([**] @p), @p.reduce(&[**])),
      'sub' => same-str(@a.reduce(&rightly), @a.head(*-1).map({ "($_ " }).join ~ @a[*-1] ~ (')' x @a.end)), '[sub]' => same-str(([rightly] @a), @a.reduce(&rightly))) };
 law 'reduce with a block of three parameters takes two more each time', @full.grep({ .elems % 2 == 1 && .elems > 1 }).list, -> @a {
     my $acc = @a[0]; $acc = $acc + $_[0] * $_[1] for @a.skip.rotor(2);

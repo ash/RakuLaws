@@ -52,4 +52,8 @@ law 'a Version is a value: usable as a hash key and in a Set', @p2, -> $a, $b { 
 
 table 'version-parts', (flat @alpha, '1.2-1+alpha/1', '1.2.1._.1', '001.0002', '', '1..2', '1.*', '1.2+', '*', 'abc', '1a2b', 'α1'), -> $s { my $v = Version.new($s); $v.parts.raku ~ ' ' ~ $v.plus ~ ' ' ~ $v };
 
+# Programs that begin with the version of the language, written with and without the dot.
+law 'use v6c is use v6.c: the program runs and says nothing of it', <v6c v6.c v6.d v6>, -> $v { my $p = run $*EXECUTABLE, '-e', "use $v; print \"OK\";", :out, :err; my $out = $p.out.slurp(:close); my $err = $p.err.slurp(:close);
+    ('output' => same-str($out, 'OK'), 'errors' => same-str($err, ''), 'exit' => equal($p.exitcode, 0)) };
+
 done-laws;

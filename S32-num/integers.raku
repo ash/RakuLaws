@@ -33,7 +33,7 @@ law 'chr of a native int',                        (0, 8, 65, 955, 0x1F600).list,
 law 'div and % by zero throw, native or not, when the result is used', (5, 0, -3, 2 ** 70).list, -> $n { my int $zero = 0; my int $none; my int $five = 5; ('div' => throws-a({ $n div 0 }, X::Numeric::DivideByZero), '%' => throws-a({ +($n % 0) + 1 }, X::Numeric::DivideByZero), 'int div' => throws-a({ $five div $zero }) && throws-a({ $five div $none }), 'mod' => throws-a({ $n mod 0 })) };
 
 # ---- bits ----
-law 'the lowest bit set is the number of twos that divide n, for negative n too', (|(1 .. 130), 32768, 2 ** 64, 3 * 2 ** 99, |positives(:n(60))).List, -> $n { my $k = 0; $k++ while $n %% 2 ** ($k + 1); same($n.lsb, $k) && same((-$n).lsb, $k) && same(lsb(-$n), $k) };
+law 'the lowest bit set is the number of twos that divide n, for negative n too', (|(1 .. 130), 32768, 2 ** 64, 3 * 2 ** 99, |positives(:n(60))).List, -> $n { my $k = 0; $k++ while $n %% 2 ** ($k + 1); same($n.lsb, $k) && same(lsb($n), $k) && same((-$n).lsb, $k) && same(lsb(-$n), $k) };
 law 'the highest bit of a negative number is the sign bit of the shortest two\'s complement that holds it', (|(1 .. 260), 32768, 32769, 2 ** 64, 2 ** 64 + 1, |positives(:n(60))).List, -> $n { my $k = 0; $k++ while 2 ** $k < $n; same((-$n).msb, $k) && same(msb(-$n), $k) };
 law 'zero has no lowest and no highest bit',      (0, 0 * 2 ** 70).list, -> $z { $z.lsb === Nil && $z.msb === Nil && lsb($z) === Nil && msb($z) === Nil };
 
@@ -63,19 +63,19 @@ law 'squaring 2 again and again gives 2 ** (2 ** k), digit for digit', (6 .. 16)
 my @mersenne = 521, 607, 1279;
 law 'the next Mersenne primes are prime, and their neighbours are not', (127, 521, 607, 1279, 131, 137, 523, 541, 1277).list, -> $p { (2 ** $p - 1).is-prime === so($p == any(127, |@mersenne)) };
 sub trial($n) { $n > 1 && so (2 .. $n.sqrt.Int).map({ !($n %% $_) }).all }
-law 'is-prime takes every kind of number, and only a whole one can be prime', ((^60).list X (0, 1/10, 1/2)).map(*.List).List, -> $n, $f { my $x = $n + $f; my $want = $f == 0 && ($n < 2 ?? False !! $n < 4 ?? True !! trial($n));
+law 'is-prime takes every kind of number, and only a whole one can be prime', (|((^60).list X (0, 1/10, 1/2)), |((^9).list X (3/10, 2/5, 7/10, 4/5))).map(*.List).List, -> $n, $f { my $x = $n + $f; my $want = $f == 0 && ($n < 2 ?? False !! $n < 4 ?? True !! trial($n));
     my @as = $x.Rat, $x.Num, $x.FatRat, $x.Complex, ~$x, "{$x}e0", RatStr.new($x.Rat, "$x"), NumStr.new($x.Num, "$x"), ComplexStr.new($x.Complex, "$x"); @as.push($n, IntStr.new($n, "$n")) if $f == 0;
     so @as.map({ .is-prime === $want && is-prime($_) === $want }).all };
 law 'a negative number is not prime, in any type', (2, 3, 4, 6, 7, 8).list, -> $n { so (-$n, (-$n).Rat, (-$n).Num, (-$n).Complex, "-$n", "\x[2212]$n", "-$n.0", FatRat.new(-$n, 1)).map({ .is-prime === False && is-prime($_) === False }).all };
 law 'a Complex that is not real cannot be asked', ((3, 2, 0, -3).list X (-3, 5, 31337, 1)).map(*.List).List, -> $re, $im { my $z = Complex.new($re, $im); throws-a({ $z.is-prime }, X::Numeric::Real) && throws-a({ is-prime($z) }, X::Numeric::Real) };
 
 # ---- expmod and polymod ----
-law 'expmod takes strings, Nums and Rats as their Ints', triples-of((0 .. 30).list, (0 .. 9).list, (1 .. 20).list), -> $b, $e, $m { my $want = $b ** $e % $m; same(expmod("$b", $e.Num, $m.Rat), $want) && same(expmod($b.Rat, "$e", $m.Num), $want) };
+law 'expmod takes strings, Nums and Rats as their Ints', (|((10, 0, 11),), |triples-of((0 .. 30).list, (0 .. 9).list, (1 .. 20).list)).List, -> $b, $e, $m { my $want = $b ** $e % $m; same(expmod("$b", $e.Num, $m.Rat), $want) && same(expmod($b.Rat, "$e", $m.Num), $want) };
 my @back = triples-of((1 .. 45).list, (1 .. 42).list, (2 .. 45).list, :n(200));
 law 'a negative exponent: a power of the inverse, where there is one', (|@back.grep({ .[0] gcd .[2] == 1 }), (3, 4, 4)).List, -> $b, $e, $m { my $inv = (^$m).first({ $b * $_ % $m == 1 % $m }); my $r = expmod($b, -$e, $m); ('congruent' => $r % $m == $inv ** $e % $m, 'below m' => $r.abs < $m, 'method' => $b.expmod(-$e, $m) === $r) };
 law 'a negative exponent of a number with no inverse throws', (|@back.grep({ .[0] gcd .[2] > 1 }), (42, 42, 42), (42, 1, 7)).List, -> $b, $e, $m { throws-a({ $b.expmod(-$e, $m) }) };
-law 'polymod(b xx *) is the digits in base b, last first, whatever b', pairs-of((0x1234567890, |positives(:n(40))).List, (3, 7, 12, 16, 36, 60, 1000).list), -> $n, $b { my @d; my $m = $n; while $m { @d.push: $m % $b; $m div= $b }; alike($n.polymod($b xx *).List, @d.List) };
-law 'a count of divisors gives that many remainders, and the rest', triples-of((0x1234567890, 1234567, 0, 5, |naturals(:n(30))).List, (2, 10, 16, 256).list, (1 .. 7).list), -> $n, $b, $k { my @d; my $m = $n; for ^$k { @d.push: $m % $b; $m div= $b }; @d.push: $m; alike($n.polymod($b xx $k).List, @d.List) };
+law 'polymod(b xx *) is the digits in base b, last first, whatever b', (|pairs-of((0x1234567890, |positives(:n(40))).List, (3, 7, 12, 16, 36, 60, 1000).list), (1234567890, 10), (0x1234567890, 16), (12, 14)).List, -> $n, $b { my @d; my $m = $n; while $m { @d.push: $m % $b; $m div= $b }; alike($n.polymod($b xx *).List, @d.List) };
+law 'a count of divisors gives that many remainders, and the rest', (|triples-of((0x1234567890, 1234567, 0, 5, |naturals(:n(30))).List, (2, 10, 16, 256).list, (1 .. 7).list), (0x1234567890, 16, 5), (1234567, 256, 7)).List, -> $n, $b, $k { my @d; my $m = $n; for ^$k { @d.push: $m % $b; $m div= $b }; @d.push: $m; alike($n.polymod($b xx $k).List, @d.List) };
 law 'an endless list of divisors stops at a 1',   (100, 7, 255, 1).list, -> $n { ('1' => alike($n.polymod(1 xx *).List, ($n,)), '10, 1' => $n < 10 || alike($n.polymod(10, 1 xx *).List, ($n % 10, $n div 10))) };
 law 'polymod of a Num or Rat: the remainders rebuild it', pairs-of((10e0, 17.5, 7.25, 42.0, 3.5e0, 100e0).list, ((1.5,), (2, 1.5), (1.25e0, 2), (2, 3)).list), -> $x, @d { my @r = $x.polymod(@d); my $sum = 0; my $unit = 1; for @r.kv -> $i, $v { $sum += $v * $unit; $unit *= @d[$i] if $i < @d };
     ('rebuilds' => near($sum, $x), 'count' => equal(+@r, @d + 1), 'below' => so(@d.kv.map(-> $i, $d { 0 <= @r[$i] < $d }).all), 'whole turns' => (@r[1] - @r[1].round).abs < 1e-9 || @d > 1) };
@@ -83,5 +83,21 @@ law 'polymod of a Num or Rat: the remainders rebuild it', pairs-of((10e0, 17.5, 
 # ---- others ----
 law 'X with an operator gives one value for each pair', pairs-of((0 .. 6).list, (0 .. 6).list), -> $m, $n { my @a = (1 .. $m); my @b = (1 .. $n); my @got = @a X+> @b; my @want; for @a -> $a { for @b -> $b { @want.push: $a div 2 ** $b } }; equal(+@got, $m * $n) && alike(@got.List, @want.List) && equal(+(@a X~ @b), $m * $n) };
 law 'roll over a range is not uneven',            ((0, 4), (3, 12), (-5, 1)).list, -> $from, $to { my $k = $to - $from + 1; my %h; %h{$_}++ for ($from .. $to).roll(400 * $k); equal(+%h, $k) && so(%h.values.map({ 250 < $_ < 550 }).all) };
+
+# ---- UInt, defaults, ranges, programs ----
+law 'UInt is a subset of Int: no value of its own to make, its type object fits, and Nil puts the default back', (42, 0, 2 ** 70).list, -> $n { my UInt $u; my UInt $v is default(72); my $first = $v; my $stored = ($v = 1337); my $back = ($v = Nil); my $undefined = $u.defined; my $fits = $u ~~ UInt; my $set = ($u = $n); my $nil = ($u = Nil);
+    ('undefined' => $undefined === False, 'fits' => $fits === True && (Int ~~ UInt) === True, 'kind' => UInt.HOW ~~ Metamodel::SubsetHOW, 'new' => throws-a({ UInt.new }), 'stores' => same($set, $n), 'Nil' => $nil === UInt, 'default' => same($first, 72) && same($stored, 1337) && same($back, 72), 'negative' => throws-a({ my UInt $w = -$n - 1 }, X::TypeCheck::Assignment)) };
+law 'Int.new of a type object dies',              (Int, Str, Num).list, -> $T { throws-a({ quietly Int.new($T) }) };
+law 'Int.new of a string gives a new object too', (2, 42, 7).list, -> $n { my $orig := 2; my $new := Int.new: "$n"; $new does Marked; my $one := 2; my $other := Int.new: $one; $other does Marked; $orig.^name eq 'Int' && $one.^name eq 'Int' && $new ~~ Marked && $new == $n && $other == 2 };
+law 'the Range of a numeric type is what fits in it', ((Int, -Inf ^..^ Inf), (UInt, 0 ..^ Inf), (Num, -Inf .. Inf), (Rat, -Inf .. Inf), (FatRat, -Inf .. Inf)).list, -> $T, $want { my $r = $T.Range; $r === $want && equal($r.min, $want.min) && equal($r.max, $want.max) && $r.excludes-min === $want.excludes-min && $r.excludes-max === $want.excludes-max };
+law 'rand and int are no functions: such a program is refused, and how', (('rand()', X::Obsolete), ('rand(3)', X::Obsolete), ('int 3.14', X::Syntax::Confused), ('int 3', X::Syntax::Confused)).list, -> $code, $type { throws-a({ EVAL $code }, $type) };
+law 'minus zero is zero for an Int, however it is written', (-0, 0 * -1, -(0), 0 - 0).list, -> $z { same($z, 0) && same-str(~$z, '0') && same-str($z.raku, '0') && same(EVAL($z.raku), 0) };
+# Miller-Rabin by hand, with the first thirteen primes as bases.
+sub powmod($b, $e is copy, $m) { my $r = 1; my $x = $b % $m; while $e { $r = $r * $x % $m if $e % 2; $x = $x * $x % $m; $e = $e div 2 }; $r }
+my @first = 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41;
+sub miller-rabin($n) { return False if $n < 2; for @first { return $n == $_ if $n %% $_ }; my ($d, $s) = $n - 1, 0; while $d %% 2 { $d = $d div 2; $s++ };
+    for @first -> $a { my $x = powmod($a, $d, $n); next if $x == 1 || $x == $n - 1; my $ok = False; for 1 ..^ $s { $x = $x * $x % $n; if $x == $n - 1 { $ok = True; last } }; return False unless $ok }; True }
+my @primes = (2801, 104743, 105517, 1300129, 15485867, 179424691, 32416187773, 2 ** 127 - 1, 45724385972894572891, 0, 1, 2, 32416187771, 32416187772, 32416187775, 2 ** 127 - 3, -2, -5, -99).List;
+law 'is-prime agrees with the Miller-Rabin test by hand, as sub and method, every time it is asked', (|@primes, |positives(:n(60)).map(* * 6 + 1), |naturals(:n(60)).map(* * 2 + 1)).List, -> $n { my $want = miller-rabin($n); ($n.is-prime, is-prime($n), $n.is-prime, is-prime($n), $n.is-prime).map({ $_ === $want }).all.so };
 
 done-laws;

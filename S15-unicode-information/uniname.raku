@@ -20,7 +20,7 @@ law 'uniparse takes several names with commas between', @strs.grep(*.chars).list
 law '\c[...] in a string is the character of that name', (^12).map({ [ (^5).map({ one-of(@cps) }) ].item }).list, -> @c {
     @c.map(*.uniname).join.contains('<') ?? True !! same-str(EVAL('"\c[' ~ @c.map(*.uniname).join(', ') ~ ']"'), @c.chrs) };
 law 'no two characters have the same name',  (|pairs-of(@cps, @cps), |@cps.map({ ($_, $_ + 1) })).list, -> $a, $b { ($a.uniname eq $b.uniname) == ($a == $b) };
-law 'uninames is the names of the code points, uniname the name of the first', @strs, -> $s {
+law 'uninames is the names of the code points, uniname the name of the first', ("\x[378]", |@strs).List, -> $s {
     ('uninames' => alike($s.uninames.List, $s.ords.map(*.uniname).List), 'sub' => alike(uninames($s).List, $s.uninames.List),
      'uniname' => $s ?? same-str($s.uniname, $s.ord.uniname) && same-str(uniname($s), $s.uniname) !! $s.uniname === Nil && uniname($s) === Nil) };
 law 'the sub and the method give the same name, which is the property Name', @cps, -> $c {

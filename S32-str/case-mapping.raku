@@ -40,7 +40,7 @@ law 'characters with a mapping of their own: ß, ŉ, the ligatures, ǆ, Greek wi
      'lc' => same-str($x.lc, $l) && same-str("A{$x}B".lc, "a{$l}b"), 'fc' => same-str($x.fc, $f) && same-str("A{$x}b!".fc, "a{$f}b!"), 'rest' => same-str(($x ~ $x).tc, $t ~ $x)) };
 law 'the number of characters after a mapping is that of the mapped text: marks that do not compose stay one character', @special, -> $c, @uc, @tc, @lc, @fc { my $x = $c.chr; my &clusters = { .grep({ !(0x300 <= $_ <= 0x345) }).elems };
     ('uc' => equal($x.uc.chars, clusters(@uc)), 'tc' => equal($x.tc.chars, clusters(@tc)), 'fc' => equal($x.fc.chars, clusters(@fc)), 'inside' => equal("B{$x}R".fc.chars, 2 + clusters(@fc))) };
-law 'a letter behind a Prepend character changes case as it does alone', pairs-of((0x600 .. 0x605, 0x6DD, 0x70F, 0x110BD).flat.map(*.chr).List, ('a' .. 'z'), :n(100)), -> $p, $c { my $C = ($c.ord - 32).chr;
+law 'a letter behind a Prepend character changes case as it does alone', (|(("\x600", 'a'),), |pairs-of((0x600 .. 0x605, 0x6DD, 0x70F, 0x110BD).flat.map(*.chr).List, ('a' .. 'z'), :n(100))).List, -> $p, $c { my $C = ($c.ord - 32).chr;
     ('uc' => same-str(($p ~ $c).uc, $p ~ $C), 'lc' => same-str(($p ~ $C).lc, $p ~ $c), 'fc' => same-str(($p ~ $C).fc, $p ~ $c), 'one' => equal(($p ~ $c).chars, 1)) };
 
 # A capital sigma is ς at the end of a word of more than one letter, and σ anywhere else.
@@ -73,7 +73,7 @@ my @plain = (wordcase => ({ .wordcase }, -> $v is copy { $v .= wordcase; $v }), 
     tclc => ({ .tclc }, -> $v is copy { $v .= tclc; $v }), fc => ({ .fc }, -> $v is copy { $v .= fc; $v }), flip => ({ .flip }, -> $v is copy { $v .= flip; $v }), trim => ({ .trim }, -> $v is copy { $v .= trim; $v }),
     trim-leading => ({ .trim-leading }, -> $v is copy { $v .= trim-leading; $v }), trim-trailing => ({ .trim-trailing }, -> $v is copy { $v .= trim-trailing; $v }), chop => ({ .chop }, -> $v is copy { $v .= chop; $v }),
     chomp => ({ .chomp }, -> $v is copy { $v .= chomp; $v }), chars => ({ .chars }, -> $v is copy { $v .= chars; $v })).List;
-law 'a routine called on nothing is called on $_, and .= puts its answer in the variable', pairs-of(@plain, (|@s, 'puGS Is cOOl!', 'Hello World', 'Hello World !')), -> $p, $x { my $name = $p.key; my $want = $x."$name"(); my $topic; { $_ = $x; $topic = $p.value[0].($_) };
+law 'a routine called on nothing is called on $_, and .= puts its answer in the variable', (|(|@plain.map({ |(($_, 'puGS Is cOOl!'), ($_, 'Hello World'), ($_, 'Hello World !'), ($_, 'hello world'), ($_, 'abc')) })), |pairs-of(@plain, (|@s, 'puGS Is cOOl!', 'Hello World', 'Hello World !'))).List, -> $p, $x { my $name = $p.key; my $want = $x."$name"(); my $topic; { $_ = $x; $topic = $p.value[0].($_) };
     ('topic' => same($topic, $want), 'given' => same((given $x { when * { $p.value[0].($_) } }), $want), '.=' => same($p.value[1].($x), $want)) };
 
 done-laws;

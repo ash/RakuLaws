@@ -1,0 +1,57 @@
+S15-nfg/case-change.t
+  8: S15-nfg/cases.raku#1
+  10,11,12,14,15,16,18,19,20,22,23,24: S15-nfg/cases.raku#1 S15-nfg/case-change.raku#1,#2
+  30: S15-nfg/cases.raku#1
+  32,33,34,36,37,38,40,41,42,44,45,46: S15-nfg/cases.raku#1 S15-nfg/case-change.raku#1,#2
+  55: S15-nfg/cases.raku#1
+  57,58,59,61,62,63,65,66,67,69,70,71: S15-nfg/cases.raku#1 S15-nfg/case-change.raku#1,#2
+  81: S15-nfg/cases.raku#1
+  83,84,85,87,88,89,91,92,93,95,96,97: S15-nfg/cases.raku#1 S15-nfg/case-change.raku#5
+  106,107: S15-nfg/cases.raku#2 S15-nfg/case-change.raku#6
+
+S15-nfg/cgj.t
+  19: S15-nfg/cases.raku#3
+  28,39: S15-nfg/cases.raku#3 S15-nfg/graphemes.raku#10
+
+S15-nfg/concatenation.t
+  15,16,17,18: S15-nfg/cases.raku#4
+  19: S15-nfg/cases.raku#4 S15-nfg/concat.raku#14
+  23,24,25: S15-nfg/cases.raku#5
+  28,29,30: S15-nfg/cases.raku#6 S15-nfg/concat.raku#1
+  33: S15-nfg/cases.raku#7 S15-nfg/concat.raku#11
+  35,36,37: S15-nfg/cases.raku#7
+
+S15-nfg/crlf-encoding.t
+  9,10,11,14,15: S15-nfg/cases.raku#11 S15-nfg/roundtrip.raku#10
+  21,26,27: S15-nfg/cases.raku#11 S15-nfg/roundtrip.raku#13
+
+S15-nfg/from-buf.t
+  9,16: S15-nfg/cases.raku#8 S15-nfg/roundtrip.raku#6
+  23,30: S15-nfg/cases.raku#9 S15-nfg/roundtrip.raku#7
+  34,36: S15-nfg/cases.raku#10 S15-nfg/roundtrip.raku#9
+
+S15-nfg/from-file.t
+  19,26: S15-nfg/cases.raku#8 S15-nfg/roundtrip.raku#11
+  34,42: S15-nfg/one-engine.raku#1,#2
+
+S15-nfg/grapheme-break.t
+  4: no law: [nothing-asked] ok 1 of a dummy file, which tests nothing
+
+S15-nfg/long-uni.t
+  9: S15-nfg/cases.raku#12 S15-nfg/graphemes.raku#17
+  12,13,14,15,16: S15-nfg/graphemes.raku#19
+
+S15-nfg/many-combiners.t
+  7,8,9,10,11: S15-nfg/cases.raku#13
+
+S15-nfg/many-threads.t
+  10,11,12,13: S15-nfg/cases.raku#15 S15-nfg/graphemes.raku#18
+
+S15-nfg/regex.t
+  12,13,14: S15-nfg/cases.raku#14
+  17,18,19: S15-nfg/cases.raku#14 S15-nfg/case-change.raku#7
+  22: S15-nfg/cases.raku#14 S15-nfg/case-change.raku#9
+  23: S15-nfg/graphemes.raku#20
+  24: S15-nfg/cases.raku#14 S15-nfg/case-change.raku#9
+  25,26: S15-nfg/graphemes.raku#20
+  29,30: S15-nfg/cases.raku#14 S15-nfg/case-change.raku#8

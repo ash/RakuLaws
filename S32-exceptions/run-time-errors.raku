@@ -44,5 +44,11 @@ law 'an operator of one\'s own that is right-associative, reduced and used by an
     sub infix:<↑>($a, $b) is assoc<right> { $a ** $b }
     sub infix:<↑↑>($a, $b) is assoc<right> { [↑] $a xx $b }
     my $want = $a; $want = $a ** $want for 1 ..^ $b; equal($a ↑↑ $b, $want) && equal(2 ↑ 3 ↑ 2, 512) && equal(2 ↑↑ 2 ↑↑ 2, 65536) };
+law 'a day after the last of its month: the message has the first and the last day there is', ((2011, 2012, 2000, 1900) X (1 .. 12)).List, -> $y, $m { my $last = $m == 2 ?? ($y %% 4 && ($y !%% 100 || $y %% 400) ?? 29 !! 28) !! $m == 4 | 6 | 9 | 11 ?? 30 !! 31;
+    my $e = exception-of({ Date.new(sprintf('%04d-%02d-%02d', $y, $m, $last + 1)) }); $e ~~ X::OutOfRange ?? ('got' => equal($e.got, $last + 1), 'first' => ?($e.message ~~ /«1»/), 'last' => ?($e.message ~~ /«$last»/)) !! throws-a({ Date.new(sprintf('%04d-%02d-%02d', $y, $m, $last + 1)) }, X::OutOfRange) };
+law 'values that do not fit, as they are declared, returned and stored', (('sub f() returns Str { 5 }; f', 'X::TypeCheck::Return', got => Int, expected => { $_ === Str }), ('sub f(--> Junction) { 5 }; f', 'X::TypeCheck::Return', got => Int, expected => { $_ =:= Junction }), ('my Int $x = "foo"', 'X::TypeCheck::Assignment', got => 'foo', expected => { $_ === Int }, symbol => '$x'), ('my Str $s = 5', 'X::TypeCheck::Assignment', got => 5, expected => { $_ === Str }, symbol => '$s'),
+    ('my %h = 1', 'X::Hash::Store::OddNumber'), ('my %h = 1, 2, 3', 'X::Hash::Store::OddNumber'), ('my class Priv { method x { self!foo } }; Priv.x', 'X::Method::NotFound', method => 'foo', typename => 'Priv', private => { $_ === True }), ('1.foo', 'X::Method::NotFound', method => 'foo', typename => 'Int', private => { !$_ }), ('$*an_undeclared_dynvar = 42', 'X::Dynamic::NotFound', name => '$*an_undeclared_dynvar')).List, &refused;
+law '??? warns once, with what it was given, and goes on', (42, 'later', 0, 1.5), -> $what { my $n = 0; my $said = ''; my $on = False; { ??? $what; $on = True; CONTROL { when CX::Warn { $n++; $said = .message; .resume } } }; ('warned' => equal($n, 1), 'with' => same-str($said, ~$what), 'goes on' => $on) };
+law 'a class passed where &c stands dies, whatever the block would catch', (1,), -> $ { my class A { }; throws-a({ (-> &c, $m { A.new()(); CATCH { default { $m } } })(A, '') }, X::TypeCheck::Binding) };
 
 done-laws;

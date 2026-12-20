@@ -1,0 +1,4 @@
+S13-syntax/aliasing.t
+  9: S03-binding/read-only.raku#9
+  12: S03-binding/read-only.raku#2
+  23,33,37: S03-binding/read-only.raku#9

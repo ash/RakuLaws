@@ -4,7 +4,7 @@ use Test::Laws;
 use MONKEY-SEE-NO-EVAL;
 
 # A shape with values for every cell. The model of most methods is the plain list of the cells.
-my @filled = (^60).map({ my ($r, $c) = 1 + rnd(3), 1 + rnd(3); ($r, $c, (^($r * $c)).map({ rnd(9) }).eager.List) }).List;
+my @filled = |((1, 2, (0, 5)),), |(^60).map({ my ($r, $c) = 1 + rnd(3), 1 + rnd(3); ($r, $c, (^($r * $c)).map({ rnd(9) }).eager.List) }).List;
 my @one    = (^60).map({ (^(1 + rnd(7))).map({ rnd(9) }).eager.List.item }).List;
 sub shaped($r, $c, $v) { my @a := Array.new(:shape($r, $c)); @a[$_ div $c; $_ mod $c] = $v[$_] for ^($r * $c); @a }
 sub native($r, $c, $v) { my @a := array[int].new(:shape($r, $c)); @a[$_ div $c; $_ mod $c] = $v[$_] for ^($r * $c); @a }
@@ -49,5 +49,17 @@ law 'the keys of one dimension are plain numbers', @one, -> $v { my @a := Array.
 law 'keys of a native array of one dimension are plain numbers, as a method and as a sub', @one, -> $v { my @a := array[int].new(:shape($v.elems), $v.list); my @e := array[int].new(:shape($v.elems)); alike(@a.keys.List, (^$v.elems).List) && alike(keys(@a).List, (^$v.elems).List) && alike(@e.keys.List, (^$v.elems).List) && alike(keys(@e).List, (^$v.elems).List) };
 law 'the subs reverse and rotate do as the methods', pairs-of(@one, (-5 .. 5).list, :n(100)), -> $v, $n { my @a := Array.new(:shape($v.elems)); @a = $v.list; my $k = $n % $v.elems; ('reverse' => alike(reverse(@a).List, (^$v.elems).map({ $v[$v.elems - 1 - $_] }).List), 'rotate' => alike(rotate(@a, $n).List, (|$v.skip($k), |$v.head($k)).List), 'unchanged' => alike(@a.List, $v.List)) };
 law 'sink leaves a shaped array as it was', @filled, -> $r, $c, $v { my @a := shaped($r, $c, $v); my @n := native($r, $c, $v); @a.sink; sink @a; @n.sink; sink @n; alike(@a.values.List, $v) && alike(@n.values.List, $v) };
+
+law 'what would change the shape is refused when the method or the sub is written out', (<Array array[int]> X @forbidden).map(-> ($type, $f) { ($type, $f[0], $f[1].defined ?? '1' !! '') }).List, -> $type, $m, $arg {
+    my $make = "my \@a := {$type}.new(:shape(2;2)); ";
+    my $method = exception-of({ EVAL "$make\@a.$m\($arg); 1" });
+    my $sub = exception-of({ EVAL "$make$m \@a{ $arg ?? ", $arg" !! '' }; 1" });
+    ('method' => $method ~~ X::IllegalOnFixedDimensionArray && same-str($method.operation, $m), 'sub' => $sub ~~ X::IllegalOnFixedDimensionArray && same-str($sub.operation, $m)) };
+
+for ('Array' => &shaped, 'array[int]' => &native) -> (:key($type), :value(&make)) {
+    law "$type: what would change the shape is refused, by the name of the method and of most subs", @forbidden, -> $m, $arg { my @a := make(2, 2, (1, 2, 3, 4));
+        my $e = exception-of { $arg.defined ?? @a."$m"($arg) !! @a."$m"() }; my &f = &::($m); my $s = $m eq 'pop' | 'shift' ?? $e !! $m eq 'reverse' ?? exception-of({ reverse(@a) }) !! exception-of { $arg.defined ?? f(@a, $arg) !! f(@a) };
+        ('method' => $e ~~ X::IllegalOnFixedDimensionArray && $e.operation eq $m, 'sub' => $s ~~ X::IllegalOnFixedDimensionArray && $s.operation eq $m, 'unchanged' => alike(@a.values.List, (1, 2, 3, 4))) };
+}
 
 done-laws;

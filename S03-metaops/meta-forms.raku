@@ -36,7 +36,7 @@ law 'the sub of a reduction folds its arguments', triples-of((1 .. 5).list, (1 .
      '[-]' => same(&prefix:<[-]>($a, $b, $c), $a - $b - $c)) };
 law '[R**] of 2, 3 and 4 is 4 ** 3 ** 2 taken from the other end', [1], -> $ { same(&prefix:<[R**]>(2, 3, 4), 262144) && same(&prefix:<[**]>(2, 3, 4), 2417851639229258349412352) };
 law '![!op] is op again',                    pairs-of(<a b c>, <a b c>), -> $a, $b { same($a ![!eq] $b, $a eq $b) && same($a !eq $b, $a ne $b) };
-law 'an operator of one\'s own takes the metaoperators, and the one nearest wins', pairs-of(@l.grep(*.elems > 1).List, @l), -> $p, $q { sub infix:<op>($a, $b) { $a - $b }; my $outer = &infix:<Rop>(2, 3); my $inner; { sub infix:<op>($a, $b) { $a ** $b }; $inner = &infix:<Rop>(2, 3) };
+law 'an operator of one\'s own takes the metaoperators, and the one nearest wins', (|(((1, 2, 3), (1,)),), |pairs-of(@l.grep(*.elems > 1).List, @l)).List, -> $p, $q { sub infix:<op>($a, $b) { $a - $b }; my $outer = &infix:<Rop>(2, 3); my $inner; { sub infix:<op>($a, $b) { $a ** $b }; $inner = &infix:<Rop>(2, 3) };
     sub infix:<more-than-plus>($a, $b) { $a + $b + 1 }
     ('own' => same($outer, 1) && same($inner, 9), 'R' => same($p[0] Rop $q[0], $q[0] - $p[0]), 'X' => alike(($p.List Xop $q.List).List, ($p.List X- $q.List).List), 'Z' => alike(($p.List Zop $q.List).List, ($p.List Z- $q.List).List),
      '[ ]' => same(([more-than-plus] $p.list), $p.sum + $p.elems - 1), '[\\ ]' => alike(([\more-than-plus] $p.list).List, (^$p).map({ $p.head($_ + 1).sum + $_ }).List)) };

@@ -14,12 +14,12 @@ my @inputs = (^6).map({ (^(2 + rnd(6))).map({ one-of(['foo', 'bar', '', '5 bread
 # (the program, what it does to the lines)
 my @per-line = ('.say', -> @l { @l }), ('.flip.say', -> @l { @l.map(*.flip) }), ('say .chars', -> @l { @l.map(*.chars) }), ('.uc.say if .chars > 2', -> @l { @l.grep(*.chars > 2).map(*.uc) }),
     ('my $n = .words.elems; say $n', -> @l { @l.map(*.words.elems) }), ('', -> @l { () });
-law '-n runs the program once for each line, the line in $_', (^6).map({ (@inputs[$_], |@per-line[$_]).List }).List, -> $l, $text, &f { my $r = ran('-n', '-e', $text, :in(text($l)));
+law '-n runs the program once for each line, the line in $_', (|(^6).map({ (@inputs[$_], |@per-line[$_]).List }), |(0, 5).map({ (('foo', 'bar'), |@per-line[$_]).List })).List, -> $l, $text, &f { my $r = ran('-n', '-e', $text, :in(text($l)));
     ('output' => same-str($r[0], text(f($l))), 'errors' => same-str($r[1], ''), 'exit' => equal($r[2], 0)) };
 my @edits = ('1', -> @l { @l }), ('s:g/o/a/', -> @l { @l.map(*.subst('o', 'a', :g)) }), ('$_ = .uc', -> @l { @l.map(*.uc) }), ('s[(\d)] = "{$0 * 10}"', -> @l { @l.map({ .subst(/(\d)/, { $0 * 10 }) }) });
-law '-p does that too, and writes $_ after each',  (^4).map({ (@inputs[$_], |@edits[$_]).List }).List, -> $l, $text, &f { same-str(ran('-p', '-e', $text, :in(text($l)))[0], text(f($l))) };
-law '-ne and -pe are -n -e and -p -e',             @inputs.head(2), -> $l { same-str(ran('-ne', '.say', :in(text($l)))[0], text($l)) && same-str(ran('-pe', '1', :in(text($l)))[0], text($l)) };
-law 'FIRST and LAST in a -n program run once, NEXT for every line', @inputs.head(2), -> $l {
+law '-p does that too, and writes $_ after each',  (|(^4).map({ (@inputs[$_], |@edits[$_]).List }), (('foo', 'bar'), |@edits[1]), (('5 breads and 2 fishes',), |@edits[3])).List, -> $l, $text, &f { same-str(ran('-p', '-e', $text, :in(text($l)))[0], text(f($l))) };
+law '-ne and -pe are -n -e and -p -e',             (('foo', 'bar'), |@inputs.head(2)), -> $l { same-str(ran('-ne', '.say', :in(text($l)))[0], text($l)) && same-str(ran('-pe', '1', :in(text($l)))[0], text($l)) };
+law 'FIRST and LAST in a -n program run once, NEXT for every line', (('foo', 'bar'), |@inputs.head(2)), -> $l {
     ('FIRST' => same-str(ran('-ne', 'FIRST .say', :in(text($l)))[0], text($l.head(1))), 'LAST' => same-str(ran('-ne', 'LAST .say', :in(text($l)))[0], text($l.tail(1))),
      'NEXT' => same-str(ran('-ne', 'NEXT .say', :in(text($l)))[0], text($l))) };
 law 'last ends a -n program, and its LAST still runs', ((1, 2, 3, 4),), -> $l { same-str(ran('-ne', 'last if /2/; .say; LAST { say "end" }', :in(text($l)))[0], "1\nend\n") };

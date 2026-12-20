@@ -4,7 +4,7 @@ use Test::Laws;
 
 use MONKEY-SEE-NO-EVAL;
 
-my @messages = strings.grep(*.chars).list;
+my @messages = flat "# It's OK to see this warning during a test run", "# You shouldn't see this warning", 'OH NOEZ', strings.grep(*.chars);   # the first are Roast's
 
 # What a block warns, and whether it ran to its end.
 sub warnings(&code) {
@@ -26,7 +26,7 @@ law 'CATCH does not see a warning',        @messages, -> $m { my $caught = False
 law 'a CONTROL block that does not resume ends the block that warned', @messages, -> $m { my $after = False; my $caught = False;
     { CONTROL { default { $caught = True } }; warn $m; $after = True }
     $caught && !$after };
-law 'quietly keeps a warning from being seen, and the value is still given', pairs-of(@messages, small-ints), -> $m, $n {
+law 'quietly keeps a warning from being seen, and the value is still given', (|(('OH NOEZ', 1),), |pairs-of(@messages, small-ints)).List, -> $m, $n {
     my ($seen, $finished) = warnings({ quietly { warn $m; $n } == $n or die });
     $seen eqv () && $finished };
 law 'warn joins its arguments',            pairs-of(@messages, @messages), -> $a, $b { warnings({ warn $a, $b })[0] eqv ($a ~ $b,) };

@@ -27,5 +27,11 @@ my @data = (^60).map({ (^(1 + rnd(4))).map({ one-of(['some text', '', '  indente
 law '$=finish in a program is the text after =finish', @data.head(3), -> $t { same-str(program("print \$=finish;\n=finish\n$t")[0], $t) };
 law 'so it is in EVALed code',                       @data, -> $t { same-str((EVAL "\$=finish\n=finish\n$t") // '', $t) };
 
+# Roast's own program, with what goes to the errors.
+law '--doc of a heading and a paragraph, with a DOC INIT or without, writes nothing to the errors', (('', 'Some Text'), ("DOC INIT \{ say 'alive'; exit };\n", 'alive')), -> $more, $want { my $file = $dir.add('own.raku'); $file.spurt("=begin pod\n\n=head1 Some Heading\n\nSome Text\n\n=end pod\n\n$more");
+    my $p = run $*EXECUTABLE, '--doc', $file.Str, :out, :err; my $out = $p.out.slurp(:close); my $err = $p.err.slurp(:close); $file.unlink; ('text' => $out.contains($want), 'heading' => $more ne '' || $out.contains('Some Heading'), 'errors' => same-str($err, ''), 'exit' => equal($p.exitcode, 0)) };
+law '--doc of a sub with comments writes its signature and the comments', ('foo', 'bar'), -> $n { my $file = $dir.add('own.raku'); $file.spurt("#|  line 1\n#| \n#| line 2\nsub $n \{}\n#= line 3\n#= \n#= line 4\n");
+    my $p = run $*EXECUTABLE, '--doc', $file.Str, :out, :err; my $out = $p.out.slurp(:close); $p.err.slurp(:close); $file.unlink; alike($out.words.List, ('sub', "$n\()", |'line 1 line 2 line 3 line 4'.words)) };
+
 $dir.rmdir;
 done-laws;

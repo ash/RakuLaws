@@ -26,9 +26,10 @@ law 'every way of reading all the lines gives the same', @files, -> @l { write-l
 law 'lines(n) reads n lines and leaves the rest to be read', pairs-of(@files, (0 .. 8)), -> @l, $n { write-lines(@l);
     with-handle(-> $fh { my @a = $fh.lines($n); my @b = $fh.lines; ('first' => alike(@a.List, @l.head($n).List), 'rest' => alike(@b.List, @l.skip($n).List)) }) };
 law 'get inside a loop over get takes every other line', (2, 4, 6, 8).list, -> $n { write-lines((1 .. $n).map(~*));
-    with-handle(-> $fh { my (@a, @b); while (my $x = $fh.get).defined { @a.push: $x; @b.push: $fh.get }; alike((@a.List, @b.List), ((1, 3 ...^ * > $n).map(~*).List, (2, 4 ... $n).map(~*).List)) }) };
-law 'a last line without a line end is a line still', pairs-of(@files, @lines.grep(*.chars).list), -> @l, $last { $file.spurt(@l.map({ "$_\n" }).join ~ $last);
-    alike($file.lines.List, (|@l, $last)) && with-handle({ alike(.lines.List, (|@l, $last)) }) };
+    with-handle(-> $fh { my (@a, @b); while (my $x = $fh.get).defined { @a.push: $x; @b.push: $fh.get }; alike((@a.List, @b.List), ((1, 3 ...^ * > $n).map(~*).List, (2, 4 ... $n).map(~*).List)) })
+    && with-handle(-> $fh { my (@a, @b); for ^($n div 2) { for $fh.get -> $line { @a.push: $line; my $line2 = get $fh; @b.push: $line2 } }; alike((@a.List, @b.List), ((1, 3 ...^ * > $n).map(~*).List, (2, 4 ... $n).map(~*).List)) }) };
+law 'a last line without a line end is a line still', (|(([], 'blarg'), ([], '+'), (['+'], '+')), |pairs-of(@files, @lines.grep(*.chars).list)).List, -> @l, $last { $file.spurt(@l.map({ "$_\n" }).join ~ $last);
+    alike($file.lines.List, (|@l, $last)) && with-handle({ alike(.lines.List, (|@l, $last)) }) && with-handle(-> $fh { my @g = (0 .. @l.elems).map({ $fh.get }).eager; alike(@g.List, (|@l, $last)) && $fh.get === Nil }) };
 law 'get in list context reads one line',    @files.grep(*.elems > 1).list, -> @l { write-lines(@l); with-handle(-> $fh { my @one = $fh.get; my $n = 0; $n++ for $fh.get; @one == 1 && $n == 1 }) };
 law 'what is read is a string, and converts as one', ints(:n(60)), -> $n { write-lines([~$n]); with-handle(-> $fh { my $l = $fh.get; same($l, ~$n) && same($l.Int, $n) }) };
 
@@ -66,9 +67,9 @@ law 'bytes written are the bytes read',      @bytes, -> @b { my $buf = buf8.new(
      'spurt' => do { $file.spurt($buf); alike($file.slurp(:bin).list.List, @b.List) }, 'text handle' => do { given $file.open(:w) { .write($buf); .close }; alike($file.slurp(:bin).list.List, @b.List) }) };
 law 'read(n) gives n bytes at a time, and at last what is left', pairs-of(@bytes, (1 .. 7)), -> @b, $n { $file.spurt(buf8.new(@b));
     with-handle(-> $fh { my @got; loop { my $x = $fh.read($n); last unless $x.elems; @got.push: $x.list.List }; alike(@got.List, @b.rotor($n, :partial).map(*.List).List) }, :bin) };
-law 'a string written with an encoding is that encoding of it', pairs-of(strings(:n(60)).grep({ so .ords.all < 256 }).list, <utf-8 iso-8859-1 windows-1252>), -> $s, $enc {
+law 'a string written with an encoding is that encoding of it', pairs-of(('föö', |strings(:n(60)).grep({ so .ords.all < 256 })).list, <utf-8 iso-8859-1 windows-1252>), -> $s, $enc {
     given $file.open(:w, :$enc) { .print($s); .close }
-    ('bytes' => alike($file.slurp(:bin).list.List, $s.encode($enc).list.List), 'back' => same-str($file.slurp(:$enc), $s), 'handle' => with-handle({ same-str(.slurp, $s) }, :$enc)) };
+    ('bytes' => alike($file.slurp(:bin).list.List, $s.encode($enc).list.List), 'back' => same-str($file.slurp(:$enc), $s), 'decoded' => same-str($file.slurp(:bin).decode($enc), $s) && with-handle({ same-str(.read(500).decode($enc), $s) }, :bin), 'handle' => with-handle({ same-str(.slurp, $s) }, :$enc)) };
 law 'the encoding may be changed between two writes, and between two reads', pairs-of(('é', 'ÿx', 'a¢', 'ñandú'), ('é', 'ß', '÷1')), -> $a, $b {
     given $file.open(:w) { .encoding('iso-8859-1'); .print($a); .encoding('utf-8'); .print($b); .close }
     my ($x, $y) = with-handle({ .encoding('iso-8859-1'); my $x = (.getc xx $a.chars).join; .encoding('utf-8'); ($x, (.getc xx $b.chars).join) });
@@ -79,6 +80,8 @@ law 'with no number, read takes all of a small file', strings(:n(30)), -> $s { $
 law 'printf writes what sprintf makes',      pairs-of(ints(:n(50)), @lines), -> $n, $s {
     given $file.open(:w) { .printf('%d|%5s|%%|%x', $n, $s, $n.abs); .close }; same-str($file.slurp, sprintf('%d|%5s|%%|%x', $n, $s, $n.abs)) };
 law 'printf refuses a bad directive, and too few arguments', ('%♥', '%d %d', '%s %s').list, -> $f {
-    given $file.open(:w) { my $h = $_; my $ok = throws-a({ $h.printf($f, 42) }, $f.contains('♥') ?? X::Str::Sprintf::Directives::Unsupported !! X::Str::Sprintf::Directives::Count); .close; $ok } };
+    given $file.open(:w) { my $h = $_; my $ok = throws-a({ $h.printf($f, 42) }, $f.contains('♥') ?? X::Str::Sprintf::Directives::Unsupported !! X::Str::Sprintf::Directives::Count); .close; $ok && throws-a({ $*OUT.printf($f, 42) }, $f.contains('♥') ?? X::Str::Sprintf::Directives::Unsupported !! X::Str::Sprintf::Directives::Count) } };
+
+law 'a number with decimals that is read gives its whole part as an Int', (42, |ints(:n(60)).grep(*.abs < 2 ** 62)).list, -> $n { write-lines(["$n.17", "$n"]); with-handle(-> $fh { my $a = $fh.get.Int; my $b = $fh.get.Int; same($a, $n) && same($b, $n) }) };
 
 done-laws;

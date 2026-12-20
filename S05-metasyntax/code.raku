@@ -51,4 +51,6 @@ law 'a name with a hyphen or an apostrophe is one name', @ab, -> $s {
     ('-' => alike(so($s ~~ / <a-b> /), $s.contains('ab')), "'" => alike(so($s ~~ / <a'b> /), $s.contains('ab'))) };
 law 'a name nobody has declared is an error',     <nosuchrule no-such-rule test aa>.list, -> $name { throws-a({ EVAL "'aa' ~~ / <$name> /" }) };
 
+law 'a block in a string that is the pattern runs each time the match passes it', (0 .. 5).list, -> $n { our $law-count = 0; my $s = '{ $OUR::law-count++ } .'; my $once = so 'abc' ~~ /<$s>/; my $first = $law-count; 'abcdefg' ~~ /^ <$s> ** {$n} /; ('matches' => $once, 'once' => equal($first, 1), 'then' => $law-count - $first >= $n) };
+
 done-laws;

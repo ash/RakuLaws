@@ -20,7 +20,9 @@ law 'receive, poll and list can take turns',   pairs-of(@lists, 0 .. 8), -> @a, 
     my $c = filled(@a);
     $c.close;
     my @got = (^($n min @a.elems)).map({ $_ %% 2 ?? $c.receive !! $c.poll }).eager;
-    alike [|@got, |in-time({ $c.list.eager })], [|@a] };
+    my $open = filled(@a);
+    my @in-turn = @a.keys.map({ $_ %% 2 ?? $open.receive !! $open.poll }).eager;
+    ('closed' => alike([|@got, |in-time({ $c.list.eager })], [|@a]), 'open' => alike(@in-turn, [|@a]), 'and then' => $open.poll === Nil) };
 law 'closed is kept once the channel is closed and empty', @lists, -> @a {
     my $c = filled(@a);
     my $closed = $c.closed;
@@ -83,8 +85,10 @@ law 'a react that is done leaves the other values in the channel', pairs-of(@lis
     my $c = filled([|@a, |(^$n)]);
     my $taken = 0;
     in-time { react { whenever $c { done if ++$taken == $n } } };
+    my @left = [|@a, |(^$n)].skip($n);
+    my \polled = $c.poll;
     $c.close;
-    alike in-time({ [$c.list] }), [[|@a, |(^$n)].skip($n)] };
+    ('poll' => @left ?? polled === @left[0] !! polled === Nil, 'the rest' => alike(in-time({ [$c.list] }), [@left.skip(1)])) };
 law 'a channel can be drained in the react that listens to it', (1 .. 10), -> $ {
     in-time { react { my $c = Channel.new; whenever $c { ; }; $c.close; for $c.list { } }; True } };
 law 'the number of values in a channel is not to be known', @lists.head(10), -> @a { throws-a { filled(@a).elems } };

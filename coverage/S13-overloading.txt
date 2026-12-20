@@ -1,0 +1,34 @@
+S13-overloading/fallbacks-deep.t
+  17,20: S13-overloading/operators.raku#12
+
+S13-overloading/metaoperators.t
+  9,14,17,20,23,27,28,29,30: S13-overloading/cases.raku#1
+  35,41: S13-overloading/cases.raku#3
+  46: S13-overloading/cases.raku#2
+  50: S13-overloading/cases.raku#4 S13-overloading/operators.raku#9
+  57: S13-overloading/cases.raku#5
+  62: S13-overloading/cases.raku#4 S13-overloading/operators.raku#9
+
+S13-overloading/multiple-signatures.t
+  19,20: S13-overloading/one-engine.raku#3,#1
+  27,28,29: S13-overloading/one-engine.raku#4,#2
+
+S13-overloading/operators.t
+  13,21,23: S13-overloading/cases.raku#11 S13-overloading/operators.raku#13
+  35,36: S13-overloading/operators.raku#14
+  51: S13-overloading/call-me.raku#1
+  55: S13-overloading/cases.raku#11
+  67: S13-overloading/operators.raku#16
+
+S13-overloading/typecasting-long.t
+  23,24,25,26,33,34,35,36: S13-overloading/call-me.raku#2
+  45,46,47,48: S13-overloading/cases.raku#10
+  55,56,63,64,71,72: S13-overloading/call-me.raku#10
+  90: S13-overloading/cases.raku#6
+  96,97,98,101,102: S13-overloading/cases.raku#7
+  103,105,107,109,111: S13-overloading/cases.raku#8
+  114,115: S13-overloading/call-me.raku#9
+  125: S13-overloading/call-me.raku#4
+  136,137: S13-overloading/cases.raku#9
+  140,150,151: S13-overloading/call-me.raku#8
+  154,155: S13-overloading/cases.raku#9

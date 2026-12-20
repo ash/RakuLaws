@@ -61,4 +61,7 @@ law 'nested blocks without parameters see the topic of the block around them', (
 law 'map with a bare block gives each item as the topic', int-lists, -> @l {
     alike([@l.map({ $_ * 2 })], [@l.map(-> $v { $v * 2 })]) && alike([@l.map({ .abs => .abs })], [@l.map(-> $v { $v.abs => $v.abs })]) };
 
+law 'a block called at once sees the topic assigned to $_ around it, in try, do and other blocks too; an argument wins', pairs-of((flat 'Hello', 'Goodbye', @ints).List, (flat 'Goodbye', 42, @ints).List), -> $a, $b { my (@none, @given, @plain); { $_ = $a; @none = { $_ }.(), { $_ }(), (try { { $_ }.() }), (do { { $_ }() }), { { $_ }.() }.(); @given = { $_ }.($b), { $_ }($b), (try { { $_ }.($b) }), (do { { $_ }($b) }); @plain = { 42 }.(), { 42 }.($b), $_ };
+    ('without' => so(@none.map(* === $a).all) && @none == 5, 'with' => so(@given.map(* === $b).all) && @given == 4, 'not used' => @plain[0] === 42 && @plain[1] === 42, 'afterwards' => @plain[2] === $a) };
+
 done-laws;

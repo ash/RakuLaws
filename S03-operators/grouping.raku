@@ -1,6 +1,6 @@
 # Laws behind roast/S03-operators/precedence.t, nesting.t, adverbial-modifiers.t, subscript-adverbs.t, ternary.t, so.t, context.t, context-forcers.t, short-circuit.t, andthen.t, orelse.t, notandthen.t, also.t and reduce-le1arg.t:
 # which operator takes its operands first, operators within operators, adverbs, contexts, and what is never worked out.
-# Not covered: the S metaoperator, ~< and ~>, which no engine has.
+# Not covered: ~< and ~> of two strings, which no engine has.
 use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 use MONKEY-SEE-NO-EVAL;
@@ -102,5 +102,7 @@ law '^^ with arrays, empty ones and the empty list', (1, 2, 3).List, -> $n { my 
 law 'andthen and orelse hand on what they have', (1, 'some arg', 2.5, 0).List, -> $v { my @got; $v andthen -> $x { @got.push($x) }; $v andthen @got.push($_); Nil orelse -> $x { @got.push($x) }; Int notandthen -> $x { @got.push($x) }; my $f = Failure.new('oh noes!'); $f orelse -> $x { @got.push($x.exception.message); $x.so }; my $err; try { die 'oh noes!' } orelse ($err = ~$!);
     ('andthen' => @got[0] === $v && @got[1] === $v, 'orelse' => !@got[2].defined && @got[3] === Int, 'a Failure' => @got[4] eq 'oh noes!', '$!' => $err eq 'oh noes!') };
 law 'andthen and orelse in one line go from left to right', (Nil, Str, 'abc', 1).List, -> $x { my $d = $x.defined; ('.uc' => ($x andthen .Str.uc orelse 'foo') eq ($d ?? $x.Str.uc !! 'foo'), 'three' => ($x andthen 'foo' orelse Nil orelse 'bar') eq ($d ?? 'foo' !! 'bar'), 'Nil' => (Nil andthen 'foo' orelse Nil orelse 'bar') eq 'bar') };
+
+law 'so do the string shifts of nothing', ('[~<] ()', '[~>] ()'), -> $src { my $r = EVAL $src; $r ~~ Failure && !$r.defined };
 
 done-laws;

@@ -13,12 +13,12 @@ sub count(*@a) { +@a }
 sub five() { 5 }
 
 # Where a term is expected, < starts a list of words.
-law 'a prefix operator before <...> applies to the word list', @words, -> $w { my $t = $w.join(' ');
+law 'a prefix operator before <...> applies to the word list', (['a', 'Q', 'ÉCOLE'], |@words).List, -> $w { my $t = $w.join(' ');
     ('~' => str-is(EVAL("~<$t>"), $t), '+' => equal(EVAL("+<$t>"), +$w), '?' => EVAL("?<$t>") === True, '~< >' => str-is(EVAL("~< $t >"), $t),
      '+< >' => equal(EVAL("+< $t >"), +$w), '?< >' => EVAL("?< $t >") === True, '!' => EVAL("!<$t>") === False,
      '~()' => str-is(EVAL("~(< $t >)"), $t), '+()' => equal(EVAL("+(< $t >)"), +$w), '?()' => EVAL("?(< $t >)") === True) };
-law 'after a sub name and a space, <...> is its argument',     @words, -> $w { equal(EVAL("count <$w.join(' ')>"), +$w) && equal(EVAL("count < $w.join(' ') >"), +$w) };
-law 'after an infix operator, <...> is a term',                @words, -> $w { my $t = $w.join(' ');
+law 'after a sub name and a space, <...> is its argument',     (['a', 'Q', 'ÉCOLE'], |@words).List, -> $w { equal(EVAL("count <$w.join(' ')>"), +$w) && equal(EVAL("count < $w.join(' ') >"), +$w) };
+law 'after an infix operator, <...> is a term',                (['a', 'Q', 'ÉCOLE'], |@words).List, -> $w { my $t = $w.join(' ');
     str-is(EVAL("'x' ~ <$t>"), 'x' ~ $t) && equal(EVAL("1 + <$t>"), 1 + $w) && EVAL("<$t> eqv <$t>") === True };
 
 # Where an operator is expected, < and > compare.
@@ -41,7 +41,7 @@ law 'comparisons chain',                                       triples-of((0 .. 
 law 'a subscript <...> binds to what is before it, a spaced < does not', @words, -> $w { my %h = $w.map({ $_ => .chars });
     equal(EVAL("\%h<$w[0]>"), $w[0].chars) && alike(EVAL("\%h<$w.join(' ')>").List, $w.map(*.chars).List) };
 
-law 'in parentheses too, <...> is a word list, and the prefix before them applies to it', @words, -> $w { my $t = $w.join(' ');
+law 'in parentheses too, <...> is a word list, and the prefix before them applies to it', (['a', 'qx'], |@words).List, -> $w { my $t = $w.join(' ');
     same-str(EVAL("~(< $t >)"), $t) && equal(EVAL("+(< $t >)"), +$w) && equal(EVAL("-(<$t>)"), -$w) && EVAL("?(< $t >)") === ?$w.elems && EVAL("!(<$t>)") === !$w.elems && same-str(EVAL("~( «$t» )"), $t) };
 
 table 'angle-after-term', ('3<2', '3<=2', '3< 2', '3 <2', '3 <=2', '3<4>', '3 <4>', '3<=>2', '3 <=>2', 'rand<1', 'pi<4', '(3)<4', '[3]<4', '[3]<4>', 'my $a = 3; $a<4', 'my $a = 3; $a <4',

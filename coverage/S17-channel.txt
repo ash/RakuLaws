@@ -1,0 +1,27 @@
+S17-channel/basic.t
+  9: S17-channel/channel.raku#1,#4
+  10: S17-channel/channel.raku#4
+  11: S17-channel/channel.raku#3,#4
+  19: S17-channel/channel.raku#5 S17-channel/workers.raku#2
+  20: S17-channel/channel.raku#1,#4
+  21,22: S17-channel/channel.raku#5 S17-channel/workers.raku#2
+  23: S17-channel/channel.raku#3,#4
+  24,25: S17-channel/channel.raku#6
+  34: S17-channel/channel.raku#18
+  35,36,37,38,39,40,42,50: S17-channel/workers.raku#1,#2 S17-channel/channel.raku#7
+  52,53: S17-channel/channel.raku#8
+  58,63: S17-channel/workers.raku#3 S17-supply/convert.raku#3
+  70: S17-channel/channel.raku#5 S17-channel/workers.raku#2
+  78: no law: [nothing-asked] a flunk run only by the watchdog timer when the test hangs
+  90: S17-channel/workers.raku#5 S17-channel/channel.raku#10
+  101: S17-channel/channel.raku#15
+  105: S17-channel/workers.raku#4
+  106: S17-channel/channel.raku#17 S17-channel/workers.raku#4
+  121: S17-channel/workers.raku#8 S17-channel/channel.raku#13
+
+S17-channel/stress.t
+  24: S17-channel/workers.raku#6
+  50: S17-channel/workers.raku#7
+
+S17-channel/subscription-drain-in-react.t
+  15: S17-channel/channel.raku#16

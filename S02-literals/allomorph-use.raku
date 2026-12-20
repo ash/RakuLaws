@@ -19,7 +19,7 @@ my @texts = (|@int-texts, |@rat-texts, |@num-texts, |@cpx-texts).List;
 my @allos = @texts.map(-> ($s, $v) { allo-type($v).new($v, $s) }).List;
 
 # ---- what makes an allomorph ----
-law 'val ignores white space around a number but keeps it in the text', pairs-of(@texts, (('    ', ''), (' ', "\t"), ('', '  '), (' ', ' '), ("\n", "\t ")).List), -> $t, $pad { my ($s, $v) = $t.list; my $text = $pad[0] ~ $s ~ $pad[1]; my $a = val($text);
+law 'val ignores white space around a number but keeps it in the text', (|((('-42', -42), ('    ', '')), (('-0.7', -0.7), (' ', "\t")), (('+1.200e-10', 1.2e-10), ('', '  ')), (('+1.0-Inf\\i', Complex.new(1e0, -Inf)), (' ', ' '))), |pairs-of(@texts, (('    ', ''), (' ', "\t"), ('', '  '), (' ', ' '), ("\n", "\t ")).List)).List, -> $t, $pad { my ($s, $v) = $t.list; my $text = $pad[0] ~ $s ~ $pad[1]; my $a = val($text);
     ('type' => $a.WHAT === allo-type($v), 'both' => $a ~~ Str && $a ~~ $v.WHAT, 'number' => same(+$a, $v), 'text' => str-is(~$a, $text)) };
 law 'qw[] and qqww[] give every number-like word as a plain Str', rows(@texts), -> $row { my @s = $row.map(*[0]); my $t = @s.join(' ').subst('\\', '\\\\', :g);
     ('qw' => alike(EVAL("qw[$t]"), @s.List), 'qqww' => alike(EVAL("qqww[$t]"), @s.List), 'only a Str' => EVAL("(|qw[$t], |qqww[$t])").map({ .WHAT === Str }).all.so) };
@@ -44,9 +44,9 @@ law '<n/d>: any sign before n, the U+2212 one too', pairs-of(@signs, (1 .. 60).l
 my @radices = (2, 8, 12, 13, 16);
 sub in-radix($n, $b, $form) { $form eq ':' ?? ":$b\<{$n.base($b).lc}>" !! %(2 => '0b', 8 => '0o', 16 => '0x'){$b} ~ $n.base($b) }
 sub is-rat($got, $want) { $got ~~ Rat && $got == $want || Mismatch.new(:$got, :$want) }
-law '<n/d> with both written 0x, 0b or 0o', triples-of((0 .. 99).list, (1 .. 99).list, (2, 8, 16).list, :n(60)), -> $n, $d, $b { is-rat(EVAL('<' ~ in-radix($n, $b, '0') ~ '/' ~ in-radix($d, $b, '0') ~ '>'), $n / $d) };
-law '<n/d> with both written :N<>', triples-of((0 .. 99).list, (1 .. 99).list, @radices, :n(30)), -> $n, $d, $b { is-rat(EVAL('<' ~ in-radix($n, $b, ':') ~ '/' ~ in-radix($d, $b, ':') ~ '>'), $n / $d) };
-law '<n/-d> is a Str: only the numerator takes a sign', pairs-of((1 .. 9).list, (1 .. 9).list, :n(20)), -> $n, $d { str-is(EVAL("<$n/-$d>"), "$n/-$d") && str-is(EVAL("<-$n/-$d>"), "-$n/-$d") };
+law '<n/d> with both written 0x, 0b or 0o', (|((1, 2, 16), (1, 3, 16), (1, 2, 2)), |triples-of((0 .. 99).list, (1 .. 99).list, (2, 8, 16).list, :n(60))).List, -> $n, $d, $b { is-rat(EVAL('<' ~ in-radix($n, $b, '0') ~ '/' ~ in-radix($d, $b, '0') ~ '>'), $n / $d) };
+law '<n/d> with both written :N<>', (|((1, 7, 13), (22, 95, 12)), |triples-of((0 .. 99).list, (1 .. 99).list, @radices, :n(30))).List, -> $n, $d, $b { is-rat(EVAL('<' ~ in-radix($n, $b, ':') ~ '/' ~ in-radix($d, $b, ':') ~ '>'), $n / $d) };
+law '<n/-d> is a Str: only the numerator takes a sign', (|((1, 3),), |pairs-of((1 .. 9).list, (1 .. 9).list, :n(20))).List, -> $n, $d { str-is(EVAL("<$n/-$d>"), "$n/-$d") && str-is(EVAL("<-$n/-$d>"), "-$n/-$d") };
 my @twice = ((<-- ++ +- -+>) X ('3', '0', '2.5', 'Inf')).map(*.List).List;
 law 'two signs together make a <...> a plain Str', @twice, -> $ss, $d { my $re = "0$ss" ~ part($d) ~ 'i'; my $lead = "{$ss}{$d}-1i";
     ('before i' => str-is(EVAL("<$re>"), $re), 'in front' => str-is(EVAL("<$lead>"), $lead)) };
@@ -58,8 +58,8 @@ law 'an allomorph goes to the native parameter of its type, and any goes to str'
     ('int' => $v ~~ Int ?? equal(want-int($a), $v) !! throws-a({ want-int($a) }), 'num' => $v ~~ Num ?? equal(want-num($a), $v) !! throws-a({ want-num($a) }), 'str' => same-str(want-str($a), $s)) };
 
 # ---- comparing ----
-my @twins = (|pairs-of((42, 42.0, 42e0, 42+0i).List, (72, 0, -42).List, :n(40))).map(-> ($v, $w) { ($v, $v.WHAT.new(|($v ~~ Rat ?? ($w, 1) !! $v ~~ Complex ?? ($w, 0) !! ($w,)))) }).List;
-law 'allomorphs are eqv only when number and text both are', pairs-of(@twins, pairs-of(<x a 42>.map(~*).List, <x b 72>.map(~*).List, :n(9)), :n(150)), -> $n, $t { my ($v, $w) = $n.list; my ($s, $u) = $t.list; my $T = allo-type($v);
+my @twins = pairs-of((42, 42.0, 42e0, 42+0i).List, (72, 0, -42).List, :n(40)).map(-> ($v, $w) { ($v, $v.WHAT.new(|($v ~~ Rat ?? ($w, 1) !! $v ~~ Complex ?? ($w, 0) !! ($w,)))) }).List;
+law 'allomorphs are eqv only when number and text both are', (|(|@twins.grep(*[1] == 72).map({ |(($_, ('x', 'b')), ($_, ('a', 'x'))) })), |pairs-of(@twins, pairs-of(<x a 42>.map(~*).List, <x b 72>.map(~*).List, :n(9)), :n(150))).List, -> $n, $t { my ($v, $w) = $n.list; my ($s, $u) = $t.list; my $T = allo-type($v);
     ('number differs' => !($T.new($v, $s) eqv $T.new($w, $s)), 'text differs' => ($T.new($v, $s) eqv $T.new($v, $u)) === ($s eq $u), 'the same' => $T.new($v, $s) eqv $T.new($v, $s)) };
 # Something with a number and a text of its own.
 my class Both { has $.Numeric; has $.Str }

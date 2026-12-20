@@ -39,7 +39,7 @@ law 'a regex in a lexical is called with <&name>, and captures only under anothe
     my regex abc { a b? c? }
     my $m = $s ~~ / <&abc> /; my $n = $s ~~ / <x=&abc> /;
     ('the same' => alike(span($m), span($s ~~ / a b? c? /)), 'no capture' => !$m || equal($m.caps.elems, 0), 'capture' => !$n || same-str(~$n<x>, ~$n)) };
-law 'a regex takes arguments',                     pairs-of(@ab, <a b ab bc>.list, :n(150)), -> $s, $t {
+law 'a regex takes arguments',                     (('a', 'a'), ('a', 'b'), ('c', 'c'), ('c', 'b'), |pairs-of(@ab, <a b ab bc>.list, :n(150))).List, -> $s, $t {
     my regex the($x) { $x }
     my regex many($x, :$n = 1) { [ $x ] ** {$n} }
     ('( )' => alike(span($s ~~ / <&the($t)> /), span($s ~~ / $t /)), ': ' => alike(span($s ~~ / <&the: $t> /), span($s ~~ / $t /)),

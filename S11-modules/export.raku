@@ -55,4 +55,17 @@ law 'a trait of one\'s own stands beside is export', ('is awesome is export', 'i
 law 'an imported type is known in the block of the import and not after it', <class role grammar>, -> $kind { my $decl = "my module M~ \{ our $kind T~ is export \{ \} \};";
     ('inside' => program("$decl my \$in = do \{ import M~; T~.^name \}; \$in").starts-with('M_'), 'after' => throws-a({ program("$decl \{ import M~; T~ \}; my T~ \$x; 1") })) };
 
+# More of what Roast asks.
+law 'an exported method is still a method, with its default', (1 .. 4).list, -> $i { my @r = program("my class M~ \{ method bar~(\$baz = 'default') is export \{ return \$baz \} \}; my \$a = M~.new; (\$a.bar~, \$a.bar~('got $i'), M~.bar~)").list; same-str(@r[0], 'default') && same-str(@r[1], "got $i") && same-str(@r[2], 'default') };
+law 'a constant that is exported comes, one that is not does not', (1 .. 5).list, -> $i { equal(program("my module M~ \{ constant pub~ is export = $i; constant priv~ = 23 \}; import M~; pub~"), $i) && throws-a({ program("my module M~ \{ constant pub~ is export = $i; constant priv~ = 23 \}; import M~; priv~") }, X::Undeclared::Symbols) };
+law 'the exception of an export that is refused tells what, where and what would do', ('$v', '@v', '%v'), -> $v { my $e = exception-of { EVAL "module Refuses \{ my $v is export = 42 \}" }; $e ~~ X::Comp::Trait::Scope && same-str($e.type, 'is') && same-str($e.subtype, 'export') && same-str($e.declaring, 'variable') && same-str($e.scope, 'my') && same-str($e.supported.join(' '), 'our') };
+law 'an exported sub is called by its name and through EXPORT::ALL, the latter with empty parentheses after is export too', (0 .. 3).list, -> $i { my @r = program("my module M~ \{ sub f~ is export \{ 'f$i' \}; sub g~ is export() \{ 'g$i' \} \}; import M~; (f~(), M~::EXPORT::ALL::f~(), \&M~::EXPORT::ALL::f~ =:= \&M~::EXPORT::DEFAULT::f~, M~::EXPORT::ALL::g~())").list; same-str(@r[0], "f$i") && same-str(@r[1], "f$i") && @r[2] === True && same-str(@r[3], "g$i") };
+law 'the same module can be imported again', (1 .. 3).list, -> $n { program('my module M~ { sub f~ is export { 5 } }; ' ~ 'import M~; ' x $n ~ 'f~()') == 5 && !(exception-of { EVAL 'use Test; ' x $n ~ '1' }).defined };
+
+# Containers under the tags, and multis with protos in either place.
+law 'a routine has one container under all its tags, and a tag does not know the routines of the others', @modules.head(15).List, -> $t, $ { my @known = known($t); my @ask = (^6).map(-> $i { my @own = tags-of($t[$i]); |@known.map(-> $k { ($k, $i, so $k eq any(@own)).item }) }).List;
+    !@ask || do { my @r = program(source($t) ~ '; (' ~ @ask.map(-> ($k, $i, $there) { $there ?? "\&M~::EXPORT::{$k}::f{$i}~ =:= \&M~::EXPORT::ALL::f{$i}~" !! "!\&M~::EXPORT::{$k}::f{$i}~" }).join(', ') ~ ',)').list; ('the same container' => so(@ask.kv.map(-> $n, $q { $q[2] ?? @r[$n] !! True }).all), 'not there' => so(@ask.kv.map(-> $n, $q { $q[2] ?? True !! @r[$n] }).all)) } };
+law 'candidates written before and after the import join those of the module, with a proto in it or not', (('', 'proto sub f~(Mu) is export {*};') X (('proto sub f~(Mu) {*}; multi sub f~(Str $x) { "Str $x" };', ''), ('', 'multi sub f~(Str $x) { "Str $x" };'), ('proto sub f~(Mu) {*};', 'multi sub f~(Str $x) { "Str $x" };')) X (0, 7)).List, -> ($in, $where, $i) { my ($before, $after) = $where.list;
+    my @r = program("$before my module M~ \{ $in multi sub f~(Int \$x) is export \{ \"Int \$x\" \} \}; import M~; $after (f~($i), f~('a'))").list; same-str(@r[0], "Int $i") && same-str(@r[1], 'Str a') };
+
 done-laws;

@@ -9,9 +9,11 @@ my multi size([$a])              { "one $a" }
 my multi size([$a, $b])          { "two $a $b" }
 my multi size([$a, $b, $c])      { "three $a $b $c" }
 my multi size(@all)              { "many {+@all}" }
+my multi whole-first(@all)       { "whole @all[]" }
+my multi whole-first([])         { 'empty ' ~ [] }
 law 'dispatch on how many elements an array unpacks into', @lists, -> @l {
     my $want = @l.elems > 3 ?? "many {+@l}" !! (<none one two three>[+@l], |@l).join(' ');
-    ('array' => same-str(size(@l), $want), 'list' => same-str(size(@l.List), $want)) };
+    ('array' => same-str(size(@l), $want), 'list' => same-str(size(@l.List), $want), 'the one for any array declared first' => same-str(whole-first(@l), @l.elems ?? 'whole ' ~ @l.join(' ') !! 'empty ') && same-str(whole-first([]), 'empty ')) };
 law 'sum by taking an array apart into head and tail', @lists, -> @l {
     my multi total([])          { 0 }
     my multi total([$h, *@t])   { $h + total(@t) }

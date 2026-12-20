@@ -48,5 +48,17 @@ law 'a shell line with no such program throws too', [1], -> $ { throws-a({ shell
 law 'a Proc used again has the pid and the command of the new program', (0, 3), -> $n { my $p = run $raku, '-e', ''; my $first = $p.pid; $p.shell("exit $n"); ('pid' => $first ~~ Int:D && $p.pid ~~ Int:D && $p.pid != $first, 'command' => same-str(~$p.command, "exit $n")) };
 law 'a program ended by a signal, 11 for a bad access, is false and throws when nobody looks', (9, 11, 15), -> $s { my $p = run 'sh', '-c', "kill -$s \$\$"; my $e = exception-of({ sink $p; 1 }); ('false' => ?$p === False, 'signal' => equal($p.signal, $s), 'throws' => $e ~~ X::Proc::Unsuccessful && $e.message.contains("signal: $s")) };
 
+law 'qx and qqx take standard output only, what goes to standard error goes on there', <woot moot>, -> $w { my $file = $dir.add('q.raku'); $file.spurt("my \$a = qx[echo $w>&2]; say \"___ \$a ___\"; my \$b = qqx[echo out; echo $w>&2]; print \$b;\n"); my $p = run $raku, $file.Str, :out, :err; my $o = $p.out.slurp(:close); my $e = $p.err.slurp(:close); $file.unlink;
+    ('output' => same-str($o, "___  ___\nout\n"), 'errors' => same-str($e, "$w\n$w\n"), 'exit' => equal($p.exitcode, 0)) };
+
+law 'a Proc keeps its pid when the next program cannot be started, and has that of the shell when the shell cannot find it', ((), ('a', 'b')), -> *@a { my $p = run $raku, '-e', 'print 42', :out; my $first = $p.pid; $p.out.slurp(:close); $p.spawn: $none, |@a, :err; my $then = $p.pid; $p.shell: ($none, |@a).join(' '), :err; my $last = $p.pid;
+    ('a number' => $first ~~ Int:D, 'not started' => $then === $first, 'shell' => $last ~~ Int:D && $last != $first) };
+
 $dir.rmdir;
+
+law 'the output of a program can be split at a separator, as the text can', (42, 'a,b,,c', ',x', 'no separator'), -> $t { my &out = { run($raku, '-e', "print '$t'", :out).out };
+    ('at what is not there' => alike(out().split(0.chr, :skip-empty).List, (~$t,)), 'at a comma' => alike(out().split(',').List, $t.Str.split(',').List), 'skip-empty' => alike(out().split(',', :skip-empty).List, $t.Str.split(',', :skip-empty).List)) };
+
+law 'programs one after another, kept or not, do not stop the loop', ('', 'my $x = 1'), -> $text { my $kept = 0; my $not = 0; for 1 .. 5 -> $i { $not += $i; run $raku, '-e', $text; Nil }; for 1 .. 5 -> $i { $kept += $i; my $p = run $raku, '-e', $text; Nil }; equal($not, 15) && equal($kept, 15) };
+
 done-laws;

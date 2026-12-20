@@ -1,0 +1,203 @@
+S14-roles/anonymous.t
+  8,9,10,11,17,19,20,21,22,34,35,36,37: S14-roles/composing.raku#1
+
+S14-roles/attributes-6e.t
+  34: S14-roles/six-e.raku#4
+
+S14-roles/basic.t
+  18,19,20,21,22: S14-roles/cases.raku#4
+  29,30: S14-roles/composing.raku#7
+  35,36,37: S14-roles/composing.raku#1
+  38: S14-roles/composing.raku#18
+  45,46: S14-roles/mixin.raku#16
+  55,56,57: S14-roles/composing.raku#2
+  62,63,64,65,66: S14-roles/mixin.raku#1
+  72,73,74,75,76,81,82,84,85: S14-roles/cases.raku#7
+  88: S14-roles/composing.raku#18
+  91,96,103,106,112,116,117: S14-roles/cases.raku#1
+  125: S14-roles/composing.raku#14
+  130: S14-roles/mixin.raku#11
+  135: S14-roles/one-engine.raku#1
+  137,139: S14-roles/one-engine.raku#3
+  145: S14-roles/composing.raku#17
+  162: S14-roles/composing.raku#8
+  172: S14-roles/composition.raku#11
+  177: S14-roles/composing.raku#17
+  183: S14-roles/cases.raku#1
+  190: S14-roles/cases.raku#3
+  196,197: S12-introspection/more.raku#5
+  210,211: S14-roles/composing.raku#10
+
+S14-roles/bool.t
+  9,12,15: S14-roles/composition.raku#24
+
+S14-roles/composition.t
+  32,33,34,44,45,46,47,48: S14-roles/composition.raku#2
+  50,51,52,53: S14-roles/composition.raku#3
+  57,58,59,60: S14-roles/composing.raku#13
+  71: S14-roles/composition.raku#2
+  83: S14-roles/composition.raku#25,#8
+  85: S14-roles/composing.raku#12
+  96: S14-roles/cases.raku#6
+  106,107: S14-roles/composition.raku#10
+  116,118,119: S14-roles/cases.raku#1
+  130: S14-roles/cases.raku#6
+  144,145,152,153: S14-roles/composing.raku#11
+  156: S14-roles/arguments.raku#20
+  176,177,179,181,189,190: S14-roles/arguments.raku#19
+  195,196: S14-roles/composition.raku#17
+  202,204,209,210,213,215,221,222,225,226: S14-roles/arguments.raku#19
+  245: S14-roles/cases.raku#3
+
+S14-roles/conflicts.t
+  27: S14-roles/composition.raku#6
+  30: S14-roles/composition.raku#1
+  31,32,33,35,36,37,38,39: S14-roles/composing.raku#9
+  42: S14-roles/cases.raku#1
+  49: S14-roles/arguments.raku#20
+
+S14-roles/crony.t
+  26,27,31,32: S14-roles/cases.raku#5
+
+S14-roles/generic-subtyping.t
+  5,11,12,13: S14-roles/cases.raku#19
+  16: S14-roles/cases.raku#3
+
+S14-roles/instantiation.t
+  17,19: S14-roles/composition.raku#6 S14-roles/cases.raku#3
+  21: S14-roles/composing.raku#16
+  24,26,35,36,37: S14-roles/composition.raku#6 S14-roles/cases.raku#3
+  48,49,50,51: S14-roles/parameterized.raku#3
+  53,54: S14-roles/parameterized.raku#1
+  62: S14-roles/arguments.raku#6
+  68,72,73: S14-roles/composition.raku#7
+  81: S14-roles/composing.raku#16
+
+S14-roles/lexical.t
+  14: S14-roles/cases.raku#3
+  15: S14-roles/cases.raku#3 S14-roles/composition.raku#13
+  17: S14-roles/composing.raku#18
+  25: S14-roles/composing.raku#14
+  26: S14-roles/composing.raku#16
+  30,32: S14-roles/composition.raku#3
+  33: S14-roles/composition.raku#2
+  43: S14-roles/composition.raku#9 S14-roles/composing.raku#8
+
+S14-roles/mixin-6e.t
+  15,16,17,18: S14-roles/mixin.raku#16
+  24,26,27,35,36: S14-roles/mixin.raku#13
+  42,43,44: S14-roles/composing.raku#3
+  52,53: S14-roles/mixin.raku#14
+  60,66: S14-roles/cases.raku#15
+  74,75: S14-roles/mixin.raku#11
+  86: S14-roles/cases.raku#16
+  91: S14-roles/mixin.raku#8
+  97,98: S14-roles/cases.raku#17
+  102,103: S14-roles/composing.raku#4
+  107,108,109: S14-roles/cases.raku#17
+  111: S14-roles/cases.raku#1
+  121,122: S14-roles/cases.raku#8
+  127,129,130,131,133,135,136,137: S14-roles/composing.raku#5
+  154,155: S14-roles/mixin.raku#17
+  158: S14-roles/composing.raku#6
+  161: S14-roles/six-e.raku#6
+
+S14-roles/namespaced.t
+  16,23,24: S14-roles/composing.raku#15
+  27,28,29,30,33,36,37,40: S14-roles/cases.raku#2
+
+S14-roles/parameter-subtyping.t
+  14,15,16,17,18,21,22,23,24,25: S14-roles/parameterized.raku#16
+  28,29,30,31,32,33,34: S14-roles/parameterized.raku#17
+  41,42: S14-roles/parameterized.raku#24,#18
+  48,53,54: S14-roles/arguments.raku#18
+
+S14-roles/parameterized-basic.t
+  26,27,28: S14-roles/arguments.raku#1
+  31: S14-roles/cases.raku#11
+  43,44,45: S14-roles/arguments.raku#1
+  66,67,68,69: S14-roles/parameterized.raku#9
+  78,79: S14-roles/parameterized.raku#2
+  80,81: S14-roles/parameterized.raku#1
+  90,91,92,93: S14-roles/parameterized.raku#2
+  102,103,104,105: S14-roles/parameterized.raku#11
+  121,123,125,127: S14-roles/cases.raku#10
+  129: S14-roles/cases.raku#1
+  144,146,149,151: S14-roles/arguments.raku#2
+  153: S14-roles/cases.raku#1
+  160: S14-roles/arguments.raku#3
+  162: S14-roles/cases.raku#3
+  170: S14-roles/arguments.raku#8
+  187,190,191: S14-roles/arguments.raku#9
+  202,203: S14-roles/cases.raku#9 S14-roles/parameterized.raku#14
+  204,205: S14-roles/arguments.raku#10
+  206,217,218: S14-roles/cases.raku#9 S14-roles/parameterized.raku#14
+  219,220,221: S14-roles/arguments.raku#10
+  226: S14-roles/cases.raku#1
+
+S14-roles/parameterized-mixin.t
+  19,21,23,25,27,29,33,35,37,39,41,43,53,55,57,59,61: S14-roles/arguments.raku#12
+  63,65: S14-roles/arguments.raku#13
+  88,90,92: S14-roles/arguments.raku#14
+  95,97: S14-roles/one-engine.raku#2
+  99,100: S14-roles/arguments.raku#14
+  109,111: S14-roles/parameterized.raku#10
+
+S14-roles/parameterized-type.t
+  18,19: S14-roles/arguments.raku#15
+  20,21: S14-roles/cases.raku#14 S14-roles/parameterized.raku#19
+  24,25: S14-roles/arguments.raku#15
+  26,27: S14-roles/cases.raku#14 S14-roles/parameterized.raku#19
+  40,41: S14-roles/arguments.raku#15
+  42,43: S14-roles/cases.raku#14 S14-roles/parameterized.raku#19
+  46,47: S14-roles/arguments.raku#15
+  48,49: S14-roles/cases.raku#14 S14-roles/parameterized.raku#19
+  51,52,53,54,55,56,57,58: S14-roles/arguments.raku#16
+  62: S14-roles/cases.raku#1
+  76: S14-roles/arguments.raku#17
+  85: S14-roles/arguments.raku#5
+  92: S14-roles/arguments.raku#4
+  104: S14-roles/arguments.raku#7
+  111: S14-roles/parameterized.raku#12
+  116: S14-roles/cases.raku#1
+  123: S14-roles/arguments.raku#3
+  130: S14-roles/cases.raku#12
+
+S14-roles/rw.t
+  30: S14-roles/composition.raku#15 S14-roles/composing.raku#19
+  32: S14-roles/composing.raku#19
+  34: S14-roles/composition.raku#15 S14-roles/composing.raku#19
+  36: S14-roles/composing.raku#19
+  41: S14-roles/composition.raku#15 S14-roles/composing.raku#19
+  47: S14-roles/composing.raku#19
+  53: S14-roles/composition.raku#15 S14-roles/composing.raku#19
+  60,69,71: S14-roles/composing.raku#19
+
+S14-roles/stubs.t
+  10: S14-roles/cases.raku#1
+  12: S14-roles/arguments.raku#20
+  14,16: S14-roles/cases.raku#3
+  18,20: S14-roles/cases.raku#3,#1
+  26,27: S14-roles/arguments.raku#19
+  32,35,40,44,48: S14-roles/cases.raku#3
+  51: S14-roles/arguments.raku#20
+  60,68: S14-roles/arguments.raku#21
+  75: S14-roles/arguments.raku#22
+
+S14-roles/submethods-6e.t
+  31: S14-roles/six-e.raku#1
+  34,43,44,45,47,48,49: S14-roles/six-e.raku#2
+  51: S14-roles/six-e.raku#1
+  63,64,66,67,69: S14-roles/six-e.raku#3
+  81,82,85,86: S14-roles/six-e.raku#5
+
+S14-roles/typecheck.t
+  10,11,12,13: S14-roles/cases.raku#18
+  26,27,28,29,32,33,34: S14-roles/arguments.raku#11
+
+S14-roles/versioning.t
+  14,17,24: S14-roles/six-e.raku#7
+  41: S14-roles/six-e.raku#9
+  43,45,47,57,58,59: S14-roles/six-e.raku#8
+  67,77,88,98: S14-roles/six-e.raku#10
+  110,124,141: S14-roles/six-e.raku#11

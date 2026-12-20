@@ -28,11 +28,11 @@ law '++ and -- on a num or a Num that was never set, n times', (1 .. 12).list, -
      '++Num' => alike(@A.List, $up), 'Num++' => alike(@B.List, $from), '--Num' => alike(@C.List, $up.map(0e0 - *).List), 'Num--' => alike(@D.List, $from.map(0e0 - *).List), 'Left' => so(($A, $B, -$C, -$D).all === $n.Num)) };
 
 # Arithmetic, checked against integers.
-law '% of two nums is the mod of the integers, and takes the sign of the divisor', pairs-of(@small, @small.grep(* != 0).List), -> $p, $q { my num $a = $p / 4e0; my num $b = $q / 4e0; my num $i = $p.Num; my num $j = $q.Num;
+law '% of two nums is the mod of the integers, and takes the sign of the divisor', (|((0, 4), (4, 5), (5, 4), (0, -4), (-4, 5), (5, -4)), |pairs-of(@small, @small.grep(* != 0).List)).List, -> $p, $q { my num $a = $p / 4e0; my num $b = $q / 4e0; my num $i = $p.Num; my num $j = $q.Num;
     ('whole' => same($i % $j, ($p mod $q).Num), 'quarters' => same($a % $b, ($p mod $q) / 4e0), 'zero' => same(0e0 % $j, 0e0)) };
 law 'a num to a whole power is the power of the integer', (|@powers, (0, 0), (0, 1), (0, 2), (2, 0), (2, 1), (2, 2), (-2, 0), (-2, 1), (-2, 2), (2, -2), (-2, -2)).List, -> $p, $n { my num $x = $p.Num; my num $y = $n.Num;
     $n >= 0 ?? same($x ** $y, ($p ** $n).Num) !! $p == 0 ?? same($x ** $y, Inf) !! near($x ** $y, 1e0 / ($p ** -$n).Num) };
-law 'a num to the power 1/n is the nth root, to the power k/n the kth power of that', triples-of((1 .. 12).list, (2 .. 6).list, (1 .. 6).list, :n(150)), -> $r, $n, $k { my num $x = ($r ** $n).Num; my num $one = (1 / $n).Num; my num $more = ($k / $n).Num;
+law 'a num to the power 1/n is the nth root, to the power k/n the kth power of that', (|((5, 3, 1), (5, 3, 2)), |triples-of((1 .. 12).list, (2 .. 6).list, (1 .. 6).list, :n(150))).List, -> $r, $n, $k { my num $x = ($r ** $n).Num; my num $one = (1 / $n).Num; my num $more = ($k / $n).Num;
     near($x ** $one, $r) && near($x ** $more, $r ** $k) };
 law 'a num and a Num, a num and an Int together', pairs-of(tame-nums(:n(40)), tame-nums(:n(40))), -> $v, $w { my num $x = $v; my Num $Y = $w; my Int $I = 3; ('*' => same($x * $Y, $v * $w), '+' => same($x + $Y, $v + $w), 'Int' => same($x * $I, $v + $v + $v) || near($x * $I, $v + $v + $v)) };
 law 'ceiling of a num is the next whole Num up, and infinities and NaN stay', (|(^60).map({ (rnd(4001) - 2000) / 8e0 }), 4.7e0, 4.2e0, -4.7e0, -4.2e0, 0e0, -0e0, Inf, -Inf, NaN).List, -> $v { my num $x = $v; my num $u; my $c = ceiling($x);
@@ -155,7 +155,7 @@ law 'a short decimal is written as it is, whether Rat or Num', (|(^150).map({ (r
 law 'a Num with a large or small exponent is written with its digits and exponent', (('2026887777243374', -48), ('9998999999999999', -20), |(^60).map({ ((1 + rnd(9)) ~ (^rnd(13)).map({ rnd(10) }).join ~ (1 + rnd(9)), rnd(2) ?? -20 - rnd(200) !! 20 + rnd(200)) })).List, -> $d, $e {
     my $s = $d.substr(0, 1) ~ '.' ~ $d.substr(1) ~ 'e' ~ ($e < 0 ?? $e !! "+$e"); my $n = $s.Num; ('raku' => same-str($n.raku, $s), 'Str' => same-str(~$n, $s), 'val' => same-str(val($s).Numeric.Str, $s), 'EVAL' => same-str(EVAL($s).Str, $s)) };
 law 'sixteen digits are written out when all are needed', (9.998999999999999e0,), -> $n { EVAL('9.998999999999999e0').Str eq '9.998999999999999' && '9.998999999999999e0'.Num.Str eq '9.998999999999999' && val('9.998999999999999e0').Numeric.Str eq '9.998999999999999' && (2026887777243374 / 10 ** 63).raku eq '2.026887777243374e-48' };
-law 'the Int of a decimal in a string is its whole part', pairs-of((0 .. 40).list, (0 .. 99).list, :n(100)), -> $w, $f { my $s = $w ~ '.' ~ $f.fmt('%02d'); same($s.Int, $w) && same("-$s".Int, -$w) && same('1.01'.Int, 1) };
+law 'the Int of a decimal in a string is its whole part', (|((1, 1),), |pairs-of((0 .. 40).list, (0 .. 99).list, :n(100))).List, -> $w, $f { my $s = $w ~ '.' ~ $f.fmt('%02d'); same($s.Int, $w) && same("-$s".Int, -$w) && same('1.01'.Int, 1) };
 my @under = (^60).map({ (^(2 + rnd(5))).map({ rnd(10) }).join('_').subst(/^ <[1..9]> /, { rnd(2) ?? '0_' ~ $/ !! $/ }) }).List;
 my $read  = EVAL('no worries; (' ~ @under.join(', ') ~ ', 0_1)');
 law 'underscores in a literal, and a zero in front, change nothing', @under.keys.List, -> $i { same($read[$i], @under[$i].subst('_', '', :g).Int) && $read[*-1] === 1 };

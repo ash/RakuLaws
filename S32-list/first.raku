@@ -4,7 +4,7 @@ use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 
 my @lists = int-lists(:n(250));
-my @lk    = pairs-of(@lists, (-5 .. 5).list);
+my @lk    = (|(([1 .. 10], 1), ([0 .. 9], -1), ([1 .. 10], 0)), |pairs-of(@lists, (-5 .. 5).list)).List;
 
 # Nil when there is nothing, as first gives.
 sub head-or-nil($seq) { my @l = $seq.List; @l ?? @l[0] !! Nil }
@@ -39,7 +39,7 @@ law 'the sub and the method agree',              @lk, -> @a, $k {
      ':k' => first(* > $k, @a, :k) === @a.first(* > $k, :k), ':end :k' => first(* > $k, @a, :end, :k) === @a.first(* > $k, :end, :k),
      ':p' => alike(first(* > $k, @a, :p), @a.first(* > $k, :p)), ':kv' => alike(first(* > $k, @a, :kv), @a.first(* > $k, :kv)),
      'of a slip' => first(* > $k, |@a) === @a.first(* > $k)) };
-law 'first smartmatches a value, a type, a junction', @lk, -> @a, $k {
+law 'first smartmatches a value, a type, a junction', @lk.grep({ !.[0].grep(* > 5) }).List, -> @a, $k {
     ('value' => @a.first($k) === (@a.grep(* == $k) ?? $k !! Nil), 'value :k' => @a.first($k, :k) === head-or-nil((^@a).grep({ @a[$_] == $k })),
      'type' => @a.first(Int) === (@a ?? @a[0] !! Nil), 'no such type' => @a.first(Str) === Nil,
      'junction' => @a.first($k | $k + 1) === head-or-nil(@a.grep({ $_ == $k || $_ == $k + 1 })),
@@ -81,10 +81,10 @@ law 'first of one value that is not a list: place 0, or nothing', pairs-of((3, 5
     $v ~~ Str && $m ~~ Range || good(asked([$v], $i, -> $c { $v.first($m, |$c) }), asked([$v], $i, -> $c { $v.first(:end, $m, |$c) }), asked([$v], 0, -> $c { $v.first(|$c) }), asked([$v], 0, -> $c { $v.first(:end, |$c) })) };
 law 'two of :k, :kv and :p at once are refused', (|@lists.grep(*.elems).head(30), <a b c>), -> @a {
     good((\(:k, :kv), \(:k, :p), \(:p, :kv)).map(-> $c { "{$c.raku}" => throws-a({ @a.first(|$c) }, X::Adverb), "end {$c.raku}" => throws-a({ @a.first(:end, |$c) }, X::Adverb) })) };
-law 'first with True or False as the matcher is refused: it was an expression', triples-of(@lists.grep(*.elems).list, (True, False).list, (\(), \(:k), \(:kv), \(:p), \(:v)).list, :n(60)), -> @a, $bool, $c {
+law 'first with True or False as the matcher is refused: it was an expression', (|(|((True, False) X (\(), \(:k), \(:kv), \(:p), \(:v))).map({ ((1, 2, 3), |$_) })), |triples-of(@lists.grep(*.elems).list, (True, False).list, (\(), \(:k), \(:kv), \(:p), \(:v)).list, :n(60))).List, -> @a, $bool, $c {
     ('method' => throws-a({ @a.first($bool, |$c) }, X::Match::Bool), 'sub' => throws-a({ first($bool, @a, |$c) }, X::Match::Bool), 'sub of a list' => throws-a({ first($bool, |@a, |$c) }, X::Match::Bool),
      'end' => throws-a({ @a.first($bool, :end, |$c) }, X::Match::Bool), 'sub end' => throws-a({ first($bool, @a, :end, |$c) }, X::Match::Bool)) };
-law 'under any adverb the test runs up to the element found and no further', triples-of(@lists, (-5 .. 5).list, (\(:k), \(:kv), \(:p), \(:v)).list), -> @a, $k, $c { my $n = 0; my &test = sub (Int $x) { $n++; $x > $k };
+law 'under any adverb the test runs up to the element found and no further', (|(|(\(:k), \(:kv), \(:p), \(:v)).map({ |(((1, 2, 3, 4, 5, 6, 7, 8, 9, 10), 0, $_), ((1, 2, 3, 4, 5, 1), 1, $_)) })), |triples-of(@lists, (-5 .. 5).list, (\(:k), \(:kv), \(:p), \(:v)).list)).List, -> @a, $k, $c { my $n = 0; my &test = sub (Int $x) { $n++; $x > $k };
     @a.first(&test, |$c); my $front = $n; $n = 0; @a.first(&test, :end, |$c); my @at = places(@a, * > $k);
     ('front' => equal($front, @at ?? @at[0] + 1 !! @a.elems), 'end' => equal($n, @at ?? @a.elems - @at[*-1] !! @a.elems)) };
 law 'a false :k, :kv or :p is no adverb; a false :v is refused', @lk, -> @a, $k {

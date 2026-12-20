@@ -83,7 +83,7 @@ law 'are with a type says whether all are of it', pairs-of(@ints, @strs, :n(120)
 
 law 'join takes an item as one element, undefined ones as the empty string, and nothing at all', pairs-of(lists-of((1, 'a', '', Any, Mu, Int, Str, 2.5), :n(80), :max(5)), @seps), -> @a, $sep { my $want = ''; for ^@a -> $i { $want ~= $sep if $i; $want ~= @a[$i].defined ?? ~@a[$i] !! '' }; my @d = @a.grep(*.defined).map(~*); my $spaced = ''; $spaced ~= ($_ ?? ' ' !! '') ~ @d[$_] for ^@d;
     ('method' => same-str((quietly @a.join($sep)), $want), 'sub' => same-str((quietly join($sep, @a)), $want), 'an item' => same-str(join($sep, $[@d]), $spaced), 'a list in an item' => same-str(join($sep, $(@d.List)), $spaced), 'an item among others' => same-str(join($sep, 'x', $[@d], 'y'), 'x' ~ $sep ~ $spaced ~ $sep ~ 'y'), 'no arguments' => same-str(join(), ''), 'only a separator' => same-str(join($sep), '')) };
-law 'a variable declared is List refuses a second assignment, and keeps what it has', pairs-of(@lists.grep(*.elems).List, @lists, :n(60)), -> @a, @b { my @l is List = |@a.map(* + 0); my $e = exception-of({ @l = |@b }); $e ~~ X::Assignment::RO && alike(@l.List, @a.List) };
+law 'a variable declared is List refuses a second assignment, and keeps what it has', (|(((1, 2, 3), (4, 5, 6)),), |pairs-of(@lists.grep(*.elems).List, @lists, :n(60))).List, -> @a, @b { my @l is List = |@a.map(* + 0); my $e = exception-of({ @l = |@b }); $e ~~ X::Assignment::RO && alike(@l.List, @a.List) };
 my class Ztr is Str { }
 my role Plain { }
 my class Has does Plain { }

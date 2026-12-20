@@ -3,7 +3,7 @@ use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 
 # Exact numbers: the laws hold with no rounding to worry about.
-my @exact = flat ints, rats;
+my @exact = flat ints, rats, 1.4999, -0.1, -5.9, -0.5, 1.1, 1234567890123456789012345678903;
 
 law 'floor(x) <= x < floor(x) + 1',          @exact, -> $x { $x.floor <= $x < $x.floor + 1 };
 law 'ceiling(x) - 1 < x <= ceiling(x)',      @exact, -> $x { $x.ceiling - 1 < $x <= $x.ceiling };
@@ -13,7 +13,7 @@ law 'round(x) == floor(x + 1/2)',            @exact, -> $x { $x.round == ($x + 1
 law 'round(x) is within 1/2 of x',           @exact, -> $x { ($x.round - $x).abs <= 1/2 };
 law 'the four rounders return an Int',       @exact, -> $x {
     $x.floor ~~ Int && $x.ceiling ~~ Int && $x.round ~~ Int && $x.truncate ~~ Int };
-law 'an Int is left alone',                  ints,   -> $n {
+law 'an Int is left alone',                  (|ints, 1234567890123456789012345678903).List, -> $n {
     $n.floor === $n && $n.ceiling === $n && $n.round === $n && $n.truncate === $n };
 law 'method and sub forms agree',            @exact, -> $x {
     floor($x) === $x.floor && ceiling($x) === $x.ceiling && round($x) === $x.round && truncate($x) === $x.truncate };
@@ -26,7 +26,7 @@ law 'round(x, s) == floor(x / s + 1/2) * s', pairs-of(small-rats, @scales), -> $
 law 'round(x, s) is within s/2 of x',        pairs-of(small-rats, @scales), -> $x, $s { ($x.round($s) - $x).abs <= $s / 2 };
 
 # Nums small enough to have a fraction: the same laws, in floating point.
-my @nums = finite-nums.grep(*.abs < 2 ** 53).list;
+my @nums = (|finite-nums.grep(*.abs < 2 ** 53), -0.499e0, -5.499e0, 2e0).list;
 
 law 'floor(x) <= x < floor(x) + 1 (Num)',     @nums, -> $x { $x.floor <= $x < $x.floor + 1 };
 law 'ceiling(x) == -floor(-x) (Num)',         @nums, -> $x { $x.ceiling == -(-$x).floor };
@@ -38,12 +38,13 @@ law 'the four rounders return an Int (Num)',  @nums, -> $x {
     $x.floor ~~ Int && $x.ceiling ~~ Int && $x.round ~~ Int && $x.truncate ~~ Int };
 
 # Nums too large to have a fraction are already whole.
-my @huge = finite-nums.grep(*.abs >= 2 ** 53).list;
+my @huge = (|finite-nums.grep(*.abs >= 2 ** 53), 5e33).list;
 law 'a huge Num is its own floor, ceiling, round and truncate', @huge, -> $x {
-    $x.floor == $x && $x.ceiling == $x && $x.round == $x && $x.truncate == $x };
+    $x.floor == $x && $x.ceiling == $x && $x.round == $x && $x.truncate == $x && $x.round ~~ Int && round($x) == $x && floor($x) == $x && ceiling($x) == $x && truncate($x) == $x };
 
 law 'NaN and the infinities pass through', [NaN, Inf, -Inf], -> $x {
-    same($x.floor, $x) && same($x.ceiling, $x) && same($x.round, $x) && same($x.truncate, $x) };
+    same($x.floor, $x) && same($x.ceiling, $x) && same($x.round, $x) && same($x.truncate, $x)
+        && same(floor($x), $x) && same(ceiling($x), $x) && same(round($x), $x) && same(truncate($x), $x) };
 
 my @all = flat reals, NaN;
 table 'floor',    @all, -> $x { $x.floor };
@@ -65,5 +66,10 @@ law 'x.round(s) for a Num s is the multiple of s nearest to x, up to rounding', 
 my @big = (^60).map({ FatRat.new((rnd(2) ?? 1 !! -1) * (2 * rnd-bits(60 + rnd(200)) + 1), 2 ** (1 + rnd(3))) }).List;
 law 'the rounders are exact for Rats and FatRats of any size', (FatRat.new(1234567890123456789012345678903, 2), FatRat.new(2 ** 67, 2 ** 66 + 1), FatRat.new(12, 10), |@big).List, -> $f { my $low = $f.numerator div $f.denominator; my $high = $low + 1; my $half = (2 * $f.numerator + $f.denominator) div (2 * $f.denominator);
     so ($f, Rat.new($f.numerator, $f.denominator)).map({ .floor === $low && .ceiling === $high && .round === $half && .truncate === ($f < 0 ?? $high !! $low) && .Int === .truncate }).all };
+
+law 'the subs of a Num are its methods',          (|@nums, 1.5e0, -0.5e0, 0.5e0).List, -> $x { same(floor($x), $x.floor) && same(ceiling($x), $x.ceiling) && same(round($x), $x.round) && same(truncate($x), $x.truncate) };
+law 'round(x, s) is the nearest multiple of s, for a number, a string, and a list or hash by its size', ((1.23456, 0.00001), (1.23456, 0.0001), (1.23456, 0.001), (1.23456, 0.01), (1.23456, 0.1), ('123.12', 0.01), ([<foo bar baz>], 1), ({ :1foo, :2bar, :3baz }, 1), ([<a b c d>], 3), (123.456789, 1), (123.456789, 5), (123.456789, 1/100)).list, -> $x, $s { my $v = $x ~~ Str ?? $x.Rat !! $x ~~ Rat ?? $x !! $x.elems; my ($n, $d) = (2 * $v / $s + 1).Rat.nude; my $want = ($n div (2 * $d)) * $s;
+    ('sub' => equal(round($x, $s), $want), 'method' => equal($x.round($s), $want)) };
+law 'Rats that add up to a whole number round to it, all four ways', (|((2, 1, 2),), |triples-of((-9 .. 9).list, (-50 .. 50).list, (2 .. 30).list)).List, -> $n, $k, $d { my $x = $k / $d + ($n * $d - $k) / $d; ('floor' => same($x.floor, $n), 'ceiling' => same($x.ceiling, $n), 'round' => same($x.round, $n), 'truncate' => same($x.truncate, $n)) };
 
 done-laws;

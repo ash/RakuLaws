@@ -27,14 +27,14 @@ my @after-term = 'uc t~.Str' => ('"x"', 'X'), 't~[1]' => ('[1, 2]', 2), 't~.[1]'
 law 'unspace before the same after a name without a sigil', @plain-unspace, -> $u { each-is(@after-term.map({ "do \{ my \\t = {.value[0]}; {.key.subst('~', $u)} \}" }).List, @after-term.map({ .value[1] }).List) };
 law 'unspace in a colon pair, before its value',          @spaced, -> $u { my $n = 7; each-is((":foo{$u}(\"bar\")", ":foo{$u}<bar>", ":foo{$u}[1, 2]", ":foo{$u}\{ a => 1 }", "uc :foo{$u}(\"bar\").value"), (foo => 'bar', foo => 'bar', foo => [1, 2], foo => { a => 1 }, 'BAR')) };
 law 'unspace holding a pod comment before a method',      @unspace, -> $u { each-is(("'abc'{$u}.uc", "foo(){$u}.uc"), ('ABC', 'A')) };
-law 'unspace more than once, and on both sides of the dot', triples-of(@spaced, @spaced, @ints, :n(40)), -> $u, $v, $n { each-is(("{$n}{$u}{$v}.succ", "{$n}{$u}.{$v}succ", "foo{$u}($n){$v}.{$u}succ", "'a'{$u}.parse-base{$v}(16)", "'a'.{$u}{$v}uc"), ($n + 1, $n + 1, $n + 1, 10, 'A')) };
+law 'unspace more than once, and on both sides of the dot', (|(("\\ ", "\\ ", 3), ("\\   ", "\\   ", 10)), |triples-of(@spaced, @spaced, @ints, :n(40))).List, -> $u, $v, $n { each-is(("{$n}{$u}{$v}.succ", "{$n}{$u}.{$v}succ", "foo{$u}($n){$v}.{$u}succ", "'a'{$u}.parse-base{$v}(16)", "'a'.{$u}{$v}uc"), ($n + 1, $n + 1, $n + 1, 10, 'A')) };
 law 'unspace before a method on a constant',              @plain-unspace, -> $u { EVAL("my constant nums = 3; my \\f = nums{$u}.map(\{ \$_ + 1 \}); my constant g = nums{$u}.map(\{ \$_ * 2 \}); (f, g)").map(*.List).List eqv ((4,), (6,)) };
 law 'unspace around a comma and inside parentheses',      pairs-of(@spaced, @ints, :n(40)), -> $u, $n { each-is(("\&infix:<+>({$u}5, $n)", "\&infix:<+>( {$u}5, $n)", "\&infix:<+>(5$u, $n)", "\&infix:<+>(5 $u, $n)", "5 +$u$n"), (5 + $n) xx 5) };
 
 # ---- ++, -- and hyper ----
-law 'x++ with a dot, with unspace or with both is x++',   pairs-of(@plain-unspace, @ints, :n(40)), -> $u, $n { each-is(("do \{ my \$x = $n; (\$x.++, \$x) \}", "do \{ my \$x = $n; (\$x{$u}.++, \$x) \}", "do \{ my \$x = $n; (\$x{$u}++, \$x) \}", "do \{ my \$x = $n; (\$x.--, \$x) \}", "do \{ my \$x = $n; (\$x{$u}.--, \$x) \}", "do \{ my \$x = $n; (\$x{$u}--, \$x) \}").map({ .subst(', $x)', ', +$x)').subst('($x', '(+$x') }).List,
+law 'x++ with a dot, with unspace or with both is x++',   (|(("\\       ", 4), ("\\       ", 5), ("\\ ", 1)), |pairs-of(@plain-unspace, @ints, :n(40))).List, -> $u, $n { each-is(("do \{ my \$x = $n; (\$x.++, \$x) \}", "do \{ my \$x = $n; (\$x{$u}.++, \$x) \}", "do \{ my \$x = $n; (\$x{$u}++, \$x) \}", "do \{ my \$x = $n; (\$x.--, \$x) \}", "do \{ my \$x = $n; (\$x{$u}.--, \$x) \}", "do \{ my \$x = $n; (\$x{$u}--, \$x) \}").map({ .subst(', $x)', ', +$x)').subst('($x', '(+$x') }).List,
     (($n, $n + 1), ($n, $n + 1), ($n, $n + 1), ($n, $n - 1), ($n, $n - 1), ($n, $n - 1))) };
-law 'the same for >>++ and »++ on an array, the unspace before or after the dot', pairs-of(@spaced.grep({ !.contains('#') }).List, lists-of(@ints, :n(30), :max(4)).grep(*.elems).List, :n(30)), -> $u, $l { my $want = [$l.map(* + 1)];
+law 'the same for >>++ and »++ on an array, the unspace before or after the dot', (|(("\\ ", (2, 3, 4)), ("\\ ", (4, 5, 6))), |pairs-of(@spaced.grep({ !.contains('#') }).List, lists-of(@ints, :n(30), :max(4)).grep(*.elems).List, :n(30))).List, -> $u, $l { my $want = [$l.map(* + 1)];
     each-is(('@a>>++', '@a.>>++', "\@a$u.>>++", "\@a$u.»++", "\@a>>$u.++", "\@a$u.>>$u.++", "\@a»$u.++").map({ "do \{ my \@a = {$l.join(', ')},; $_; \@a \}" }).List, $want xx 7) };
 law 'a postfix after a space, or with a term right after it, is an error', ('$n ++', '$n ++ ', '$n. ++', '42 i', '42. i', '$n ! ', '$n.++ $m', '$n\ ++ $m', '$n++$m', '$n++ $m').List, -> $src { throws-a({ EVAL "my \$n = 1; my \$m = 2; $src" }, X::Comp) };
 # In two EVALs for all the numbers: a new operator is expensive to declare.
@@ -45,13 +45,13 @@ law 'without a space it is the postfix, after which no term may come', ('$n++$m'
 law 'unspace splits an operator in two',                  pairs-of(@spaced, @ints, :n(30)), -> $u, $n { each-is(("do \{ my \$n = 5; my \$m = $n; \$n+$u+\$m \}",), (5 + $n,)) };
 
 # ---- a name, then a dot ----
-law 'f.method is f().method, f .method is f($_.method)',  pairs-of(words-domain(:n(20)), words-domain(:n(20)), :n(40)), -> $a, $b { my sub solo($x? = $a) { $x }; my sub both(|c) { c.elems ?? c[0] !! $a }; $_ = $b;
+law 'f.method is f().method, f .method is f($_.method)',  (|(('a', 'b'),), |pairs-of(words-domain(:n(20)), words-domain(:n(20)), :n(40))).List, -> $a, $b { my sub solo($x? = $a) { $x }; my sub both(|c) { c.elems ?? c[0] !! $a }; $_ = $b;
     (solo.uc, (solo .uc), solo\.uc, solo\ .uc, (solo \ .uc), both.uc, (both .uc)).List eqv ($a.uc, $b.uc, $a.uc, $a.uc, $b.uc, $a.uc, $b.uc) };
 law 'white space around the dot of a method on a type',   (Int, Str, Rat, Array, IO::Path, Things).List, -> $t { my $n = $t.^name; each-is(("$n .WHAT", "$n. WHAT", "$n\n    .WHAT", "$n .raku"), ($t, $t, $t, $n)) };
-law 'a comma after a block argument, with space or unspace before it, goes on with the arguments', pairs-of((' ', '', |@spaced), lists-of(@ints, :n(20), :max(4)).List, :n(40)), -> $u, $l { my sub call(&x, *@y) { x(@y) }; my $args = $l.map({ ", $_" }).join;
+law 'a comma after a block argument, with space or unspace before it, goes on with the arguments', (|(('', (1, 2, 3)), (' ', (1, 2, 3)), ("\\ ", (1, 2, 3))), |pairs-of((' ', '', |@spaced), lists-of(@ints, :n(20), :max(4)).List, :n(40))).List, -> $u, $l { my sub call(&x, *@y) { x(@y) }; my $args = $l.map({ ", $_" }).join;
     EVAL("(call \{ [\@^x] \}$u$args)") eqv [|$l] };
 augment class Block { method laws-call(Code $x: *@y) { $x.(@y) } }
-law 'a colon after a block makes it the invocant, with space or unspace before it', pairs-of((' ', '', |@spaced), lists-of(@ints, :n(20), :max(4)).grep(*.elems).List, :n(40)), -> $u, $l { EVAL("(laws-call \{ [\@^x] \}$u: {$l.join(', ')})") eqv [|$l] };
+law 'a colon after a block makes it the invocant, with space or unspace before it', (|(('', (1, 2, 3)), (' ', (1, 2, 3)), ("\\ ", (1, 2, 3))), |pairs-of((' ', '', |@spaced), lists-of(@ints, :n(20), :max(4)).grep(*.elems).List, :n(40))).List, -> $u, $l { EVAL("(laws-call \{ [\@^x] \}$u: {$l.join(', ')})") eqv [|$l] };
 
 # ---- white space of any script ----
 my @splits = 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x20, 0x85, 0x1680, |(0x2000 .. 0x2006), |(0x2008 .. 0x200A), 0x2028, 0x2029, 0x205F, 0x3000;

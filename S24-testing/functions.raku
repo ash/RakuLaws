@@ -50,6 +50,22 @@ for ^30 { my $a = one-of(@num); my $b = one-of([$a, $a * (1 + 1/10000000), $a + 
     my $r = one-of([0.1, 0.5, 0.9]); my $rel = $big == 0 || $d / $big <= $r; case 'is-approx', "is-approx {$a.raku}, {$b.raku}, :rel-tol({$r.raku})", $rel;
     case 'is-approx', "is-approx {$a.raku}, {$b.raku}, :rel-tol({$r.raku}), :abs-tol({$t.raku})", $rel && $d <= $t }
 
+# Roast's own values, with and without a description.
+for |('0, 0', '5, 5 + 1e-6', '5, 5 - 1e-6', '0, 0, 1', '5, 6, 1', '5, 10, 10').map({ $_ => True }), |('5, 6', '5, 5 + 1e-6, 1e-10', '5, 5 - 1e-6, 1e-10').map({ $_ => False }),
+    |('0, 0, :rel-tol<.9>', '1e1, 1e2, :rel-tol<.9>', '1e2, 1e3, :rel-tol<.9>', '1e3, 1e4, :rel-tol<.9>', '1e3, 1e6, :rel-tol<.999>').map({ $_ => True }), '1e3, 1e6, :rel-tol<.9>' => False,
+    |('0, 0, :abs-tol<9>', '1e0, 1e1, :abs-tol<9>', '1e2, 1e3, :abs-tol<900>', '1e3, 1e5, :abs-tol<99e3>', '1, 1.5, :abs-tol<1>').map({ $_ => True }), |('1e3, 1e6, :abs-tol<10>', '1, 1.5, :abs-tol<.4>').map({ $_ => False }),
+    |('0, 0, :abs-tol<9>, :rel-tol<.9>', '1e0, 1e1, :abs-tol<9>, :rel-tol<.9>', '1e2, 1e3, :abs-tol<900>, :rel-tol<.9>', '1e3, 1e5, :abs-tol<99e3>, :rel-tol<.99>', '1, 1.5, :abs-tol<1>, :rel-tol<.4>').map({ $_ => True }),
+    |('1, 10, :abs-tol<5>, :rel-tol<.9>', '1, 10, :abs-tol<90>, :rel-tol<.5>', '1, 10, :abs-tol<5>, :rel-tol<.5>').map({ $_ => False }),
+    |('1, 2', '2, 1', '-1, -2', '-2, -1').map({ "$_, :abs-tol<1>" => True }), |('1, 2 + 1e-10', '2 + 1e-10, 1', '-1, -2 - 1e-10', '-2 - 1e-10, -1').map({ "$_, :abs-tol<1>" => False }),
+    |('1, 10', '10, 1', '-1, -10').map({ "$_, :rel-tol<.9>" => True }), |('1, 10 + 1e-10', '10 + 1e-10, 1', '-1, -10 - 1e-10', '-10 - 1e-10, -1').map({ "$_, :rel-tol<.9>" => False }) -> $c { case 'is-approx', "is-approx {$c.key}", $c.value; case 'is-approx', "is-approx {$c.key}, 'test desc'", $c.value }
+for ('ok', '2 + 2 == 4', True), ('ok', '2 + 2 == 5', False), ('ok', "'0' == '0'", True), ('is', '2 + 2, 4', True), ('is', '2 + 2, 5', False), ('isnt', '2 + 2, 5', True), ('isnt', '2 + 2, 4', False), ('is-deeply', '[ 1..4 ], [ 1..4 ]', True),
+    ('is-deeply', "\{ a => 'b', c => 'd', nums => ['1'..'6'] }, \{ nums => ['1'..'6'], <a b c d> }", True), ('is-deeply', "hash(|('a' .. 'z')), hash(('a' .. 'z').reverse.map(-> \$a, \$b \{ |(\$b, \$a) }))", True), ('is-deeply', "\{ b => 2 }, \{ a => Str, b => 2 }", False), ('is-deeply', "\{ a => Str, b => 2 }, \{ a => Str, b => 2 }", True),
+    ('isa-ok', "[1, 2, 3], 'List'", True), ('isa-ok', "[1, 2, 3], 'Hash'", False), ('isa-ok', '[1, 2, 3], Hash', False), ('isa-ok', "\{ 'one' => 1 }, 'Hash'", True), ('isa-ok', "(my class FooA \{ }).new, 'FooA'", True),
+    ('like', '"Hello World", rx/\s/', True), ('like', '"HelloWorld", rx/\s/', False), ('unlike', '"HelloWorld", rx/\s/', True), ('unlike', '"Hello World", rx/\s/', False), ('like', "class \{ method Str \{ 'foo' } }, /foo/", True), ('unlike', "class \{ method Str \{ 'foo' } }, /bar/", True), ('like', '42, /42/', True), ('unlike', '42, /43/', True),
+    ('cmp-ok', "'test', sub (\$a, \$b) \{ ?(\$a gt \$b) }, 'me'", True), ('cmp-ok', "'test', sub (\$a, \$b) \{ ?(\$a gt \$b) }, 'you'", False),
+    ('dies-ok', '-> { die "Testing dies-ok" }', True), ('dies-ok', '-> { "Testing dies-ok" }', False), ('lives-ok', '-> { "test" }', True), ('lives-ok', '-> { die "test" }', False) -> ($f, $c, $ok) { case $f, "$f $c, 'a description'", $ok; case $f, $f ~ "($c)", $ok }
+case 'pass', "pass('This test passed')", True; case 'flunk', "flunk('This test failed')", False; case 'flunk', "use-ok('Non::Existent::Package')", False;
+
 my $dir = $*TMPDIR.add("laws-test-$*PID"); $dir.mkdir;
 sub program(Str $text) {
     my $f = $dir.add('program.raku'); $f.spurt($text);
@@ -82,6 +98,7 @@ law 'in the order of the calls',                   [1], -> $ { alike(@reported.m
 # Calls that the generated cases above do not have: one program, and for each call whether it passes.
 my $types = 'my class Foo { has $.s; method Str { $!s }; method raku { "meowbar" }; method gist { "meowbar" } }; my enum A <a b c>; my subset Even of Int where * %% 2; my role R { }; my role G[::T] { };';
 my $fail = 'sub { fail }()'; my $typed = 'sub { fail X::Syntax::Reserved.new: :instead<foo>, :pos<bar> }()';
+my $typed2 = 'sub { fail X::Syntax::Reserved.new: :instead, :pos<bar> }()';
 my @more =
     # the metaclass of a type
     |(('Any', 'ClassHOW'), ('Foo', 'ClassHOW'), ('Str', 'ClassHOW'), ('Numeric', 'ParametricRoleGroupHOW'), ('R', 'ParametricRoleGroupHOW'), ('A', 'EnumHOW'), ('Bool', 'EnumHOW'), ('UInt', 'SubsetHOW'), ('Even', 'SubsetHOW')).map(-> ($t, $how) { |<ClassHOW ParametricRoleGroupHOW EnumHOW SubsetHOW>.map(-> $h { ('isa-ok of a metaclass', "isa-ok $t.HOW, Metamodel::$h", $h eq $how) }) }),
@@ -93,7 +110,11 @@ my @more =
     |(('(1, 2).Seq', '(1, 2).Seq', True), ('(1, 2).Seq', '(1, 3).Seq', False), ('().Seq', '().Seq', True), ('().Seq', '(1,).Seq', False), ('any(1, 2, 3)', 'none(4, 5, 6)', True), ('any(1, 2)', 'none(1, 2)', False), ('2', 'none(1, 2, 3)', False), ('2', 'any(1, 2, 3)', True), ('Seq', 'Seq', True), ('Seq', '42', False), ('42', 'Seq', False), ('Int', 'Int', True), ('Int', 'Str', False), ('Foo', 'Foo', True), ('Seq', 'List', False)).map(-> ($a, $b, $ok) { ('is-deeply of Seqs, junctions and type objects', "is-deeply $a, $b", $ok) }),
     # fails-like: a failure nobody has looked at, of the type, with the attributes
     |((("\{ $fail \}, Exception", True), ("\{ $fail \}, X::AdHoc", True), ("\{ $typed \}, X::Syntax::Reserved, :instead<foo>, :pos<bar>", True), ("\{ $typed \}, X::Syntax::Reserved, :instead<foo>", True), ("\{ $typed \}, X::Syntax::Reserved, :instead<other>", False), ("\{ $typed \}, X::Syntax::Reserved, :instead<foo>, :pos<other>", False), ("\{ $typed \}, X::Syntax::Reserved, instead => *.contains('oo')", True), ("\{ $typed \}, X::Method::NotFound", False),
-        ("\{ $fail.sink \}, Exception", False), ("\{ (my \$f := $fail).so; \$f \}, Exception", False), ("\{ $typed.sink \}, X::Syntax::Reserved, :instead<foo>, :pos<bar>", False), ('{ 42 }, Exception', False)).map(-> ($c, $ok) { |(('fails-like of a block', "fails-like $c", $ok), ('fails-like of a string', "fails-like " ~ $c.subst(/^ '{ ' (.*?) ' }, ' /, { 'Q[' ~ $0 ~ '], ' }), $ok)) }));
+        ("\{ $typed2 \}, X::Syntax::Reserved, instead => * === True", True),
+        ("\{ $fail.sink \}, Exception", False), ("\{ (my \$f := $fail).so; \$f \}, Exception", False), ("\{ $typed.sink \}, X::Syntax::Reserved, :instead<foo>, :pos<bar>", False), ('{ 42 }, Exception', False)).map(-> ($c, $ok) { |(('fails-like of a block', "fails-like $c", $ok), ('fails-like of a string', "fails-like " ~ $c.subst(/^ '{ ' (.*?) ' }, ' /, { 'Q[' ~ $0 ~ '], ' }), $ok)) })),
+    ('fails-like of a block', "fails-like \{ 42 }, 'non-Failure return'", False), ('fails-like of a string', "fails-like '42', 'non-Failure return'", False),
+    # a Bool is no matcher
+    |("\{ $typed2 }", "Q[$typed2]").map(-> $c { ('a Bool as a matcher of an attribute is an X::Match::Bool', "throws-like \{ fails-like $c, X::Syntax::Reserved, :instead }, X::Match::Bool, message => *.contains('instead')", True) });
 # What Test writes to the errors is thrown away, as above: nobody reads it, and a full pipe would stop the program.
 my ($more-out, $, $) = |program("BEGIN \$*ERR = class \{ method print(*@) \{ True }; method say(*@) \{ True }; method flush \{ True } }.new; use Test;\n$types\n" ~ @more.kv.map(-> $i, $c { "$c[1], 'case';\nsay qq[\\x[1]$i];\n" }).join);
 my %more-line; my %more-count; { my @seen; for $more-out.lines { if .starts-with("\x[1]") { %more-line{.substr(1)} = @seen.elems ?? @seen[*-1] !! 'nothing'; %more-count{.substr(1)} = +@seen; @seen = () } elsif $_ ~~ /^ ['not ']? 'ok ' / { @seen.push($_) } } }

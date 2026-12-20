@@ -80,7 +80,7 @@ law 'whenever takes a Promise',                (1 .. 12), -> $n {
     my @got;
     in-time { react { for ^$n -> $i { whenever start { $i * 3 } { @got.push: $_ } } } };
     alike @got.Bag, (^$n).map(* * 3).Bag };
-law 'only one whenever runs at a time',        (1 .. 5), -> $threads {
+law 'only one whenever runs at a time',        (1 .. 5, 5, 5, 8, 8).flat.list, -> $threads {
     my @s = Supplier::Preserving.new xx $threads;
     my $sum = 0;
     for @s -> $s { start { $s.emit($_) for 1 .. 100; $s.done } }

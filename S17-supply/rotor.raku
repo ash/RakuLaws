@@ -16,7 +16,7 @@ law 'every batch but the last is full',        pairs-of(@lists, 1 .. 5), -> @a, 
     my @sizes = emitted(Supply.from-list(@a).batch(:elems($n))).map(*.elems);
     alike @sizes, [|($n xx @a div $n), |(@a % $n || Empty)] };
 law 'rotor is the list rotor',                 pairs-of(@lists, @shapes), -> @a, $how { gives @a, *.rotor(|$how), @a.rotor(|$how), :as(&as-list) };
-law 'rotor(:partial) is the list rotor(:partial)', pairs-of(@lists, @shapes), -> @a, $how {
+law 'rotor(:partial) is the list rotor(:partial)', (([1], \(3 => -2)), |pairs-of(@lists, @shapes)), -> @a, $how {
     gives @a, *.rotor(|$how, :partial), @a.rotor(|$how, :partial), :as(&as-list) };
 law 'rotor(:!partial) is rotor',               pairs-of(@lists, @shapes), -> @a, $how { gives @a, *.rotor(|$how, :!partial), @a.rotor(|$how), :as(&as-list) };
 law 'rotor(n, :partial) is batch(n)',          pairs-of(@lists, 1 .. 5), -> @a, $n {

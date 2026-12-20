@@ -1,0 +1,48 @@
+S12-coercion/coercion-methods.t
+  55,58,61: S12-coercion/more.raku#1 S12-coercion/coercion.raku#12
+  64: S12-coercion/more.raku#2 S12-coercion/coercion.raku#16
+  65: S12-coercion/more.raku#2
+  67: S12-coercion/coercion.raku#13 S12-coercion/more.raku#3
+  73,75: S12-coercion/coercion.raku#22
+  81,84: S12-coercion/more.raku#3 S12-coercion/coercion.raku#14
+  86: S12-coercion/coercion.raku#13 S12-coercion/more.raku#3
+  101,102,103,105,106,107: S12-coercion/coercion.raku#23
+
+S12-coercion/coercion-return.t
+  11,12,13,14,15,16,19,20: S12-coercion/coercion.raku#18 S12-coercion/more.raku#16
+  26: S12-coercion/more.raku#7
+  43,45: S12-coercion/coercion.raku#24
+  46,47: S12-coercion/more.raku#4
+  51: S12-coercion/coercion.raku#24
+  65: S12-coercion/more.raku#5
+  66,67: S12-coercion/more.raku#4
+  70,75: S12-coercion/more.raku#5
+  87: S12-coercion/more.raku#6,#17
+  88,89: S12-coercion/more.raku#4
+  93,98: S12-coercion/more.raku#6,#17
+  114,119: S12-coercion/coercion.raku#24
+
+S12-coercion/coercion-types.t
+  12,16,17,18: S12-coercion/coercion.raku#1 S12-coercion/more.raku#8
+  34,37: S12-coercion/coercion.raku#25
+  49,50,51,52: S12-coercion/coercion.raku#1 S12-coercion/more.raku#8
+  55: S12-coercion/coercion.raku#25
+  62: S12-enums/enums.raku#7
+  64: S12-coercion/coercion.raku#11
+  70: S12-coercion/coercion.raku#26
+  72,73,82,90: S12-coercion/coercion.raku#4 S12-coercion/more.raku#15
+  97,98: S12-coercion/coercion.raku#7 S12-coercion/more.raku#15
+  114,115: S12-coercion/more.raku#18
+  116: S12-coercion/coercion.raku#27
+  119: S12-coercion/coercion.raku#10
+  124: S12-coercion/more.raku#13
+  131: S12-coercion/more.raku#10
+  141: S12-coercion/more.raku#11
+  146,149: S12-coercion/coercion.raku#28
+  158: S12-coercion/coercion.raku#6
+  166: S12-coercion/coercion.raku#8
+  171,174,177,180: S12-coercion/more.raku#9
+  193: S12-coercion/more.raku#12
+
+S12-coercion/parameterized.t
+  20,21,43,44,59,60: S12-coercion/coercion.raku#21 S12-coercion/more.raku#14

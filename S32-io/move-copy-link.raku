@@ -13,7 +13,7 @@ sub failed(\f, $type) { my $ok = f ~~ Failure && f.exception ~~ $type; $ok = Fal
 my @contents = (Blob.new, Blob.new(0), "some text\n".encode, 'é☃𝄞'.encode, Blob.new((^256).List), Blob.new((^5000).map(* % 251).List), |(^8).map({ Blob.new((^rnd(300)).map({ rnd(256) }).eager.List) })).List;
 # Each routine as a sub and a method, and whether the source is gone afterwards.
 my @ways = (('copy', &copy, False, X::IO::Copy), ('move', &move, True, X::IO::Move), ('rename', &rename, True, X::IO::Rename)).List;
-my @forms = (@ways X ('sub', 'method', 'sub of strings')).map(-> $p { my ($name, &f, $gone, $type) = $p[0].list; my &do = $p[1] eq 'sub' ?? &f !! $p[1] eq 'method' ?? -> $a, $b, *%o { $a."$name"($b, |%o) } !! -> $a, $b, *%o { f(~$a, ~$b, |%o) }; ("$p[1] $name", &do, $gone, $type) }).List;
+my @forms = (@ways X ('sub', 'method', 'sub of strings', 'method, to a string,')).map(-> $p { my ($name, &f, $gone, $type) = $p[0].list; my &do = $p[1] eq 'sub' ?? &f !! $p[1] eq 'method' ?? -> $a, $b, *%o { $a."$name"($b, |%o) } !! $p[1] eq 'method, to a string,' ?? -> $a, $b, *%o { (~$a).IO."$name"(~$b, |%o) } !! -> $a, $b, *%o { f(~$a, ~$b, |%o) }; ("$p[1] $name", &do, $gone, $type) }).List;
 
 law 'a copy has every byte and the source stays; after a move or a rename the source is gone', (@forms X @contents).map({ (.[0], .[1]) }).List, -> $f, $b { my ($, &do, $gone) = $f.list; my $from = made($b); my $to = fresh(); my \got = do($from, $to);
     ('True' => got === True, 'there' => $to.e && equal($to.s, $b.elems), 'bytes' => alike($to.slurp(:bin).list.List, $b.list.List), 'source' => $from.e === !$gone && ($gone || alike($from.slurp(:bin).list.List, $b.list.List))) };

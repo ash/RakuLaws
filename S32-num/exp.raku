@@ -28,4 +28,12 @@ law 'exp(z + w) is exp(z) * exp(w)',     pairs-of(complexes.grep(*.abs < 20), co
 table 'exp', (flat @x, 709, 710, -745, -746, 1e3, Inf, -Inf, NaN), -> $x { exp($x) }, :format(&rounded);
 table 'exp-base', pairs-of(@x.grep(*.abs < 8), (flat @bases, 0, 1, -2, Inf, NaN)), -> $x, $b { exp($x, $b) }, :format(&rounded);
 
+# The power series, so that the value rests on no other function.
+sub series($z) { my $sum = 0e0 + 0i; my $term = 1e0 + 0i; for 1 .. 90 -> $k { $sum += $term; $term *= $z / $k }; $sum }
+my $pi = 312689/99532;
+law 'exp(z) is its power series, for an Int, Rat, Num and Complex, as sub and method', (|(5, 5.0, 5e0, 0, 0.0, 0e0, -1, 1, -1.0, 2.5, 0.5, 4.605170185988091e0), |(1i, -1i).map(* * $pi), |(1 .. 20).map({ |(1i * (2.0 * $pi / $_), -1i * (2.0 * $pi / $_)) }), 1+2i, -2-1.5i).List, -> $z { my $want = series($z); my $w = $z ~~ Complex ?? $want !! $want.re;
+    ('sub' => near(exp($z), $w, :tol(1e-11)), 'method' => near($z.exp, $w, :tol(1e-11)), 'type' => exp($z).WHAT === ($z ~~ Complex ?? Complex !! Num)) };
+law 'exp(n, b) for a whole n is b that many times, or one over it, whatever type n comes in', ((-5 .. 8).list X (2, 3, 10, 1/2, 1.5e0)).map(*.List).List, -> $n, $b { my $p = 1; $p *= $b for ^$n.abs; $p = 1 / $p if $n < 0;
+    (|($n, $n.Rat, $n.Num, $n.FatRat).map({ .^name => near(.exp($b) / $p, 1) && near(exp($_, $b) / $p, 1) })) };
+
 done-laws;

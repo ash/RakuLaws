@@ -1,0 +1,619 @@
+S32-str/Collation.t
+  6: S32-str/points-numbers.raku#31
+  20: S32-str/collation.raku#17
+  28,29: S32-str/points-numbers.raku#31
+  30: S32-str/encode-tables.raku#22
+  31,33,35: S32-str/points-numbers.raku#31
+  36: S32-str/points-numbers.raku#33
+  42,48: S32-str/points-numbers.raku#32
+  49: S32-str/encode-tables.raku#23
+  55,57: S32-str/encode-tables.raku#19,#20
+  63: S32-str/points-numbers.raku#31
+
+S32-str/append.t
+  11,16,19,23,25,26,27: S32-str/points.raku#17
+
+S32-str/bool.t
+  4,5,6,7,8,9,11,12,13,14,15,16: S32-str/points.raku#18
+
+S32-str/capitalize.t
+  7,8,9,10,11,14,16,17,18,19,20: S32-str/points.raku#1
+  25: S32-str/case-mapping.raku#10
+  29,32: S32-str/points.raku#1
+  33: S32-str/case-mapping.raku#9
+  38: S32-str/cool-strings.raku#1,#2
+  45: S32-str/points.raku#6
+
+S32-str/chomp.t
+  22: S32-str/cool-strings.raku#3
+  24,26,32,34,36,42,44,50,56,57,60: S32-str/points.raku#11,#12
+  67: S32-str/cool-strings.raku#3
+  69,71,77,79,81,87,89,95,101,102,105: S32-str/points.raku#11,#12
+  112: S32-str/cool-strings.raku#3
+  115,117,124,126,128,135,137,143,149,151,154,164,167,170: S32-str/points.raku#11,#12
+
+S32-str/chop.t
+  12: S32-str/points.raku#13
+  13: S32-str/cool-strings.raku#3
+  14: S32-str/points.raku#13
+  15: S32-str/cool-strings.raku#3
+  16: S32-str/points.raku#13
+  17: S32-str/cool-strings.raku#3
+  18: S32-str/points.raku#13
+  19: S32-str/cool-strings.raku#3
+  20: S32-str/points.raku#13
+  21: S32-str/cool-strings.raku#3
+  23,24,25,26,27,28,29,30,31,32: S32-str/points.raku#13
+  35,36,37,38: S32-str/cool-strings.raku#1,#2
+  40,41,42: S32-str/points.raku#13
+  43: S32-str/cool-strings.raku#4
+  46,47,48,49: S32-str/cool-strings.raku#5
+  58: S32-str/cool-strings.raku#4
+
+S32-str/comb.t
+  8,9,10,12,13,15,18: S32-str/points.raku#19
+  19: S32-str/case-mapping.raku#9
+  26,27: S32-str/cool-strings.raku#10
+  28,29,30,31: S32-str/points.raku#20
+  34,36,41,43: S32-str/cool-strings.raku#10
+  47: S32-str/points.raku#20
+  49: S32-str/points.raku#19
+  51: S32-str/cool-strings.raku#6
+  55,62,63,64: S32-str/cool-strings.raku#10
+  69,70,71: S32-str/points.raku#24
+  72,73,74,75: S32-str/cool-strings.raku#12,#13
+  84,85,86: S32-str/points.raku#26
+  90: S32-str/points.raku#20
+  91: S32-str/cool-strings.raku#10
+  92: S32-str/points.raku#20
+  93: S32-str/cool-strings.raku#10
+  98,99,100,101,102,103: S32-str/points.raku#21
+  104: S32-str/points.raku#20
+  105,106: S32-str/cool-strings.raku#9,#10,#11
+  118,119,120,121,122,123: S32-str/points.raku#22,#23
+  124,125: S32-str/cool-strings.raku#9
+  137: S32-str/cool-strings.raku#12,#13
+  150,151,152,153,154,155: S32-str/points.raku#22,#23
+  156,157: S32-str/cool-strings.raku#9
+  162: S32-str/points.raku#20,#25
+  166: S32-str/points.raku#23
+  193: S32-str/cool-strings.raku#9
+  198: S32-str/points.raku#20,#25
+  205,206,207,208,210,212,214,216: S32-str/cool-strings.raku#6
+  222: S32-str/points.raku#23
+  223: S32-str/cool-strings.raku#9
+
+S32-str/contains.t
+  5: S32-str/points-find.raku#10
+  8,10: S32-str/search.raku#1,#2
+  48,89: S32-str/search.raku#7,#8,#9
+
+S32-str/encode.t
+  7,8: S32-str/encode-tables.raku#10
+  9,10,11,12: S32-str/points-numbers.raku#13
+  15,21: S32-str/points-numbers.raku#14
+  24,25,26,28: S32-str/points-numbers.raku#13
+  33,35,38,41: S32-str/points-numbers.raku#17,#18
+  43,44: S32-str/points-numbers.raku#13
+  50: S02-types/more-types.raku#10
+  53,56,57,58,59,61: S32-str/points-numbers.raku#13
+  63,64: S32-str/points-numbers.raku#16
+  66: S32-str/points-numbers.raku#13
+  72,73,74,75,76: S32-str/points-numbers.raku#15
+  80,81: S32-str/encode-tables.raku#11
+  94: S32-str/points-numbers.raku#17,#18
+  96,98: S32-str/encode-tables.raku#6
+  100: S32-str/points-numbers.raku#18
+  108: S32-str/encode-tables.raku#12
+  113: S32-str/points-numbers.raku#21
+  114,115: S32-str/encode-tables.raku#13
+
+S32-str/ends-with.t
+  7: S32-str/points-find.raku#10
+  40,75: S32-str/search.raku#7,#8,#9
+
+S32-str/fc.t
+  6: S32-str/points.raku#4
+  7,10,11,12,13,17,18,21,22,26,27: S32-str/case-mapping.raku#1,#2,#3,#4,#5
+
+S32-str/flip.t
+  8,11,12,16,17: S32-str/points.raku#15
+  18: S32-str/case-mapping.raku#10
+  21,25,28,29: S32-str/points.raku#15
+  33: S32-str/points.raku#16
+  34: S32-str/cool-strings.raku#1,#2
+  38: S32-str/case-mapping.raku#10
+
+S32-str/format.t
+  11,12,13: S32-str/six-e.raku#1
+  14,15: S32-str/six-e.raku#2
+  17: S32-str/six-e.raku#5
+  18: S32-str/six-e.raku#4
+  19: S32-str/six-e.raku#5
+  21: S32-str/six-e.raku#13
+  22: S32-str/six-e.raku#14,#13
+  29,30,31: S32-str/six-e.raku#1
+  32,33: S32-str/six-e.raku#2
+  35: S32-str/six-e.raku#5
+  36: S32-str/six-e.raku#4
+  37: S32-str/six-e.raku#5
+  40,41,42: S32-str/six-e.raku#1
+  43,44: S32-str/six-e.raku#2
+  46: S32-str/six-e.raku#5
+  47: S32-str/six-e.raku#4
+  48: S32-str/six-e.raku#5
+  50,51,52: S32-str/six-e.raku#7
+  59: S32-str/six-e.raku#16
+  64,70: S32-str/six-e.raku#17
+  76,78: S32-str/six-e.raku#18
+  84,86: S32-str/six-e.raku#9
+  88: S32-str/six-e.raku#15
+
+S32-str/gb18030-encode-decode.t
+  9: S32-str/points-numbers.raku#26,#27
+  16: S32-str/encode-tables.raku#3
+  18,20: S32-str/encode-tables.raku#7
+
+S32-str/gb2312-encode-decode.t
+  9: S32-str/points-numbers.raku#26,#27
+  16: S32-str/encode-tables.raku#1,#2,#3
+  18,20: S32-str/points-numbers.raku#19
+
+S32-str/indent.t
+  16: S32-str/points.raku#36
+  22,32,38,44,53,57,61: S32-str/indent.raku#1,#2,#5,#8
+  69,70: S32-str/points.raku#37
+  74: S32-str/indent.raku#7
+  76,80: S32-str/points.raku#36
+  84: S32-str/indent.raku#6
+  91,95,99,102,106,110,114,118,122: S32-str/indent.raku#1,#2,#5,#8
+  128: S32-str/indent.raku#7
+  132: S32-str/points.raku#36
+  136: S32-str/indent.raku#9
+  140: S32-str/indent.raku#1,#2,#5,#8
+  145: S32-str/points.raku#35
+  148: S32-str/points.raku#38
+  162,168,173,178,185: S32-str/indent.raku#1,#2,#5,#8
+
+S32-str/index.t
+  8,9,13,14,15,16,18,19,20,21,22,26,27,28,29,30,34,35,36,37,38,39,43,46,47,51: S32-str/points-find.raku#1,#6,#7
+  55,56,57,58,59,60: S32-str/search.raku#5
+  65,68,69: S32-str/points-find.raku#1,#6,#7
+  73,74,75,76: S32-str/search.raku#10
+  79,82,83: S32-str/points-find.raku#1,#6,#7
+  87: S32-str/points-find.raku#9
+  94,97,102,105: S32-str/search.raku#1,#2
+  111: S32-str/points-find.raku#10
+  113: S32-str/points-find.raku#9
+  115: S32-str/search.raku#1,#2
+  148,150,186,188: S32-str/search.raku#7,#8,#9
+
+S32-str/indices.t
+  8,9,10,11,12,13,15,16,17,18,19,20,22,23,24,25,26,27: S32-str/points-find.raku#4
+  29,30: S32-str/points-find.raku#7
+  32,33,34,35: S32-str/points-find.raku#4
+  37,38,39,40,41,42: S32-str/search.raku#6
+  44: S32-str/points-find.raku#10
+  49,56,59,64,67: S32-str/search.raku#1,#2
+  73: S32-str/points-find.raku#9
+  75: S32-str/search.raku#1,#2
+  108,110,145,147: S32-str/search.raku#7,#8,#9
+
+S32-str/lc.t
+  7,8,9: S32-str/points.raku#3
+  10,11,12: S32-str/case-mapping.raku#1,#2,#3,#4,#5
+  13: S32-str/cool-strings.raku#1,#2
+  18: S32-str/case-mapping.raku#10
+  23,24,25: S32-str/points.raku#3
+  28: S32-str/case-mapping.raku#1,#2,#3,#4,#5
+  34,35,36,37,38,39: S32-str/case-mapping.raku#6
+  44: S32-str/case-mapping.raku#5
+
+S32-str/length.t
+  17: S32-str/chars.raku#22
+  48,49: S32-str/cool-strings.raku#14,#15
+  55: S32-str/cool-strings.raku#16
+  58: S32-str/cool-strings.raku#17
+
+S32-str/lines.t
+  7,9: S32-str/points.raku#30
+  11: S32-str/cool-strings.raku#8
+  13,15,18,20: S32-str/points.raku#30
+  22: S32-str/cool-strings.raku#8
+  24,26,29,31: S32-str/points.raku#30
+  33: S32-str/cool-strings.raku#8
+  35,37: S32-str/points.raku#30
+  40,42,44,46,48: S32-str/cool-strings.raku#8
+  51: S32-str/points.raku#30
+  52: S32-str/cool-strings.raku#8
+  55: S32-str/points.raku#32
+  68: S32-str/points.raku#31
+  72: S32-str/points.raku#30
+  76: S32-str/cool-strings.raku#8
+  78: S32-str/points.raku#30
+
+S32-str/numeric.t
+  18,20,21,22,23,24,25,26,27,28: S32-str/points-numbers.raku#1,#2
+  29,30,31,32,33,34: S32-str/points-numbers.raku#3
+  37: S32-str/points-numbers.raku#1,#2
+  38,39,40,42: S32-str/numeric-strings.raku#1
+  43,44: S32-str/points-numbers.raku#3
+  45: S32-str/points-numbers.raku#1,#2
+  46,47: S32-str/numeric-strings.raku#1
+  48: S32-str/points-numbers.raku#3
+  49: S32-str/points-numbers.raku#1,#2
+  50: S32-str/numeric-strings.raku#1
+  51: S32-str/numeric-strings.raku#3
+  52,53,54,55: S32-str/points-numbers.raku#1,#2
+  56,57: S32-str/numeric-strings.raku#3
+  60: S32-str/points-numbers.raku#1,#2
+  61,62,63: S32-str/numeric-strings.raku#4
+  64: S32-str/points-numbers.raku#1,#2
+  65,66,67,68,69,70: S32-str/numeric-strings.raku#6
+  73: S32-str/points-numbers.raku#3
+  74,75: S32-str/points-numbers.raku#1,#2
+  76,77: S32-str/numeric-strings.raku#7,#12
+  78: S32-str/points-numbers.raku#1,#2
+  79: S32-str/numeric-strings.raku#7,#12
+  80: S32-str/points-numbers.raku#1,#2
+  82,83,84,85,86: no law: [unsettled] val() takes these five on both engines and gives a RatStr, where the test wants them refused; Roast itself is unsure what it should accept
+  89,90: S32-str/numeric-strings.raku#5
+  93,94,95,96,97,98,99,100,101,102,103,104: S32-str/numeric-strings.raku#6
+  107,108: S32-str/points-numbers.raku#1,#2
+  109,110,111,112,113: S32-str/numeric-strings.raku#8
+  114: S32-str/points-numbers.raku#1,#2
+  115,116: S32-str/numeric-strings.raku#8
+  117: S32-str/points-numbers.raku#1,#2
+  118: S32-str/numeric-strings.raku#8
+  119: S32-str/points-numbers.raku#1,#2
+  120,121: S32-str/numeric-strings.raku#8
+  122: S32-str/points-numbers.raku#1,#2
+  123,124,125: S32-str/numeric-strings.raku#8
+  126: S32-str/points-numbers.raku#1,#2
+  127,128,129: S32-str/numeric-strings.raku#8
+  130: S32-str/points-numbers.raku#3
+  131: S32-str/numeric-strings.raku#9
+  135,136,137,138,141,142: S32-str/points-numbers.raku#1,#2
+  143,144,145,146,147,148: S32-str/numeric-strings.raku#10
+  149,150,153: S32-str/numeric-strings.raku#9
+  159: S32-str/points-numbers.raku#1,#2
+  163,169,170,171,175: S32-str/numeric-strings.raku#16
+  180: S32-str/points-numbers.raku#1,#2
+  181,184,185,186,192,193,199,200,201,206,207,208: S32-str/numeric-strings.raku#7,#8,#10,#11
+
+S32-str/ords.t
+  8,9,10,12: S32-str/points.raku#33
+  14,15: S32-str/cool-strings.raku#1,#2
+  17,18: S32-str/cool-strings.raku#17
+  29,30,34,35: S32-str/points.raku#33,#34
+
+S32-str/parse-base.t
+  17: S32-str/points-numbers.raku#4
+  18: S32-str/points-numbers.raku#5
+  20: S32-str/points-numbers.raku#4
+  23: S32-str/numeric-strings.raku#18
+  26,27,29,31: S32-str/points-numbers.raku#4
+  32: S32-str/numeric-strings.raku#17
+  33: S32-str/points-numbers.raku#4
+  34: S32-str/numeric-strings.raku#17
+  36: S32-str/points-numbers.raku#4
+  39: S32-str/numeric-strings.raku#19
+  43,47: S32-str/points-numbers.raku#6
+  51,55: S32-str/numeric-strings.raku#20
+  59: S32-str/points-numbers.raku#7
+  63,67,71: S32-str/numeric-strings.raku#20
+
+S32-str/pos.t
+  9,11: S32-str/points-find.raku#24
+
+S32-str/rindex.t
+  8,9: S32-str/search.raku#3
+  13,14,15,16,18,19,20,21,22,26,27,28,29,30,34,35,36,37,38: S32-str/points-find.raku#2,#6,#7,#8
+  39: S32-str/search.raku#4
+  43,44,45,46,49,50: S32-str/points-find.raku#2,#6,#7,#8
+  54,55,56,57,58,59,60: S32-str/search.raku#5
+  64,65,67,68,71,74,77: S32-str/points-find.raku#2,#6,#7,#8
+  80,81: S32-str/points-find.raku#9
+  86,87,90,93: S32-str/search.raku#1,#2
+  99: S32-str/points-find.raku#10
+  103,104: S32-str/search.raku#5
+
+S32-str/samecase.t
+  14,17,18,23,24: S32-str/points.raku#7,#8
+  25: S32-str/case-mapping.raku#7
+  26,29: S32-str/points.raku#7,#8
+
+S32-str/samemark.t
+  8,9,11,12,14: S32-str/points.raku#9,#10
+  15: S32-str/case-mapping.raku#8
+  17: S32-str/points.raku#9,#10
+  18: S32-str/case-mapping.raku#8
+  23: S32-str/points.raku#9,#10
+
+S32-str/shiftjis-encode-decode.t
+  9: S32-str/points-numbers.raku#26,#27
+  13: S32-str/points-numbers.raku#20
+  14: S32-str/encode-tables.raku#8
+  15,16: S32-str/points-numbers.raku#19
+  17: S32-str/encode-tables.raku#4
+  18: S32-str/encode-tables.raku#9
+  28,30: S32-str/encode-tables.raku#8
+
+S32-str/space-chars.t
+  56: S32-str/trim.raku#39
+  67,75: S32-str/trim.raku#40
+  80: S32-str/trim.raku#39
+
+S32-str/split-simple.t
+  23,24: S32-str/split-adverbs.raku#2,#10
+  25: S32-str/split-adverbs.raku#9
+  27,28: S32-str/split-adverbs.raku#2,#10
+  29: S32-str/split-adverbs.raku#9
+  32: S32-str/points-find.raku#19,#20
+  33: S32-str/split-adverbs.raku#9
+  36,37,38: S32-str/points-find.raku#19,#20
+  42,43,45: S32-str/split-adverbs.raku#2
+  46: S32-str/split-adverbs.raku#9
+  48,53: S32-str/split-adverbs.raku#2
+  60,66: S32-str/split-adverbs.raku#6
+  79: S32-str/split-adverbs.raku#5
+  84: S32-str/points-find.raku#19,#20
+  85: S32-str/split-adverbs.raku#6
+  92,93,94,101,102: S32-str/split-adverbs.raku#8
+  109,110: S32-str/points-find.raku#19,#20
+  117,118,119: S32-str/split-adverbs.raku#12
+
+S32-str/split.t
+  98,101,103,106,108,111,113,116,118,121,123,126: S32-str/split-adverbs.raku#1,#2,#3
+  130,155,180,205,230,255,280,305,330,333,334,335,338,363: S32-str/split-adverbs.raku#1,#2,#3,#5,#6
+  389,390,391,392: S32-str/points-find.raku#21
+  397,398,399,400,401: S32-str/split-adverbs.raku#8
+  406,433,459: S32-str/split-adverbs.raku#1,#2,#3,#5,#6
+  484: S32-str/points-find.raku#23,#19
+  487: S32-str/points-find.raku#19
+  493: no law: [old-form] <null> is no rule on Rakudo; Raku++ has one and gives empty parts at both ends, which the test does not want, and the documentation has no such rule
+  498: S32-str/points-find.raku#22
+  505: S32-str/split-adverbs.raku#3,#4
+  512: S32-str/points-find.raku#23,#19
+  523,524,525,526,527,528,529,530,531,532: S32-str/split-adverbs.raku#9
+  533: S32-str/split-adverbs.raku#11
+  537: S32-str/points-find.raku#19
+  543: S32-str/split-adverbs.raku#7
+  551,552,553: S32-str/split-adverbs.raku#2,#10
+
+S32-str/sprintf-a.t
+  159,161: S32-str/sprintf-flags.raku#20,#26
+
+S32-str/sprintf-b.t
+  293,295: S32-str/sprintf-flags.raku#6,#7,#27
+
+S32-str/sprintf-c.t
+  72: S32-str/sprintf-flags.raku#4
+
+S32-str/sprintf-d.t
+  242: S32-str/sprintf-flags.raku#1,#21
+
+S32-str/sprintf-e.t
+  218,220: S32-str/sprintf-flags.raku#11
+
+S32-str/sprintf-f.t
+  218,220: S32-str/sprintf-flags.raku#10
+
+S32-str/sprintf-o.t
+  292: S32-str/sprintf-flags.raku#6,#7,#27
+
+S32-str/sprintf-s.t
+  126: S32-str/sprintf-flags.raku#3
+
+S32-str/sprintf-u.t
+  89: S32-str/sprintf-flags.raku#2
+
+S32-str/sprintf-x.t
+  293,295: S32-str/sprintf-flags.raku#6,#7,#27
+
+S32-str/sprintf.t
+  10,11,12,13,14,15,17,19,20,21,22,23,24,26,28,29,30,32,33,34,35,36: S32-str/points-numbers.raku#10
+  37: S32-str/sprintf-flags.raku#1
+  38,39: S32-str/points-numbers.raku#10
+  40,41: S32-str/sprintf-flags.raku#1
+  43: S32-str/points-numbers.raku#10
+  44,45,46: S32-str/sprintf-flags.raku#2,#8
+  48,49,50: S32-str/points-numbers.raku#10
+  51: S32-str/sprintf-flags.raku#8
+  53,54,55,56: S32-str/points-numbers.raku#10
+  57: S32-str/sprintf-flags.raku#8
+  59: S32-str/points-numbers.raku#10
+  60: S32-str/sprintf-flags.raku#8
+  62,65,68,71,74,77,80,83,86: S32-str/points-numbers.raku#10
+  89: S32-str/sprintf-flags.raku#9
+  93,96,99,102,105,108,111,114,117,120,123,126: S32-str/sprintf-flags.raku#8
+  130: S32-str/points-numbers.raku#10
+  131: S32-str/sprintf-flags.raku#10,#11,#12,#16,#25
+  132: S32-str/sprintf-flags.raku#12,#23,#24
+  133: S32-str/sprintf-flags.raku#10,#11,#12,#16,#25
+  135: S32-str/sprintf-flags.raku#11
+  136: S32-str/sprintf-flags.raku#10,#11,#12,#16,#25
+  137: S32-str/sprintf-flags.raku#12,#23,#24
+  138: S32-str/sprintf-flags.raku#10,#11,#12,#16,#25
+  139: S32-str/sprintf-flags.raku#12,#23,#24
+  140: S32-str/sprintf-flags.raku#10,#11,#12,#16,#25
+  142: S32-str/points-numbers.raku#10
+  143: S32-str/sprintf-flags.raku#10,#11,#12,#16,#25
+  144: S32-str/sprintf-flags.raku#12,#23,#24
+  145: S32-str/sprintf-flags.raku#10,#11,#12,#16,#25
+  147: S32-str/sprintf-flags.raku#11
+  148: S32-str/sprintf-flags.raku#10,#11,#12,#16,#25
+  149: S32-str/sprintf-flags.raku#12,#23,#24
+  150: S32-str/sprintf-flags.raku#10,#11,#12,#16,#25
+  151: S32-str/sprintf-flags.raku#12,#23,#24
+  152: S32-str/sprintf-flags.raku#10,#11,#12,#16,#25
+  154: S32-str/points-numbers.raku#10
+  155: S32-str/sprintf-flags.raku#10,#11,#12,#16,#25
+  156: S32-str/sprintf-flags.raku#12,#23,#24
+  157: S32-str/sprintf-flags.raku#10,#11,#12,#16,#25
+  159: S32-str/sprintf-flags.raku#11
+  160: S32-str/sprintf-flags.raku#10,#11,#12,#16,#25
+  161: S32-str/sprintf-flags.raku#12,#23,#24
+  162: S32-str/sprintf-flags.raku#10,#11,#12,#16,#25
+  163: S32-str/sprintf-flags.raku#12,#23,#24
+  164: S32-str/sprintf-flags.raku#10,#11,#12,#16,#25
+  166,167,168,169,171,172,173,174,175,176,178,179,180,181,183,184,185,186,187,188: S32-str/sprintf-flags.raku#10,#11,#12
+  190,191,192,193,194,195: S32-str/sprintf-flags.raku#14
+  197,198: S32-str/sprintf-flags.raku#13
+  199: S32-str/points-numbers.raku#10
+  200,201: S32-str/sprintf-flags.raku#13
+  204,205: S32-str/sprintf-flags.raku#18
+  207,208,209,210: S32-str/sprintf-flags.raku#17
+  212,215,219,224,227: S32-str/points-numbers.raku#10
+  233,234,235,237,238,239,240,241,242,243,244,245,246: S32-str/sprintf-flags.raku#16
+  251,259,267: S32-str/sprintf-flags.raku#19
+  285,286,287,288: S32-str/points-numbers.raku#10
+  293: S32-str/sprintf-flags.raku#15
+  299: S32-str/sprintf-flags.raku#18
+  305,312: S32-str/points-numbers.raku#10
+  313,314,315,316,318,319,320,321,322: S32-str/sprintf-flags.raku#1
+  327: S32-str/sprintf-flags.raku#6
+  338,339,340,341,342,343,345,346,347,348,349,350,352,353,354,355,356,357: S32-str/points-numbers.raku#11,#12
+  361: S32-str/points-numbers.raku#10
+  367: S32-str/points-numbers.raku#11,#12
+
+S32-str/starts-with.t
+  7: S32-str/points-find.raku#10
+  40,75: S32-str/search.raku#7,#8,#9
+
+S32-str/substr-eq.t
+  7: S32-str/points-find.raku#10
+  10: S32-str/points-find.raku#9
+  12: S32-str/search.raku#1,#2
+  45,82: S32-str/search.raku#7,#8,#9
+
+S32-str/substr-rw.t
+  9,13,16: S32-str/points-find.raku#15
+  17: S32-str/cool-strings.raku#24
+  20,22: S32-str/points-find.raku#15
+  23: S32-str/cool-strings.raku#25
+  32,39,42,45: S32-str/points-find.raku#15
+  46: S32-str/cool-strings.raku#24
+  49,51: S32-str/points-find.raku#15
+  52: S32-str/cool-strings.raku#25
+  59: S32-str/points-find.raku#15
+  63: S32-str/points-find.raku#16
+  64,67: S32-str/points-find.raku#15
+  68: S32-str/cool-strings.raku#24
+  71,73: S32-str/points-find.raku#15
+  74: S32-str/cool-strings.raku#25
+  83,90,93,96: S32-str/points-find.raku#15
+  97: S32-str/cool-strings.raku#24
+  100,102: S32-str/points-find.raku#15
+  103: S32-str/cool-strings.raku#25
+  109: S32-str/points-find.raku#15
+  116,119,122: S32-str/points-find.raku#16,#17
+  125,128: S32-str/cool-strings.raku#23
+  136: S32-str/points-find.raku#15
+  144: S32-str/points-find.raku#16,#17
+  151: S32-str/points-find.raku#15
+  158,161,164,167: S32-str/cool-strings.raku#23
+  174: S32-str/points-find.raku#18
+  181: S32-str/points-find.raku#16,#17
+
+S32-str/substr.t
+  12,13,14,15: S32-str/points-find.raku#11,#12
+  16: S32-str/cool-strings.raku#18
+  17,18,19: S32-str/points-find.raku#11,#12
+  20: S32-str/points-find.raku#13
+  21: S32-str/cool-strings.raku#22
+  23: S32-str/points-find.raku#11,#12
+  24,25,26: S32-str/cool-strings.raku#18
+  28,33,34,35,36,37,38,39,40,45,47,48,54,55,56,57,58,59,60,61,66,67,68,69,70,71,72,73,80,81: S32-str/points-find.raku#11,#12
+  83,84: S32-str/cool-strings.raku#19
+  86,87: S32-str/points-find.raku#11,#12
+  89,90,92,93: S32-str/cool-strings.raku#19
+  98: S32-str/points-find.raku#11,#12
+  102: S32-str/cool-strings.raku#18
+  108: S32-str/points-find.raku#14
+  116: S32-str/points-find.raku#13
+  117,118,119: S32-str/cool-strings.raku#22
+  128,129,130,131,132,133: S32-str/cool-strings.raku#21
+
+S32-str/tc.t
+  7: S32-str/case-mapping.raku#2
+  8: S32-str/points.raku#5
+  9,10,12,13: S32-str/case-mapping.raku#1,#2,#3,#4,#5
+  14,15: S32-str/case-mapping.raku#2
+  17: S32-str/case-mapping.raku#1,#2,#3,#4,#5
+
+S32-str/tclc.t
+  5,6: S32-str/case-mapping.raku#2
+  9,10: S32-str/case-mapping.raku#1,#2,#3,#4,#5
+  11: S32-str/case-mapping.raku#2
+  12: S32-str/case-mapping.raku#1,#2,#3,#4,#5
+
+S32-str/trim.t
+  19: S32-str/cool-strings.raku#3
+  21,24,28,32,33,34,35,41,43,51,57,58,61: S32-str/points.raku#14
+  71: S32-str/cool-strings.raku#3
+  73,76,80,81,82,83,89,91,99: S32-str/points.raku#14
+  109: S32-str/cool-strings.raku#3
+  111,114,118,119,120,121,127,129,137: S32-str/points.raku#14
+  141,142,148,149,150,152,153,154: S32-str/cool-strings.raku#1,#2
+
+S32-str/uc.t
+  7,8: S32-str/points.raku#2
+  10,11,12: S32-str/case-mapping.raku#1,#2,#3,#4,#5
+  14: S32-str/points.raku#2
+  19: S32-str/case-mapping.raku#10
+  24,25: S32-str/points.raku#2
+  30: S32-str/case-mapping.raku#3
+  33: S32-str/case-mapping.raku#1,#2,#3,#4,#5
+  36,37,38: S32-str/cool-strings.raku#1,#2
+  47: S32-str/points.raku#6
+  57,60,65: S32-str/case-mapping.raku#1,#2,#3,#4,#5
+
+S32-str/uniparse.t
+  18: S32-str/points-numbers.raku#8
+  20,21,24,25,28,29: S32-str/encode-tables.raku#18
+  31,33,35: S32-str/points-numbers.raku#9
+
+S32-str/utf8-c8.t
+  13,15,16,17,18,24: S32-str/points-numbers.raku#22,#23
+  26,27,28: S32-str/encode-tables.raku#14
+  29,35: S32-str/points-numbers.raku#22,#23
+  37,38,39: S32-str/encode-tables.raku#14
+  40: S32-str/points-numbers.raku#22,#23
+  47,49: S32-str/points-numbers.raku#25,#22
+  55: S32-str/points-numbers.raku#22,#23
+  57,58,59,60: S32-str/encode-tables.raku#14
+  61: S32-str/points-numbers.raku#22,#23
+  70,72,73,74,75,76: S32-str/points-numbers.raku#28,#29
+  92: S32-str/points-numbers.raku#30
+  99: no law: [platform] a file whose name is no UTF-8 cannot be made on macOS, where the file system refuses the name; Roast skips these five there
+  104: S32-str/encode-tables.raku#14
+  133: S32-str/points-numbers.raku#22,#24
+  140,152,165: S32-str/points-numbers.raku#28,#29
+  171: S32-str/points-numbers.raku#22,#13
+  177: S32-str/points-numbers.raku#28,#29
+  197,199,201,202: no law: [platform] a file whose name is no UTF-8 cannot be made on macOS, where the file system refuses the name; Roast skips these five there
+  212: S32-str/encode-tables.raku#17
+  221: S32-str/points-numbers.raku#22,#24
+  226,228,230: S32-str/encode-tables.raku#17
+  241,244,247,250,253,256,259,262,269,271,274,277: S32-str/encode-tables.raku#15,#16
+  283,284: S32-str/points-numbers.raku#22,#24
+  288: S32-str/points-numbers.raku#25,#22
+
+S32-str/val.t
+  9,11: S32-str/points-numbers.raku#2
+  238: S32-str/numeric-strings.raku#1,#4,#7,#8,#10,#12,#13,#14
+  245,247: S32-str/numeric-strings.raku#15
+
+S32-str/windows-1251-windows-1252-encode-decode.t
+  9,10: S32-str/encode-tables.raku#1,#2,#3
+
+S32-str/words.t
+  10,11,12,13,14,16,17,19,20,23: S32-str/points.raku#27,#28
+  24: S32-str/case-mapping.raku#9
+  30: S32-str/points.raku#27,#28
+  36: S32-str/points.raku#29
+  44: S32-str/points.raku#27,#28
+  49,52: S32-str/cool-strings.raku#7
+  61,62,63,64,65,67: S32-str/points.raku#27,#28
+  71,72,73,75: S32-str/cool-strings.raku#1,#2

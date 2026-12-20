@@ -1,0 +1,98 @@
+S12-enums/anonymous.t
+  9,10,11,12,13: S12-enums/enums.raku#27
+  16,17: S12-enums/enums.raku#25
+  22: S12-enums/enums.raku#40
+  25,26: S12-enums/cases.raku#2
+
+S12-enums/as-role.t
+  15,16,17: S12-enums/enums.raku#31
+  23,24,25,31,32,33: S12-enums/more.raku#6
+
+S12-enums/basic.t
+  13,14,15,16: S12-enums/more.raku#8
+  22: S12-enums/enums.raku#18
+  23: S12-enums/enums.raku#13
+  31,32,33: S12-enums/more.raku#11
+  39,45: S12-enums/more.raku#4
+  51,52: S12-enums/enums.raku#3
+  54,55: S12-enums/more.raku#8
+  57: S12-enums/more.raku#1
+  65: S12-enums/more.raku#8
+  66: S12-enums/enums.raku#3
+  67,73: S12-enums/more.raku#8
+  76,78: S12-enums/cases.raku#1
+  83,85,89: S12-enums/enums.raku#12
+  94,95: S12-enums/enums.raku#32
+  98,99,101,103: S12-enums/enums.raku#39
+  109: S12-enums/enums.raku#34
+  116,117: S12-enums/enums.raku#6
+  124: S12-enums/enums.raku#1
+  131,132: S12-enums/enums.raku#33
+  138: S12-enums/enums.raku#36
+  145: S12-enums/more.raku#9
+  146: S12-enums/enums.raku#25
+  154,155,156,160,161,162,166,167,168: S12-enums/enums.raku#1
+  198,199: S12-enums/enums.raku#14
+  200: S12-enums/enums.raku#35
+  202,203: S12-enums/enums.raku#14
+  204: S12-enums/enums.raku#35
+  208: S12-enums/enums.raku#36
+  212,214: S12-enums/enums.raku#37
+  220,221,222,223: S12-enums/cases.raku#1
+  229: S12-enums/enums.raku#37
+  244,245,246,247,248: S12-enums/more.raku#8
+  252: S12-enums/enums.raku#37
+  256: S12-enums/cases.raku#1
+  262: S12-enums/more.raku#8
+  269: S12-enums/cases.raku#3
+
+S12-enums/misc.t
+  7,10,13,16: S12-enums/enums.raku#34
+  22: S12-enums/more.raku#2
+  29: S12-enums/more.raku#1
+  39,40,41,42,43: S12-enums/enums.raku#32
+  45: S12-enums/more.raku#1
+  52,53: S12-enums/cases.raku#2
+  62: S12-enums/cases.raku#3
+  69,70: S12-enums/cases.raku#1
+  77: S12-enums/enums.raku#20
+  87,92,97,102,107,112: S12-enums/enums.raku#38
+  123: S12-enums/enums.raku#11
+  129: S12-enums/more.raku#3 S12-enums/enums.raku#9
+  138: S12-enums/cases.raku#3
+  144: S12-enums/cases.raku#1
+
+S12-enums/non-int.t
+  6,7: S12-enums/enums.raku#21
+  10: S12-enums/enums.raku#22
+  14: S12-enums/enums.raku#23
+  17: S12-enums/enums.raku#22
+  22: S12-enums/enums.raku#26
+
+S12-enums/pseudo-functional.t
+  9: S12-enums/enums.raku#7,#8
+  15,20,21: S12-enums/more.raku#5 S12-enums/enums.raku#28
+  22: S12-enums/enums.raku#42
+  23: S12-enums/more.raku#10
+  25,27: S12-enums/more.raku#5 S12-enums/enums.raku#28
+  28: S12-enums/more.raku#10
+  29,30: S12-enums/more.raku#5 S12-enums/enums.raku#28
+
+S12-enums/thorough.t
+  16,17,18: S12-enums/more.raku#1
+  39,41: S12-enums/one-engine.raku#1 S12-enums/enums.raku#30
+  42: S12-enums/enums.raku#28,#29 S12-enums/one-engine.raku#1
+  49,50: S12-enums/one-engine.raku#2
+  51: S12-enums/enums.raku#28,#29 S12-enums/one-engine.raku#1
+  57: S12-enums/one-engine.raku#3
+  60,61: S12-enums/enums.raku#43
+  62: S12-enums/enums.raku#28,#29 S12-enums/one-engine.raku#1
+  75,76: S12-enums/cases.raku#3
+  79,80: S02-names-vars/raku-roundtrip.raku#14
+  85,86: S12-enums/cases.raku#1
+  92: S12-enums/more.raku#2
+  98,99: S12-enums/enums.raku#7
+  104: S12-enums/cases.raku#3
+  110: S12-enums/more.raku#7
+  118,119: S12-enums/enums.raku#41
+  129,138: S12-enums/cases.raku#3

@@ -1,0 +1,25 @@
+S12-meta/classhow.t
+  14: S12-meta/more.raku#1
+  30,31,32: S12-meta/cases.raku#1
+  39: S12-meta/more.raku#3
+  53: S12-meta/classhow.raku#4
+  70: S12-meta/more.raku#2
+
+S12-meta/exporthow.t
+  9: S12-meta/cases.raku#2
+  15: S12-meta/cases.raku#1
+  24: S12-meta/one-engine.raku#1
+  29: S12-meta/cases.raku#1
+  31,34: S12-meta/cases.raku#2
+  41: S12-meta/cases.raku#1
+  50: S12-meta/one-engine.raku#2
+  54: S12-meta/cases.raku#1
+  56: S12-meta/cases.raku#2
+  61,77: S12-meta/cases.raku#1
+
+S12-meta/grammarhow.t
+  27: S12-meta/more.raku#4
+
+S12-meta/primitives.t
+  59,60,61,65,66,67,68,70,71,72,79,80,81,82,83,84,86,90: S12-meta/more.raku#5
+  103,104,106: S12-meta/more.raku#6

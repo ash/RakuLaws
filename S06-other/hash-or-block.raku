@@ -15,9 +15,16 @@ law 'braces hold a hash when they begin with a pair or a hash and mention no par
 law 'what composes a hash is what is between the braces', @lists, -> @l {
     my %h = @l.kv.map(-> $i, $v { "k$i" => $v });
     ('%h' => alike({ %h }, %h), 'with another pair' => equal({ %h, new => 1 }.elems, @l + 1), '%( )' => alike(%( %h ), %h), 'a later pair wins' => @l == 0 || equal({ %h, k0 => 'x' }.elems, +@l) && same-str({ %h, k0 => 'x' }<k0>, 'x')) };
-law 'hashes inside hashes keep their shape', pairs-of((1 .. 9).list, (1 .. 9).list, :n(30)), -> $a, $b {
+law 'hashes inside hashes keep their shape', pairs-of((1 .. 9).list, (1 .. 9).list, :n(81)), -> $a, $b {
     my $h = { x => { y => $a, z => [$b, $a] }, $a => { 1 => $b } };
-    equal($h<x><y>, $a) && equal($h<x><z>[0], $b) && equal($h{$a}<1>, $b) && equal(+$h, 2) };
+    equal($h<x><y>, $a) && equal($h<x><z>[0], $b) && equal($h{$a}<1>, $b) && equal(+$h, 2) && do {
+        my $keys-in-quotes = {
+            '1' => { '2' => $a, '4' => $b },
+        };
+        my $array-only = {
+            x => [$a, $b]
+        };
+        equal($keys-in-quotes<1><2>, $a) && equal($keys-in-quotes<1><4>, $b) && equal($array-only<x>[0], $a) && equal($array-only<x>[1], $b) } };
 law 'a block that makes pairs, given to map, makes a hash of a list', @lists, -> @l {
     my %square = @l.map({ $_ => $_ * $_ });
     my %index = @l.map({ (state $n)++ => $_ });

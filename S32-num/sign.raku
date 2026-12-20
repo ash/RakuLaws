@@ -2,7 +2,7 @@
 use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 
-my @reals = reals;
+my @reals = (|reals, 100, -100, 3/2, -3/2, 1.5e0, -1.5e0, 1.5e1, -1.5e1).List;
 
 law 'sign(x) is -1, 0 or 1 by comparison with zero', @reals, -> $x { $x.sign == ($x < 0 ?? -1 !! $x == 0 ?? 0 !! 1) };
 law 'sign(x) is an Int',                             @reals, -> $x { $x.sign ~~ Int };

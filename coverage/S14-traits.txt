@@ -1,0 +1,20 @@
+S14-traits/attributes.t
+  28,30,31,33: S14-traits/cases.raku#6
+  43: S14-traits/cases.raku#7
+  44,45,46: S14-traits/traits.raku#14
+
+S14-traits/package.t
+  20,21,25,26: S14-traits/traits.raku#15
+
+S14-traits/routines.t
+  27,28,29,30,35,36,37,38: S14-traits/traits.raku#1
+  49: S14-traits/traits.raku#2
+  51: S14-traits/cases.raku#1
+  62: S14-traits/cases.raku#2
+  79: S14-traits/cases.raku#5
+  90,91: S14-traits/traits.raku#4
+  112: S14-traits/cases.raku#3
+  125: S14-traits/cases.raku#4
+
+S14-traits/variables.t
+  25,26,33,34,35: S14-traits/cases.raku#8

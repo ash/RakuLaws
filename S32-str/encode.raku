@@ -90,7 +90,7 @@ law 'utf8-c8 keeps the ASCII around a bad byte', triples-of(@a.grep(*.chars), (0
     my $x = Blob.new(|$l.ords, $bad, |$r.ords).decode('utf8-c8');
     ('chars' => equal($x.chars, $l.chars + 1 + $r.chars), 'starts' => $x.starts-with($l), 'ends' => $x.ends-with($r),
      'back' => alike($x.encode('utf8-c8').list.List, (|$l.ords, $bad, |$r.ords))) };
-law 'utf8-c8 strings concatenate and still give their bytes', pairs-of(@bytes-items, @bytes-items), -> @x, @y {
+law 'utf8-c8 strings concatenate and still give their bytes', (|(([65, 204, 129], [110]),), |pairs-of(@bytes-items, @bytes-items)).List, -> @x, @y {
     my $s = Blob.new(@x).decode('utf8-c8') ~ 'Z' ~ Blob.new(@y).decode('utf8-c8');
     alike($s.encode('utf8-c8').list.List, (|@x, 90, |@y)) };
 law 'utf8-c8 round-trips what is not in NFC',  ("e\x[301]", "D\x[307]\x[323]", "\x[212B]", "a\x[308]", "\x[1E0A]\x[323]", "\x[FB01]", "o\x[323]\x[302]"), -> $x {

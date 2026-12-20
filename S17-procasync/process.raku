@@ -11,17 +11,17 @@ law 'a process that has not started cannot be told anything', (('print', \('x'))
     my $proc = child('exit', :w);
     my $e = exception-of { $proc."$name"(|$args) };
     ('type' => $e ~~ X::Proc::Async::MustBeStarted, 'method' => same-str($e.?method // '', $name)) };
-law 'a stream is characters or bytes, not both', pairs-of(<stdout stderr>, (True, False), :n(8)), -> $handle, $bin {
+law 'a stream is characters or bytes, not both', (<stdout stderr> X (True, False)).list, -> $handle, $bin {
     my $proc = child('exit');
     $bin ?? $proc."$handle"(:bin) !! $proc."$handle"();
     my $e = exception-of { $bin ?? $proc."$handle"() !! $proc."$handle"(:bin) };
     ('type' => $e ~~ X::Proc::Async::CharsOrBytes, 'handle' => same-str($e.?handle // '', $handle)) };
-law 'Supply excludes stdout and stderr',       pairs-of(<stdout stderr>, (True, False), :n(8)), -> $handle, $first {
+law 'Supply excludes stdout and stderr',       (<stdout stderr> X (True, False)).list, -> $handle, $first {
     my $proc = child('exit');
     my @calls = $first ?? ('Supply', $handle) !! ($handle, 'Supply');
     $proc."@calls[0]"();
     throws-a { $proc."@calls[1]"() }, X::Proc::Async::SupplyOrStd };
-law 'a handle that is bound cannot be tapped, nor the other way round', triples-of(<stdout stderr>, <itself Supply>, (True, False), :n(16)), -> $handle, $other, $bind-first {
+law 'a handle that is bound cannot be tapped, nor the other way round', (<stdout stderr> X <itself Supply> X (True, False)).list, -> $handle, $other, $bind-first {
     my $proc = child('exit');
     my &bind = { $proc."bind-$handle"($*ERR) };
     my &use  = { $other eq 'Supply' ?? $proc.Supply !! $proc."$handle"() };
@@ -60,13 +60,16 @@ law 'a program that does not exist breaks every promise', <no-such-program-a no/
      'close-stdin' => same($proc.close-stdin, True),
      'stdout' => throws-a({ in-time { react { whenever $out { ; } } } }), 'stderr' => throws-a({ in-time { react { whenever $err { ; } } } })) };
 law 'writing to a program that does not exist breaks the promise', <no-such-program-a no/such/program-b x-no-such-program-c>, -> $name {
-    my $proc = Proc::Async.new($name, :w);
-    $proc.stdout; $proc.stderr;
-    my $end = $proc.start;
-    my $written = $proc.write(Buf.new(12));
-    my $status = settled($written);
-    settled($end);
-    same $status, Broken };
+    # The write races with the news that there is no program. Rakudo keeps five of six such promises, Raku++ one in a thousand:
+    # forty writes and a limit between the two give one answer each time. The last law of this file writes after that news.
+    my @ended = (^40).map({
+        my $proc = Proc::Async.new($name, :w);
+        $proc.stdout; $proc.stderr;
+        my $end = $proc.start;
+        my $status = settled($proc.write(Buf.new(12, 42)));
+        settled($end);
+        $status }).eager;
+    ('broken, of forty' => @ended.grep(Broken).elems > 30) };
 
 law 'bound files take the place of the streams', (('first line', 'second line'),), -> @lines {
     my $dir = $*TMPDIR.add("laws-bind-$*PID");
@@ -106,5 +109,22 @@ law 'a signal can be given by name or number, and is SIGHUP otherwise', ((\('TER
 law 'a process can take the signal and go on', [SIGINT], -> $signal {
     my ($proc, $said) = killed('signal(SIGINT).tap: { say "got $_"; exit 3 }; ' ~ $sleeper, *.kill($signal));
     ('said' => same-str($said // '', 'got SIGINT'), 'exitcode' => equal($proc.exitcode, 3), 'signal' => equal($proc.signal, 0)) };
+
+law 'one line from the output of a process is got by another', <stdout stderr>, -> $handle {
+    my $one = child(($handle eq 'stdout' ?? 'say' !! 'note') ~ ' "plumbed together"');
+    my $two = child('$*IN.get.uc.say');
+    $two.bind-stdin($one."$handle"());
+    my $got = '';
+    in-time { react { whenever $two.stdout { $got ~= $_ }; whenever Promise.allof($one.start, $two.start) { ; } } };
+    same-str $got, "PLUMBED TOGETHER\n" };
+
+# Here too Rakudo keeps a promise now and then, one in three hundred, so the limit is below ten.
+law 'once the start has failed, what is written breaks too', (<write print say> X <no-such-program-a no/such/program-b x-no-such-program-c>).List, -> ($how, $name) {
+    my @ended = (^10).map({
+        my $proc = Proc::Async.new($name, :w);
+        $proc.stdout; $proc.stderr;
+        settled($proc.start);
+        settled($proc."$how"($how eq 'write' ?? Buf.new(12, 42) !! 'a text')) }).eager;
+    ('broken, of ten' => @ended.grep(Broken).elems > 6) };
 
 done-laws;

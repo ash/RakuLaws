@@ -42,4 +42,9 @@ law 'a named argument can be slipped from a hash, a positional from a list', pai
 law 'a Slip in a scalar is one element of [ ], and so is its .raku read back', (|@lists.grep(*.elems).head(30).List, <a b c>, (1,), ('x', 2, 3.5)).List, -> $l { use MONKEY-SEE-NO-EVAL; my $s = slip(|$l.map({ $_ })); my $back = [$s.raku.EVAL]; my $plain = [$s];
     ('read back' => alike($back, $plain), 'one element' => equal($plain.elems, 1), 'the Slip' => $plain[0] ~~ Slip && alike($plain[0].List, $l.List)) };
 
+law 'the text of a list with a slip in the middle, at the left and at the right', (|('|(2,3)', 'slip(2,3)', 'Slip(2,3)', '(2,3).Slip', 'slip flat (2,3)').map({ ($_, '(1 2 3 4)', '(2 3 4)', '(1 2 3)').item }).List, ('slip (2,3)', '(1 (2 3) 4)', '((2 3) 4)', '(1 2 3)')), -> $slip, $middle, $left, $right { use MONKEY-SEE-NO-EVAL;
+    ('middle' => same-str(EVAL("(1, $slip, 4)").gist, $middle), 'left' => same-str(EVAL("($slip, 4)").gist, $left), 'right' => same-str(EVAL("(1, $slip)").gist, $right)) };
+law 'a long lazy list behind a value, slipped in every way, at any index', (7, 100000), -> $i { my $want = $i * ($i + 1) div 2; my \a = 0, ([\+] 1 .. *).Slip; my \b = 0, Slip([\+] 1 .. *); my \c = 0, slip [\+] 1 .. *; my \d = 0, |[\+] 1 .. *;
+    ('.Slip' => equal(a[$i], $want), 'Slip()' => equal(b[$i], $want), 'slip' => equal(c[$i], $want), '|' => equal(d[$i], $want)) };
+
 done-laws;

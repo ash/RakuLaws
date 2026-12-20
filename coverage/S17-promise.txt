@@ -1,0 +1,116 @@
+S17-promise/allof.t
+  9,10,13,16,17,27,28,40,42: S17-promise/combinators.raku#1 S17-promise/waits.raku#1
+  43: S17-promise/failures.raku#8
+  50: S17-promise/combinators.raku#1 S17-promise/waits.raku#1
+  56: S17-promise/combinators.raku#4
+  59: S17-promise/combinators.raku#8
+
+S17-promise/anyof.t
+  9,10,13,14,17,26,27,30: S17-promise/combinators.raku#2 S17-promise/waits.raku#1
+  36: S17-promise/combinators.raku#4
+  39: S17-promise/combinators.raku#8
+
+S17-promise/at.t
+  18: S17-promise/crowds.raku#19
+  24,25: S17-promise/waits.raku#2 S17-promise/in-at.raku#2
+  28: S17-promise/failures.raku#9
+
+S17-promise/basic.t
+  9,10,11,12: S17-promise/basic.raku#1 S17-promise/crowds.raku#1
+  15,16,17,18,20,21: S17-promise/basic.raku#2 S17-promise/crowds.raku#1
+  23,24,25: S17-promise/crowds.raku#2 S17-promise/basic.raku#10
+  31,32,33,34: S17-promise/basic.raku#5
+  40,41,42,43,44,45: S17-promise/basic.raku#3
+  47,48: S17-promise/crowds.raku#2 S17-promise/basic.raku#10
+  54,55,56,57,58: S17-promise/basic.raku#5 S17-promise/crowds.raku#4
+  66: S17-promise/crowds.raku#3
+  71: S17-promise/failures.raku#1
+  78: S17-promise/crowds.raku#6
+  85: S17-promise/basic.raku#14
+  93: S17-promise/basic.raku#3
+  103: S17-promise/failures.raku#3
+  111,112,114,116,117,118,119: S17-promise/basic.raku#13 S17-promise/crowds.raku#5
+  126,127,131: S17-promise/basic.raku#6 S17-promise/crowds.raku#4
+  132,133,134: S17-promise/crowds.raku#4
+  139,140: S17-promise/basic.raku#6 S17-promise/crowds.raku#4
+  144,145,146,147: S17-promise/crowds.raku#4
+
+S17-promise/in.t
+  16: S17-promise/crowds.raku#19
+  22,23: S17-promise/waits.raku#2 S17-promise/in-at.raku#1
+  28: S17-promise/in-at.raku#4
+
+S17-promise/lock-async-stress.t
+  17: S17-promise/crowds.raku#8
+
+S17-promise/lock-async-stress2.t
+  17: S17-promise/crowds.raku#8
+
+S17-promise/lock-async.t
+  5: S17-promise/lock-async.raku#1
+  11,12,13,14: S17-promise/lock-async.raku#3,#1
+  15: S17-promise/lock-async.raku#1
+  24,25,28,29: S17-promise/lock-async.raku#2
+  31,33,34,37,38: S17-promise/lock-async.raku#3,#1
+  45,47,50,52: S17-promise/lock-async.raku#2
+  56,58,60,63,64: S17-promise/lock-async.raku#3,#1
+
+S17-promise/nonblocking-await.t
+  26,38: S17-promise/crowds.raku#9
+  51,63,65,77: S17-promise/crowds.raku#10
+  80: S17-promise/failures.raku#4
+  91: S17-promise/waits.raku#4
+  107: S17-promise/failures.raku#5
+  122: S17-promise/start.raku#17
+  137: S17-promise/failures.raku#6
+  157: S17-promise/failures.raku#2
+  159,161,163: S17-promise/cases.raku#1
+  178: S17-promise/failures.raku#2
+  180,182,184: S17-promise/cases.raku#1
+  205,221: S17-promise/crowds.raku#7
+  258,259,260,261: S32-io/sockets-async.raku#14
+  270,278: S17-promise/crowds.raku#11 S17-promise/start.raku#11
+  292: S17-promise/crowds.raku#11
+
+S17-promise/single-assignment.t
+  11,12: S17-promise/crowds.raku#18 S17-promise/basic.raku#8
+  14,18,21,25,34,35,37,41,44,48: S17-promise/crowds.raku#18
+
+S17-promise/start.t
+  5: S17-promise/failures.raku#1
+  9,13,14,15,20,24,25,26,31: S17-promise/start.raku#1 S17-promise/cases.raku#3
+  35,36,37: S17-promise/waits.raku#3 S17-promise/start.raku#4
+  43: S17-promise/start.raku#2 S17-promise/crowds.raku#14
+  52,60,63: S17-promise/cases.raku#3
+  70: S17-promise/crowds.raku#14
+  89: S17-promise/failures.raku#7
+  96,97: S17-promise/start.raku#2 S17-promise/crowds.raku#14
+  108: S17-promise/waits.raku#5
+  113,114: S17-promise/waits.raku#3 S17-promise/start.raku#4
+  119,120,122,133,134: S17-promise/crowds.raku#12,#13
+  141: S17-promise/waits.raku#5
+  147: S17-promise/failures.raku#10
+  166: S17-promise/crowds.raku#15
+  198: S17-promise/cases.raku#1
+  203: S17-promise/crowds.raku#14
+  213,217,221: S17-promise/failures.raku#11
+  229: S17-promise/crowds.raku#15
+  249: S17-promise/crowds.raku#14
+  262: S17-promise/crowds.raku#11
+  270,272,289,299: S17-promise/failures.raku#12,#13
+  310: S17-promise/cases.raku#4
+
+S17-promise/stress.t
+  6: S17-promise/crowds.raku#16
+
+S17-promise/then.t
+  10,11: S17-promise/then.raku#2
+  12,15: S17-promise/then.raku#1 S17-promise/waits.raku#3
+  16: S17-promise/then.raku#4
+  19: S17-promise/then.raku#1 S17-promise/waits.raku#3
+  20: S17-promise/then.raku#4
+  26,27: S17-promise/then.raku#2
+  28,33: S17-promise/then.raku#6,#2
+  44,45,46: S17-promise/waits.raku#3
+  69,70,71,72: S17-promise/crowds.raku#17 S17-promise/then.raku#12
+  140,151,161,172: S17-promise/waits.raku#6 S17-promise/then.raku#11

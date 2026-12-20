@@ -4,7 +4,7 @@ use Test::Laws;
 
 my @bytes = lists-of((flat 0, 1, 2, 3, 13, 42, 72, 127, 128, 255, (^40).map({ rnd(256) })), :max(10));
 my @some  = @bytes.grep(*.elems).list;          # not empty
-my @two   = pairs-of(@bytes, @bytes);
+my @two   = (|(((42, 72, 13), (2,)), ((42, 72, 13), (7, 1, 3))), |pairs-of(@bytes, @bytes)).List;
 
 law 'a Blob holds the bytes it was made of', @bytes, -> @l { my $b = Blob.new(@l);
     ('list' => $b.list eqv @l.List, 'elems' => same($b.elems, @l.elems), 'bytes' => same($b.bytes, @l.elems),
@@ -43,7 +43,7 @@ law 'unshift and prepend add at the front, and return the Buf', @two, -> @a, @b 
     my ($p, $q, $r, $s) = Buf.new(@a) xx 4;
     ('unshift bytes' => alike($p.unshift(|@b), $want) && alike($p, $want), 'prepend list' => alike($q.prepend(@b), $want) && alike($q, $want),
      'unshift Blob' => alike($r.unshift(Blob.new(@b)), $want) && alike($r, $want), 'prepend native' => alike($s.prepend(array[int].new(@b)), $want) && alike($s, $want)) };
-law 'one native int is pushed, appended, unshifted and prepended as one byte', pairs-of(@bytes, (0 .. 255).list), -> @a, $v { my int $i = $v;
+law 'one native int is pushed, appended, unshifted and prepended as one byte', (|(((42, 72, 13), 2),), |pairs-of(@bytes, (0 .. 255).list)).List, -> @a, $v { my int $i = $v;
     alike(Buf.new(@a).push($i), Buf.new(|@a, $v)) && alike(Buf.new(@a).append($i), Buf.new(|@a, $v))
         && alike(Buf.new(@a).unshift($i), Buf.new($v, |@a)) && alike(Buf.new(@a).prepend($i), Buf.new($v, |@a)) };
 law 'pop takes the last byte and shift the first', @some, -> @l { my ($p, $s) = Buf.new(@l), Buf.new(@l);
@@ -66,10 +66,10 @@ law 'a Blob cannot be changed',            @some, -> @l { my $b = Blob.new(@l);
 # ---- allocate ----
 
 law 'allocate(n) is n zero bytes',         (0 .. 40).list, -> $n { alike(Buf.allocate($n), Buf.new(0 xx $n)) && alike(Blob.allocate($n), Blob.new(0 xx $n)) };
-law 'allocate(n, pattern) repeats the pattern to n bytes', pairs-of((0 .. 30).list, @some), -> $n, @l { my $want = Blob.new((^$n).map({ @l[$_ % @l] }));
+law 'allocate(n, pattern) repeats the pattern to n bytes', (|((10, (1, 2, 3)),), |pairs-of((0 .. 30).list, @some)).List, -> $n, @l { my $want = Blob.new((^$n).map({ @l[$_ % @l] }));
     ('list' => alike(Blob.allocate($n, @l), $want), 'Blob' => alike(Blob.allocate($n, Blob.new(@l)), $want),
      'native' => alike(Blob.allocate($n, array[int].new(@l)), $want), 'one' => alike(Blob.allocate($n, @l[0]), Blob.new(@l[0] xx $n))) };
-law 'reallocate keeps the bytes that fit and fills the rest with zeros', triples-of(@bytes, (0 .. 15).list, (0 .. 15).list), -> @l, $n, $m {
+law 'reallocate keeps the bytes that fit and fills the rest with zeros', (|(((1, 2, 3, 1, 2, 3, 1, 2, 3, 1), 0, 5),), |triples-of(@bytes, (0 .. 15).list, (0 .. 15).list)).List, -> @l, $n, $m {
     my $b = Buf.new(@l);
     my $r = $b.reallocate($n);
     my @want = (^$n).map({ @l[$_] // 0 });
@@ -88,12 +88,28 @@ law 'UTF-8 takes 1 to 4 bytes for a code point, by its size', strings.grep({ .NF
 law 'ASCII text is its code points',       ascii-strings, -> $s {
     $s.encode.list eqv $s.ords.List && same-str(Blob.new($s.ords).decode, $s) && $s.encode('ascii').list eqv $s.encode('latin-1').list };
 law 'the string of a joined Blob is the joined strings', pairs-of(strings, strings), -> $a, $b { same-str(($a.encode ~ $b.encode).decode, $a ~ $b) };
-law 'hyper over a Blob sees each byte',    @bytes, -> @l { ('method' => Buf.new(@l)».Str.List eqv @l.map(~*).List, 'operator' => (Buf.new(@l) »+» 0).list eqv @l.List) };
+law 'hyper over a Blob sees each byte',    @bytes, -> @l { ('method' => Buf.new(@l)».Str.List eqv @l.map(~*).List, 'join' => Buf.new(@l)».join.List eqv @l.map(~*).List, 'operator' => (Buf.new(@l) »+» 0).list eqv @l.List) };
 
 table 'Blob.new', (0, 255, 256, -1, 300, 2 ** 64 + 5, -(2 ** 70) - 3, 1.5, '12', 3e0), -> $v { Blob.new($v).list.join(' ') };
 table 'Blob type object', <elems encoding gist raku Str>, -> $m { Blob."$m"() };
 
 law 'the type objects Blob and Buf have one element and no encoding, and neither has a Blob made of bytes', (Blob, Buf, blob8, buf8, blob16).list, -> \T { ('elems' => equal(T.elems, 1), 'encoding' => !T.encoding.defined, 'of bytes' => !T.new(1, 2).encoding.defined && T.new(1, 2).elems == 2) };
 law 'what an operation on a native int gives is a byte modulo 256', pairs-of((0, 1, 3, 127, 128, 255, 256, 300, -1, -128, 70000).list, (0, 1, 6, 255, 1000, -5).list), -> $m, $n { my int $i = $m; my int $j = $n; ('+&' => alike(Buf.new($i +& $n), Buf.new(($m +& $n) mod 256)), '+' => alike(Buf.new($i + $j), Buf.new(($m + $n) mod 256)), '*' => alike(Blob.new($i * $j, $i), Blob.new(($m * $n) mod 256, $m mod 256)), 'at once' => equal(Buf.new((my int $k = $m) +& $n)[0], ($m +& $n) mod 256)) };
+
+# The bytes as Roast writes them: lists of Ints and lists of allomorphs, <42 72 13>, which are Lists and not Arrays.
+my @as-lists = ((1, 2, 3), (3, 2, 1), (42, 72, 13), (42, 72), (72, 13), (7, 1, 3), (2,), (1, 1), (), |@bytes.head(40).map(*.List)).List;
+sub words(@l) { @l.map({ IntStr.new($_, ~$_) }).List }
+law 'a List of numbers or of allomorphs makes the Blob that an Array makes', @as-lists, -> $l { my $want = Blob.new($l.Array); my $b = Blob.new(words($l));
+    ('numbers' => alike(Blob.new($l.List), $want), 'allomorphs' => alike($b, $want), 'Seq' => alike(Blob.new($l.map(* + 0)), $want), 'native' => alike(Blob.new(array[int].new(|$l)), $want), 'Numeric and Int' => $b.Numeric === +$l && $b.Int === +$l,
+     'reverse' => alike($b.reverse, Blob.new(words($l.reverse.List))), 'gist' => same-str($b.gist, 'Blob:0x<' ~ $l.map(*.fmt('%02X')).join(' ') ~ '>'), 'join' => alike(Buf.new(words($l))».join.List, $l.map(~*).List), '~ and [~]' => alike(infix:<~>($b), $want) && alike(([~] [$b]), $want)) };
+law 'what is added to a Buf may be a Buf, a Blob, a List, words or native ints', (@as-lists.head(10) X @as-lists.head(10)).map({ (.[0], .[1]) }).List, -> $a, $b { my $end = Buf.new(|$a, |$b); my $front = Buf.new(|$b, |$a); my @wrong;
+    for 'Buf' => Buf.new(words($b)), 'Blob' => Blob.new($b.List), 'List' => $b.List, 'words' => words($b), 'native' => array[int].new(|$b) -> $p { for (append => $end, prepend => $front, |((push => $end, unshift => $front) if $p.key eq 'Buf' | 'Blob')) -> $m { my $x = Buf.new(words($a)); my $r = $x."$m.key()"($p.value); @wrong.push("$m.key() $p.key()") unless $r eqv $m.value && $x eqv $m.value } }
+    for (push => (|$a, 2), append => (|$a, 2), unshift => (2, |$a), prepend => (2, |$a)) -> $m { my int $i = 2; my $want = Buf.new(|$m.value); my $x = Buf.new(words($a)); my $r = $x."$m.key()"($i); @wrong.push("$m.key() int") unless $r eqv $want && $x eqv $want }
+    alike(@wrong.List, ()) };
+law 'pop, shift and splice of a Buf made of words', @as-lists.grep(+*).List, -> $l { my ($p, $s, $t) = Buf.new(words($l)) xx 3;
+    ('pop' => $p.pop === $l[*-1] && alike($p, Buf.new(|$l.head(*-1))), 'shift' => $s.shift === $l[0] && alike($s, Buf.new(|$l.skip)), 'splice' => alike($t.splice, Buf.new(|$l)) && alike($t, Buf.new)) };
+law 'a pattern for allocate may be a List, words, a Blob or native ints', (@as-lists.grep(+*).head(12) X (0, 1, 5, 10)).map({ (.[0], .[1]) }).List, -> $l, $n { my $want = Blob.new(|(^$n).map({ $l[$_ % $l] }));
+    ('List' => alike(Blob.allocate($n, $l.List), $want), 'words' => alike(Blob.allocate($n, words($l)), $want), 'Blob' => alike(Blob.allocate($n, Blob.new(|$l)), $want), 'native' => alike(Blob.allocate($n, array[int].new(|$l)), $want),
+     'and again' => alike(Buf.allocate($n, $l.List).reallocate(0).reallocate(5), Buf.new(0, 0, 0, 0, 0))) };
 
 done-laws;

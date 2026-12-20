@@ -8,11 +8,11 @@ my @crowds = triples-of(@kinds, (1 .. 8), (1, 10, 200), :n(24));
 sub crowd($threads, &code) { in-time { await (^$threads).map(-> $t { start { code($t) } }) } }
 
 law 'protect gives the value of its code',     pairs-of(@kinds, (1 .. 20), :n(20)), -> $kind, $x { equal $kind.new.protect({ $x * 2 }), $x * 2 };
-law 'protect lets go of the lock, also when its code dies', pairs-of(@kinds, (True, False), :n(8)), -> $kind, $dies {
+law 'protect lets go of the lock, also when its code dies', (@kinds X (True, False)).list, -> $kind, $dies {
     my $lock = $kind.new;
     my $e = exception-of { $lock.protect({ die 'oops' if $dies }) };
     # Another thread can have it now.
-    ('error' => same($e.defined, $dies), 'free' => same(in-time({ await start { $lock.protect({ True }) } }), True)) };
+    ('error' => same($e.defined, $dies), 'free' => same(in-time({ await start { $lock.protect({ True }) } }), True), 'free here' => same($lock.protect({ 7 }), 7)) };
 law 'a thread may lock again what it has locked', pairs-of(@kinds, (1 .. 6), :n(12)), -> $kind, $n {
     my $lock = $kind.new;
     sub deep($k) { $k ?? $lock.protect({ 1 + deep($k - 1) }) !! 0 }
@@ -28,11 +28,12 @@ law 'lock and unlock keep a counter exact',    @crowds, -> $kind, $threads, $k {
     my $count = 0;
     crowd $threads, { for ^$k { $lock.lock; my $was = $count; $count = $was + 1; $lock.unlock }; True };
     equal $count, $threads * $k };
-law 'what is done under one protect stays together', @crowds, -> $kind, $threads, $k {
+law 'what is done under one protect stays together', (|@crowds, |@kinds.map({ ($_, 2, 10000) })).list, -> $kind, $threads, $k {
     my $lock = $kind.new;
     my @log;
-    crowd $threads, -> $t { $lock.protect({ @log.push($t) for ^$k }); True };
-    ('all' => equal(@log.elems, $threads * $k), 'together' => equal(@log.squish.elems, $threads)) };
+    my $text = '';
+    crowd $threads, -> $t { $lock.protect({ for ^$k { @log.push($t); $text ~= chr(97 + $t) } }); True };
+    ('text' => equal($text.chars, $threads * $k) && equal($text.comb.squish.elems, $threads), 'all' => equal(@log.elems, $threads * $k), 'together' => equal(@log.squish.elems, $threads)) };
 law 'a condition wakes the one who waits for it', pairs-of(@kinds, (1 .. 10), :n(20)), -> $kind, $n {
     my $lock = $kind.new;
     my $changed = $lock.condition;

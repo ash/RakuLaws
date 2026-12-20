@@ -1,0 +1,28 @@
+S04-exception-handlers/catch.t
+  15,16,20,21,25,36: S04-exceptions/cases.raku#12
+  37: S04-exception-handlers/catch-and-control.raku#1
+  65: S04-exception-handlers/catch.raku#3
+  66: S04-exception-handlers/catch.raku#5
+  88,89: S04-exception-handlers/catch-and-control.raku#6
+  110,111,112,113: S04-exceptions/cases.raku#13
+  129: S04-exception-handlers/catch-and-control.raku#2
+  141,142,143,159,170: S04-exceptions/cases.raku#14
+  186,202: S04-exception-handlers/catch-and-control.raku#3
+  208: S04-exceptions/cases.raku#13
+  213: S04-exceptions/cases.raku#14
+  226,228,230: S04-exceptions/cases.raku#18
+  246: S04-exceptions/cases.raku#15
+  253,257,271: S04-exceptions/cases.raku#16
+  280: S04-exceptions/cases.raku#17
+
+S04-exception-handlers/control.t
+  14: S04-exceptions/cases.raku#20
+  24,30,36,42,48,54: S04-exceptions/cases.raku#19
+  61,62: S04-exceptions/cases.raku#19 S04-exception-handlers/control.raku#4
+  68,74: S04-exceptions/cases.raku#19
+  78: S04-exceptions/cases.raku#20
+  107,108,109: S04-exception-handlers/catch-and-control.raku#4
+  135,136: S04-exception-handlers/catch-and-control.raku#5
+
+S04-exception-handlers/top-level.t
+  10: S04-exception-handlers/catch-and-control.raku#7

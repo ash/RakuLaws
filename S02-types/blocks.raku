@@ -4,7 +4,7 @@ use Test::Laws;
 use MONKEY-SEE-NO-EVAL;
 
 my @ints = small-ints(:max(50)).list;
-my @two  = pairs-of(@ints, @ints, :n(120));
+my @two  = (|((1, 3), (3, 4), (5, 6)), |pairs-of(@ints, @ints, :n(120))).List;
 
 # What each kind of code is, and what it gives when called.
 law 'a sub without a name is a Sub, a block and a pointy block are Blocks', @two, -> $x, $y { my $sub = sub { $x }; my $sub1 = sub ($a) { $x + $a }; my $block = { $x }; my $point = -> { $x }; my $point1 = -> $a { $x + $a }; my $point2 = -> $a, $b { $a + $b }; my $nested = -> $a { -> $b { $a + $b } };

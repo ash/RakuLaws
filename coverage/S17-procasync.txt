@@ -1,0 +1,80 @@
+S17-procasync/basic.t
+  8: S17-procasync/crowds.raku#1,#2
+  11,13: S17-procasync/crowds.raku#1 S17-procasync/output.raku#2
+  20: S17-procasync/crowds.raku#1 S17-procasync/process.raku#8
+  21: S17-procasync/process.raku#7 S17-procasync/crowds.raku#1
+  24,26,28: S17-procasync/crowds.raku#1 S17-procasync/process.raku#8
+  30,31,32,34,35: S17-procasync/crowds.raku#3 S17-procasync/process.raku#9
+  38,39,42: S17-procasync/crowds.raku#1 S17-procasync/process.raku#8
+  43,44,45: S17-procasync/crowds.raku#1 S17-procasync/output.raku#4
+  47,48: S17-procasync/crowds.raku#1 S17-procasync/output.raku#2
+  56: S17-procasync/process.raku#7 S17-procasync/crowds.raku#1
+  58,59,60,61,62: S17-procasync/process.raku#1 S17-procasync/crowds.raku#4
+  69: S17-procasync/process.raku#2 S17-procasync/crowds.raku#5
+  75,78: S17-procasync/crowds.raku#1 S17-procasync/output.raku#8
+  81: S17-procasync/streams.raku#2
+  86: S17-procasync/crowds.raku#1 S17-procasync/output.raku#4
+  88,89: S17-procasync/crowds.raku#1 S17-procasync/output.raku#8
+  94,97: S17-procasync/crowds.raku#1,#2
+  111: S17-procasync/output.raku#7 S17-procasync/crowds.raku#9
+  121: S17-procasync/streams.raku#1
+  130: S17-procasync/output.raku#14
+  139: S17-procasync/crowds.raku#1,#2
+  149: S17-procasync/output.raku#5
+  152,155,158,161: S17-procasync/process.raku#3
+  172,173: S17-procasync/crowds.raku#1 S17-procasync/output.raku#2
+  174: S17-procasync/crowds.raku#1 S17-procasync/output.raku#4
+  188,189,190,191: no law: [platform] only run on Windows
+
+S17-procasync/bind-handles.t
+  23,25: S17-procasync/process.raku#12
+  31: S17-procasync/crowds.raku#6
+  38,45,52,59,66,73,80,87: S17-procasync/process.raku#4 S17-procasync/crowds.raku#5
+  97,98,107,108: S17-procasync/crowds.raku#7
+  122,137: S17-procasync/process.raku#17,#13
+
+S17-procasync/encoding.t
+  12,13,23,24: S17-procasync/output.raku#13
+  36: S17-procasync/output.raku#12
+  48,49: S17-procasync/streams.raku#3
+  57: S17-procasync/crowds.raku#8 S17-procasync/output.raku#11
+  65: S17-procasync/streams.raku#4
+  73: S17-procasync/crowds.raku#8 S17-procasync/output.raku#11
+  81: S17-procasync/streams.raku#4
+
+S17-procasync/kill.t
+  23,26: S17-procasync/crowds.raku#1
+  34,38,39,40: S17-procasync/crowds.raku#16 S17-procasync/process.raku#16
+  47: S17-procasync/streams.raku#5,#6
+  70: S17-procasync/streams.raku#6
+
+S17-procasync/many-processes-no-close-stdin.t
+  7: S17-procasync/crowds.raku#10
+
+S17-procasync/no-runaway-file-limit.t
+  8: S17-procasync/crowds.raku#10
+
+S17-procasync/nonexistent.t
+  9: S17-procasync/process.raku#11
+  11,13,15,17,19,22: S17-procasync/process.raku#10
+
+S17-procasync/print.t
+  15,17: S17-procasync/streams.raku#7
+  20: S17-procasync/crowds.raku#1
+  23,25,32,33: S17-procasync/crowds.raku#1 S17-procasync/output.raku#2
+  36,39,42,46: S17-procasync/crowds.raku#1
+  50: no law: [old-form] there is no type Proc::Status on either engine; the Proc that a Proc::Async gives has its laws
+  51,52: S17-procasync/crowds.raku#1 S17-procasync/output.raku#4
+  54: S17-procasync/output.raku#8 S17-procasync/crowds.raku#1
+  55: S17-procasync/crowds.raku#1 S17-procasync/output.raku#2
+
+S17-procasync/stress.t
+  22: S17-procasync/crowds.raku#11
+  37: S17-procasync/crowds.raku#14
+  48: S17-procasync/crowds.raku#12
+  57: S17-procasync/crowds.raku#13
+  79: S17-procasync/crowds.raku#15
+  100: S17-procasync/crowds.raku#10
+
+S17-procasync/windows-arg-quoting.t
+  34,35,36,37,38,39,40,41,43,44,45,46,47,48,49,50,51,52,53,54,55: no law: [platform] the quoting of arguments on Windows
