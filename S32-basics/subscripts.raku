@@ -7,7 +7,7 @@ my @idx   = pairs-of(@lists, (0 .. 12).list);
 my @vals  = (-100 .. 100).list;
 my @keys  = <a b c d e k1 k2>;
 # Hashes as lists of pairs, built in a fixed order.
-my @hashes = (^120).map({ (^rnd(6)).map({ @keys[$_] => rnd(100) }).List.item }).list;
+my @hashes = (^120).map({ (^rnd(6)).map({ @keys[$_] => rnd(100) }).eager.List.item }).list;
 
 # ---- the methods behind @a[...] ----
 
@@ -120,5 +120,8 @@ law 'a SetHash, BagHash or MixHash can be assigned to and deleted from, not boun
         $e ~~ X::Bind && $e.target eq $name && @was eqv [$want, ?$n] && $del === $want && @gone eqv [False, @l.unique.elems - ($n ?? 1 !! 0)]
             && $asg === $new && $s.AT-KEY($k) === $new && $s.EXISTS-KEY($k)
     }).all };
+
+law 'BIND-KEY on an undefined scalar makes a hash whose element is the variable itself', pairs-of(@keys, @vals), -> $k, $v { my $a; my $x = $v; my $got = $a.BIND-KEY($k, $x); my $first = $a.AT-KEY($k); my $hash = $a ~~ Hash; $x = 'later'; my $then = $a.AT-KEY($k); $a.AT-KEY($k) = 'back'; my $back = $x; my $gone = $a.DELETE-KEY($k);
+    ('returned' => $got === $v, 'element' => $first === $v, 'a Hash' => $hash, 'variable to element' => $then eq 'later', 'element to variable' => $back eq 'back', 'deleted' => $gone eq 'back' && !$a.EXISTS-KEY($k) && $a.elems == 0) };
 
 done-laws;

@@ -87,8 +87,8 @@ sub person { (one-of(@emoji), |(rnd(3) == 0 ?? (0xFE0F,) !! rnd(3) == 0 ?? (one-
 sub joined { my @c = person; @c.append: 0x200D, |person() for ^rnd(5); @c.List }
 sub flag   { (one-of(%of<Regional>), one-of(%of<Regional>)) }
 sub keycap { (one-of((0x23, 0x2A, |(0x30 .. 0x39))), |(0xFE0F xx rnd(2)), 0x20E3) }
-sub tagged { (0x1F3F4, |(^(1 + rnd(6))).map({ 0xE0061 + rnd(26) }), 0xE007F) }
-my @one = (|(^150).map({ joined.item }), |(^40).map({ flag.item }), |(^40).map({ keycap.item }), |(^30).map({ tagged.item })).list;
+sub tagged { (0x1F3F4, |(^(1 + rnd(6))).map({ 0xE0061 + rnd(26) }).eager, 0xE007F) }
+my @one = (|(^150).map({ joined.item }).eager, |(^40).map({ flag.item }).eager, |(^40).map({ keycap.item }).eager, |(^30).map({ tagged.item }).eager).list;
 law 'an emoji sequence is one character: joined by ZWJ, a flag, a keycap or with tags', @one, -> @c { equal(text(@c).chars, 1) };
 law 'n emoji sequences in a row are n characters', (^200).map({ [ (^(1 + rnd(6))).map({ one-of(@one).item }) ].item }).list, -> @l {
     ('chars' => equal(text(@l.map({ |$_ })).chars, +@l), 'joined' => equal(@l.map({ text($_) }).join.chars, +@l)) };
@@ -109,5 +109,16 @@ law 'strings made on several threads are the strings made on one', (^6).map({ [ 
 
 table 'chars',     @all.head(400), -> @c { text(@c).chars };
 table 'graphemes', @long, -> @c { text(@c).comb.map(*.ords.List.raku).join(' ') };
+
+# ---- long strings ----
+my @composing = (^40).map({ [ one-of((0x44, 0x64, 0x41, 0x6F, 0x53, 0x75)), |(^(1 + rnd(3))).map({ one-of((0x307, 0x323, 0x301, 0x302, 0x308, 0x327)) }).eager ] }).map(*.item).List;
+law 'n times a letter with its marks is n characters, and in NFC n times what one of them is', pairs-of(@composing, (1, 2, 10, 100, 1000, 4000).List, :n(40)), -> @c, $n { my $s = Uni.new(|(@c.list xx $n).flat).Str; my @one = Uni.new(|@c).NFC.list; my $nfc = $s.NFC;
+    ('chars' => equal($s.chars, $n), 'codes' => equal($nfc.codes, $n * @one), 'first' => $nfc[^@one].List eqv @one.List, 'last' => $nfc[* - @one .. *].List eqv @one.List, 'all' => $nfc.list.rotor(+@one).map(*.join(' ')).unique.List eqv (@one.join(' '),)) };
+
+# ---- character classes ----
+# A letter with a mark that composes and one that does not: two code points in NFC, the first of them a letter by itself.
+my @half = (<D d L l T t N n>.list X (0x323, 0x331) X (0x30D, 0x310, 0x35C)).map(-> ($l, $m, $o) { [$l.ord, $m, $o] }).grep({ my @n = Uni.new(|$_).NFC.list; @n == 2 && @n[0] != .[0] }).map(*.item).List;
+law 'a character class with the first NFC code point of a marked letter does not match the letter, alone, in a range or with :i', @half, -> @c { my $x = text(@c); my $f = Uni.new(|@c).NFC.list[0]; my ($h, $g, $b) = ($f, $f + 1, @c[0]).map(*.base(16)); my $alone = $f.chr;
+    ('class' => !EVAL("\$x ~~ /<[\\x$h\\x$g]>/"), 'range' => !EVAL("\$x ~~ /<[\\x$h..\\x$g]>/"), ':i' => !EVAL("\$x ~~ /:i <[\\x$h..\\x$g]>/"), 'letter' => !EVAL("\$x ~~ /<[\\x$b]>/"), 'by itself it does' => EVAL("\$alone ~~ /^<[\\x$h\\x$g]>\$/ && \$alone ~~ /^<[\\x$h..\\x$g]>\$/ && \$alone ~~ /^:i <[\\x$h..\\x$g]>\$/").so) };
 
 done-laws;

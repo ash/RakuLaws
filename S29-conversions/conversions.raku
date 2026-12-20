@@ -5,7 +5,7 @@ use Test::Laws;
 
 # hash()
 my @keys = 'a' .. 'h';
-my @pairs = (^120).map({ (^rnd(7)).map(-> $ { one-of(@keys) => rnd(20) }).List.item }).List;
+my @pairs = (^120).map({ (^rnd(7)).map(-> $ { one-of(@keys) => rnd(20) }).eager.List.item }).List;
 sub expected($l) { my %h; %h{.key} = .value for @$l; %h }
 law 'hash of pairs is the hash of those pairs, the last of a key winning', @pairs, -> $l { my %want := expected($l);
     ('sub' => alike(hash(|$l), %want), 'a list' => alike(hash($l.List), %want), 'method' => alike($l.List.hash, %want), '%()' => alike(%($l.List), %want)) };
@@ -26,5 +26,13 @@ law 'ord of an empty string is undefined, ords has nothing', [1], -> $ { !ord(''
 law 'ord sees the composed character',             ((0x41, 0x307, 0x226), (0x65, 0x301, 0xE9), (0x6F, 0x308, 0xF6), (0x4E, 0x303, 0xD1), (0x1100, 0x1161, 0xAC00)), -> $a, $b, $both { equal(chrs($a, $b).ord, $both) && same-str(chrs($a, $b), chr($both)) };
 law 'ord of a number is that of its string',       ints(:n(50)), -> $n { equal($n.ord, (~$n).ord) && alike($n.ords.List, (~$n).ords.List) };
 law '"\c[n]", "\x[h]" and "\o[o]" in a string are chr', (0x41, 0xE9, 0x20AC, 0x1F42A), -> $c { use MONKEY-SEE-NO-EVAL; same-str(EVAL("\"\\c[$c]\\x[{$c.base(16)}]\\o[{$c.base(8)}]\""), $c.chr x 3) };
+
+# The code table, written out: characters as they are in this file, and their numbers.
+my @table = "\0" => 0, "\t" => 9, "\n" => 10, "\r" => 13, ' ' => 32, '!' => 33, '0' => 48, '9' => 57, '@' => 64, 'A' => 65, 'Z' => 90, 'a' => 97, 'z' => 122, '~' => 126, '¡' => 161, 'ß' => 223, 'ä' => 228, 'é' => 233, 'ÿ' => 255, 'Ā' => 256, 'Ω' => 937, 'я' => 1103, 'א' => 1488, '€' => 8364, '日' => 26085, '가' => 44032, '🐪' => 128042;
+law 'ord and chr follow the code table',           @table, -> $p { ('ord' => equal(ord($p.key), $p.value), 'chr' => same-str(chr($p.value), $p.key), 'methods' => equal($p.key.ord, $p.value) && same-str($p.value.chr, $p.key)) };
+my $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+law 'a piece of the alphabet is a range of codes, 65 being A', ((0, 11), (0, 1), (0, 26), |(^30).map({ my $f = rnd(26); ($f, 1 + rnd(26 - $f)) })).List, -> $from, $n { my $s = $alphabet.substr($from, $n); my \r = 65 + $from .. 64 + $from + $n;
+    ('ords' => alike(ords($s).List, r.List) && alike($s.ords.List, r.List), 'chrs' => same-str(chrs(r), $s) && same-str(r.chrs, $s) && same-str(r.List.chrs, $s)) };
+law 'ords and chrs of any characters of the table', lists-of(@table.grep(*.value > 31).List, :n(60)), -> $l { my $s = $l.map(*.key).join; ('ords' => alike($s.ords.List, $l.map(*.value).List), 'chrs' => same-str($l.map(*.value).List.chrs, $s)) };
 
 done-laws;

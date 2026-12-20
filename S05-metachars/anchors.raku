@@ -34,4 +34,7 @@ law 'a dot matches every character, line ends too', (|@lines, |@ends), -> $s { e
 law 'a quantifier on an anchor is an error',      pairs-of(<^ ^^ $ $$>, <+ * ?>, :n(12)), -> $a, $q {
     throws-a({ use MONKEY-SEE-NO-EVAL; EVAL "/ $a$q /" }, X::Syntax::Regex::NonQuantifiable) };
 
+law 'CR LF is one line end: there is no ^^ or $$ between the two', (|("a\n", "\n", "a\nb", "a\n\nb", "\n\n", "a\n \nb"), |@lines.head(60)), -> $s { my $t = $s.subst("\n", "\r\n", :g); my sub span($m) { $m ?? ($m.from, $m.to) !! Nil }
+    ('^^' => alike(places($t, / ^^ /), places($s, / ^^ /)), '$$' => alike(places($t, / $$ /), places($s, / $$ /)), '^^\s*$$' => alike(span($t ~~ /^^\s*$$/), span($s ~~ /^^\s*$$/)), 'not after a letter' => !("a\r\n" ~~ /^^\s*$$/)) };
+
 done-laws;

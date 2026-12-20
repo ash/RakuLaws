@@ -18,7 +18,7 @@ law 'tr/// changes $_ as .trans does',          @cases, -> $form, $s {
     my ($name, $tr, $TR, $trans) = @forms[$form].list;
     my $v = $s;
     $tr($v);
-    $name => same-str($v, $trans($s)) };
+    ($name => same-str($v, $trans($s)),) };
 law 'TR/// gives what .trans does and leaves $_ alone', @cases, -> $form, $s {
     my ($name, $tr, $TR, $trans) = @forms[$form].list;
     my $v = $s;
@@ -43,5 +43,24 @@ law 'an escape in tr/// is the character',      (^60).map({ (^rnd(8)).map({ ('a'
     my ($a, $b, $c) = $s xx 3;
     $a ~~ tr/\\/x/; $b ~~ tr/\//x/; $c ~~ tr/\t/x/;
     ('\\\\' => same-str($a, $s.comb.map({ $_ eq '\\' ?? 'x' !! $_ }).join), '\/' => same-str($b, $s.comb.map({ $_ eq '/' ?? 'x' !! $_ }).join), '\t' => same-str($c, $s.comb.map({ $_ eq "\t" ?? 'x' !! $_ }).join)) };
+
+# The operators with every adverb, against a model of them.
+sub modelled($s, $from, $to, :$d, :$c, :$s1) {
+    my @from = $from.comb; my @to = $to.comb; my @out; my $last;
+    for $s.comb -> $x {
+        my $i = @from.first($x, :k); my $hit = $c ?? !$i.defined !! $i.defined;
+        my $new = !$hit ?? $x !! $c ?? (@to[0] // '') !! $i < @to ?? @to[$i] !! $d || !@to ?? '' !! @to[$i % @to];
+        next if $hit && $s1 && $last.defined && $last eq $new;
+        @out.push: $new; $last = $hit ?? $new !! Str;
+    }
+    @out.join
+}
+my @every = (':d', -> $_ is rw { tr:d/eox/E/ }, -> $_ { TR:d/eox/E/ }, 'eox', 'E', { :d }), (':delete', -> $_ is rw { tr:delete/eow/EO/ }, -> $_ { TR:delete/eow/EO/ }, 'eow', 'EO', { :d }), (':c', -> $_ is rw { tr:c/ew/E/ }, -> $_ { TR:c/ew/E/ }, 'ew', 'E', { :c }), (':complement', -> $_ is rw { tr:complement/ew/E/ }, -> $_ { TR:complement/ew/E/ }, 'ew', 'E', { :c }),
+    (':s', -> $_ is rw { tr:s/ew/E/ }, -> $_ { TR:s/ew/E/ }, 'ew', 'E', { :s1 }), (':squash', -> $_ is rw { tr:squash/ewZ/EWXY/ }, -> $_ { TR:squash/ewZ/EWXY/ }, 'ewZ', 'EWXY', { :s1 }), (':d:c', -> $_ is rw { tr:d:c/ewZ// }, -> $_ { TR:d:c/ewZ// }, 'ewZ', '', { :d, :c }),
+    (':d:s', -> $_ is rw { tr:d:s/ewZ/EWXY/ }, -> $_ { TR:d:s/ewZ/EWXY/ }, 'ewZ', 'EWXY', { :d, :s1 }), (':c:s', -> $_ is rw { tr:c:s/owZ/E/ }, -> $_ { TR:c:s/owZ/E/ }, 'owZ', 'E', { :c, :s1 }), (':d:c:s', -> $_ is rw { tr:d:c:s/ewZ// }, -> $_ { TR:d:c:s/ewZ// }, 'ewZ', '', { :d, :c, :s1 }), ('no adverb', -> $_ is rw { tr/ewo/EW/ }, -> $_ { TR/ewo/EW/ }, 'ewo', 'EW', {});
+my @meows = (|<meows meeeeooowwweeees>, '', |(^30).map({ (^rnd(9)).map({ <m e o w s E>[rnd(6)] x 1 + rnd(3) }).join })).eager;
+law 'with every adverb tr/// returns the string before and after, and TR/// the string after', pairs-of((^@every).list, @meows, :n(250)), -> $k, $s { my ($name, $tr, $TR, $from, $to, %adverbs) := @every[$k].list; my $want = modelled($s, $from, $to, |%adverbs); my $v = $s; my $r = $tr($v); my $w = $s; my $t = $TR($w);
+    ($name => same-str($v, $want), 'returned' => alike($r, StrDistance.new(:before($s), :after($want))), 'TR' => same-str($t, $want), 'TR leaves it alone' => same-str($w, $s)) };
+law 'y/// is refused by name', ('$_ = "axbycz"; y/abc/def/', 'my $s = "a"; $s ~~ y/a/b/', 'y/a..z/b..y/'), -> $code { use MONKEY-SEE-NO-EVAL; throws-a({ EVAL $code }, X::Obsolete) };
 
 done-laws;

@@ -8,7 +8,7 @@ sub paras($b) { $b.contents.map(*.contents.join).List }
 
 sub words($n) { (^(1 + rnd($n))).map({ (^(1 + rnd(6))).map({ one-of(['a' .. 'z']) }).join }).join(' ') }
 my @texts = (^80).map({ words(5) }).List;
-my @items = (^100).map({ (^(1 + rnd(7))).map({ (1 + rnd(5), one-of(@texts)) }).List.item }).List;
+my @items = (^100).map({ (^(1 + rnd(7))).map({ (1 + rnd(5), one-of(@texts)) }).eager.List.item }).List;
 
 law '=itemN lines are Items with their level and text, in order', @items, -> $l {
     my $c = pod-of("=begin pod\n{$l.map({ "=item{.[0]} {.[1]}\n" }).join}=end pod\n")[0].contents;

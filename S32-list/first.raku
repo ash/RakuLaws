@@ -58,4 +58,39 @@ law 'first of a range and of one value',         pairs-of((-9 .. 9).list, (-9 ..
 law 'a false adverb is no adverb',               @lk, -> @a, $k {
     @a.first(* > $k, :!k) === @a.first(* > $k) && @a.first(* > $k, :!end) === @a.first(* > $k) && @a.first(* > $k, :!p) === @a.first(* > $k) };
 
+# ---- every kind of matcher, under every adverb ----
+
+# A matcher goes with the lists it is asked of: each is tried on every element by ~~.
+my @matching = (|((4 .. 6), (4 ..^ 6), (4 ^.. 6), (4 ^..^ 7), 4).map(-> $m { slip(|lists-of((1 .. 10).list, :n(8), :max(10)).map({ ($_, $m.raku => $m) }), ([1 .. 10], $m.raku => $m)) }).eager,
+    |(Str, Int, Rat, Num, Cool, Any).map(-> $m { slip(|lists-of((1, 2, 'Hello', 3/4, 4e0, 'x', [5]).list, :n(8)).map({ ($_, $m.^name => $m) }), ([1, 2, 'Hello', 3/4, 4e0], $m.^name => $m)) }).eager,
+    |(/o/, /ob/, /l.*o/, /^P/).map(-> $m { slip(|lists-of(<Philosopher Goblet Prince x>, :n(8)).map({ ($_, $m.raku => $m) }), ([<Philosopher Goblet Prince>], $m.raku => $m)) }).eager,
+    |(('b', 'c'), ('e', 'd'), ('a', 'd')).map(-> $w { slip(|lists-of(<a b c d e>, :n(8)).map({ ($_, "any$w.raku()" => any(|$w)) }), ([<a b c b a>], "any$w.raku()" => any(|$w))) }).eager,
+    |lists-of((True, False, Int, 1, 'True', Bool).list, :n(30)).map({ ($_, 'Bool' => Bool) }).eager).List;
+sub places(@a, Mu $m) { my @at; for ^@a { @at.push($_) if @a[$_] ~~ $m }; @at }
+# What to expect from the place of the element, or from no place at all.
+my @shapes = (\(), -> $i, \v { v }), (\(:k), -> $i, \v { $i }), (\(:kv), -> $i, \v { ($i, v) }), (\(:p), -> $i, \v { $i => v }), (\(:v), -> $i, \v { v });
+sub asked(@a, $i, &call) { @shapes.map(-> ($adverb, &shape) { my $got := call($adverb); "{$adverb.raku}" => ($i.defined ?? alike($got, shape($i, @a[$i]<>)) !! $got =:= Nil || Mismatch.new(:$got, want => Nil)) }) }
+sub good(*@parts) { my @bad = @parts.grep(!*.value); @bad ?? @bad.head(3).List !! True }
+
+law 'first with a range, type, regex or junction, under each adverb, from either end', @matching, -> $x { my @a := $x[0]; my Mu $m := $x[1].value; my @at = places(@a, $m); my $f = @at ?? @at[0] !! Int; my $e = @at ?? @at[*-1] !! Int;
+    good(asked(@a, $f, -> $c { @a.first($m, |$c) }), asked(@a, $f, -> $c { first($m, @a, |$c) }), asked(@a, $f, -> $c { first($m, |@a, |$c) }),
+        asked(@a, $e, -> $c { @a.first($m, :end, |$c) }).map({ "end {.key}" => .value }), asked(@a, $e, -> $c { first($m, @a, :end, |$c) }).map({ "sub end {.key}" => .value })) };
+law 'first with no matcher, under each adverb, names one of the ends', (|@lists.head(80), |lists-of(<a b c>, :n(40))), -> @a { my $f = @a ?? 0 !! Int; my $e = @a ?? @a.end !! Int;
+    good(asked(@a, $f, -> $c { @a.first(|$c) }), asked(@a, $e, -> $c { @a.first(:end, |$c) }).map({ "end {.key}" => .value })) };
+law 'first of one value that is not a list: place 0, or nothing', pairs-of((3, 5, 'a3', 2.5, 0, True).list, (3 => 3, '/3/' => /3/, '2|3' => (2|3), 'Int' => Int, '0 .. 3' => 0 .. 3).list, :n(80)), -> $v, $by { my Mu $m := $by.value; my $i = ($v ~~ $m) ?? 0 !! Int;
+    $v ~~ Str && $m ~~ Range || good(asked([$v], $i, -> $c { $v.first($m, |$c) }), asked([$v], $i, -> $c { $v.first(:end, $m, |$c) }), asked([$v], 0, -> $c { $v.first(|$c) }), asked([$v], 0, -> $c { $v.first(:end, |$c) })) };
+law 'two of :k, :kv and :p at once are refused', (|@lists.grep(*.elems).head(30), <a b c>), -> @a {
+    good((\(:k, :kv), \(:k, :p), \(:p, :kv)).map(-> $c { "{$c.raku}" => throws-a({ @a.first(|$c) }, X::Adverb), "end {$c.raku}" => throws-a({ @a.first(:end, |$c) }, X::Adverb) })) };
+law 'first with True or False as the matcher is refused: it was an expression', triples-of(@lists.grep(*.elems).list, (True, False).list, (\(), \(:k), \(:kv), \(:p), \(:v)).list, :n(60)), -> @a, $bool, $c {
+    ('method' => throws-a({ @a.first($bool, |$c) }, X::Match::Bool), 'sub' => throws-a({ first($bool, @a, |$c) }, X::Match::Bool), 'sub of a list' => throws-a({ first($bool, |@a, |$c) }, X::Match::Bool),
+     'end' => throws-a({ @a.first($bool, :end, |$c) }, X::Match::Bool), 'sub end' => throws-a({ first($bool, @a, :end, |$c) }, X::Match::Bool)) };
+law 'under any adverb the test runs up to the element found and no further', triples-of(@lists, (-5 .. 5).list, (\(:k), \(:kv), \(:p), \(:v)).list), -> @a, $k, $c { my $n = 0; my &test = sub (Int $x) { $n++; $x > $k };
+    @a.first(&test, |$c); my $front = $n; $n = 0; @a.first(&test, :end, |$c); my @at = places(@a, * > $k);
+    ('front' => equal($front, @at ?? @at[0] + 1 !! @a.elems), 'end' => equal($n, @at ?? @a.elems - @at[*-1] !! @a.elems)) };
+law 'a false :k, :kv or :p is no adverb; a false :v is refused', @lk, -> @a, $k {
+    (':!kv' => @a.first(* > $k, :!kv) === @a.first(* > $k), ':end :!kv' => @a.first(* > $k, :end, :!kv) === @a.first(* > $k, :end), ':end :!k' => @a.first(* > $k, :end, :!k) === @a.first(* > $k, :end),
+     ':end :!p' => @a.first(* > $k, :end, :!p) === @a.first(* > $k, :end), ':!v' => !@a || throws-a({ @a.first(Int, :!v) }), ':end :!v' => !@a || throws-a({ @a.first(Int, :end, :!v) })) };
+law 'what first gives is the element itself, which can be changed there', @lk, -> @a, $k { my @b = @a; my @c = @a; my @at = places(@a, * > $k);
+    !@at || do { @b.first(* > $k).++; try @c.first(* > $k, :end) = 99; my @x = @a; @x[@at[0]]++; my @y = @a; @y[@at[*-1]] = 99; ('first' => alike(@b, @x), 'from the end, or refused' => @c eqv @a || alike(@c, @y)) } };
+
 done-laws;

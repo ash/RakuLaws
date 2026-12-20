@@ -46,7 +46,7 @@ law 'regional indicators pair up from the left, however they were joined', pairs
     ('chars' => equal(($a ~ $b).chars, ($m + $n + 1) div 2), 'pairs' => alike(($a ~ $b).comb.map(*.ords.List).List, @all.rotor(2, :partial).map(*.List).List)) };
 
 # mass-equality.t: canonical equivalence is equality of strings
-my @marked = (^200).map({ [ one-of(@bases), |(^(1 + rnd(5))).map({ one-of(@marks) }) ].item }).list;
+my @marked = (^200).map({ [ one-of(@bases), |(^(1 + rnd(5))).map({ one-of(@marks) }).eager ].item }).list;
 law 'strings are equal just when their NFD is', (|pairs-of(@marked, @marked), |@marked.map({ ($_, [$_[0], |$_[1 .. *].reverse].item) })).list, -> @a, @b {
     my ($x, $y) = text(@a), text(@b); my $same = $x.NFD.list.List eqv $y.NFD.list.List;
     ('eq' => ($x eq $y) == $same, 'ne' => ($x ne $y) != $same, '===' => ($x === $y) == $same, 'cmp' => ($x cmp $y === Same) == $same, 'key' => (%($x => 1){$y}:exists) == $same) };

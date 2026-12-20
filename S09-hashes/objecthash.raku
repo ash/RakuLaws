@@ -5,8 +5,8 @@ use MONKEY-SEE-NO-EVAL;
 
 # Keys that a plain hash would mix up: an object hash tells them apart by ===.
 my @keys   = 1, '1', 1.0, 1e0, True, 'True', 0, '0', 0.0, False, '', 2, 5/2, 2.5e0, <1>, 1+0i;
-my @lists  = (^120).map({ (^rnd(9)).map(-> $ { my $k = one-of(@keys); $k => rnd(100) }).List.item }).List;
-my @ints   = (^100).map({ (^rnd(9)).map(-> $ { my $k = rnd(11) - 5; $k => rnd(100) }).List.item }).List;
+my @lists  = (^120).map({ (^rnd(9)).map(-> $ { my $k = one-of(@keys); $k => rnd(100) }).eager.List.item }).List;
+my @ints   = (^100).map({ (^rnd(9)).map(-> $ { my $k = rnd(11) - 5; $k => rnd(100) }).eager.List.item }).List;
 
 # The model: a list of pairs searched from the end.
 sub model-get(@pairs, $k) { for @pairs.reverse { return .value if .key === $k }; Nil }
@@ -52,5 +52,21 @@ law 'push gathers repeated keys', @ints, -> $l { my %h{Int}; %h.push: $_ for $l.
 # Several levels.
 law ':exists through several levels, with lists of keys', triples-of((1, -9), (2, -9), (3, -9)), -> $a, $b, $c { my %h{Int} = 1 => { 2 => { 3 => 42 } };
     ('one' => (%h{$a; $b; $c}:exists) === ($a == 1 && $b == 2 && $c == 3), 'lists' => alike((%h{1; 2, $b; 3, $c}:exists).List, ((2, $b) X (3, $c)).map(-> ($x, $y) { $x == 2 && $y == 3 }).List)) };
+
+# Keys for two to four levels, one key or a list of them at each. A missing key stands only where no list follows:
+# whether it then answers once or for each combination is not specified.
+my @key-lists = (^120).map({ my $n = 2 + rnd(3); my @l = (^$n).map(-> $i { rnd(2) ?? $i + 1 !! (^(1 + rnd(3))).map({ $i + 1 }).List }); my $last = (^$n).first({ @l[$_] ~~ List && @l[$_].elems > 1 }, :end) // 0; my $at = $last + rnd($n - $last);
+    @l[$at] = @l[$at] ~~ List ?? (|@l[$at].list, -9) !! -9 if rnd(2) && ($at > $last || @l[$at] ~~ List); @l.List }).List;
+sub as-is($x) { $x ~~ List ?? $x.list !! $x }
+sub there(@path) { my $at = { 1 => { 2 => { 3 => 42 } } }; for @path -> $k { return False unless $at ~~ Associative && ($at{$k}:exists); $at = $at{$k} }; True }
+sub asked(%a, @l) { given +@l { when 2 { %a{as-is(@l[0]); as-is(@l[1])}:exists }; when 3 { %a{as-is(@l[0]); as-is(@l[1]); as-is(@l[2])}:exists }; when 4 { %a{as-is(@l[0]); as-is(@l[1]); as-is(@l[2]); as-is(@l[3])}:exists } } }
+law ':exists with a list at any level answers for every combination, with single keys once', (|((1, 2, 3), (1, 2, 3, 4), (-9, 2, 3), (1, -9, 3), (1, 2, -9), ((1, 1), 2, 3), ((1, -9), 2, 3), (1, (2, -9), 3), ((1, 1), (2, 2), (3, 3)), (1, (1, 2, 3))), |@key-lists).List, -> @levels { my $one = so(@levels.map(* !~~ List).all); my @paths = [X] @levels.map({ as-is($_).List }); my @want = @paths.map({ there(.List) });
+    my %p = 1 => { 2 => { 3 => 42 } }; my %o{Any} = 1 => { 2 => { 3 => 42 } }; my $p = asked(%p, @levels); my $o = asked(%o, @levels); $one ?? alike($p, @want[0]) && alike($o, @want[0]) !! ('plain' => alike($p.List, @want.List), 'object hash' => alike($o.List, @want.List)) };
+law 'a bound value is stored, and is the variable', pairs-of((1/5, 1/2, 3/4), (3, 8), :n(6)), -> $k, $v { my Int %h{Rat} = 1/2 => 1; my Int $x = $v; %h{$k} := $x; my $n = %h.elems; my $got = %h{$k}; $x = 99; ('stored' => equal($got, $v), 'elems' => equal($n, $k == 1/2 ?? 1 !! 2), 'the variable' => equal(%h{$k}, 99)) };
+law 'push into a typed hash checks the key, the value, and the array it would have to make', [1], -> $ { my Int %h{Rat} = 0.5 => 1; my %a{Rat};
+    ('a second value' => throws-a({ %h.push: 0.5 => 2 }), 'a new key' => do { %h.push: 0.9 => 3; equal(%h{0.9}, 3) }, 'another key type' => throws-a({ %h.push: 1 => 3 }), 'another value type' => throws-a({ %h.push: 1.1 => 0.2 }), 'kept' => equal(%h{0.5}, 1), 'without a value type' => do { %a.push: 0.5 => 1; %a.push: 0.5 => 2; alike(%a{0.5}.List, (1, 2)) }) };
+law 'an empty hash lists as nothing', [1], -> $ { (my %h1).list.elems == 0 && (my %h2{Any}).list.elems == 0 && (my Int %h3).list.elems == 0 && (my Int %h4{Int}).list.elems == 0 && do { my %h{Any} = 1 => 2; %h{1}:delete; %h.list.elems == 0 } };
+law '{*} of an object hash is all its values, type objects as keys too', @lists, -> $l { my %h{Mu} = $l.list; %h{Mu} = 1001; %h{Any} = 1002; alike(%h{*}.sort.List, (1001, 1002, |%h.keys.grep(*.defined).map({ %h{$_} })).sort.List) };
+law 'the same text with different roles mixed in is a different key each time', strings(:n(20)), -> $s { my $r1 = role { method foo() { 5 } }; my $r2 = role { method foo() { 7 } }; my %h{Any}; %h{$s but $r1} = 9; %h{$s but $r2} = 11; %h{$s} = 1; ('three keys' => equal(%h.elems, 3), 'what they are' => alike(%h.keys.map({ .?foo // 0 }).sort.List, (0, 5, 7)), 'the plain one' => equal(%h{$s}, 1)) };
 
 done-laws;

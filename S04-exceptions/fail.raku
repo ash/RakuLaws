@@ -191,4 +191,10 @@ law '$! is the latest exception of its routine, and each routine has its own', p
     my $seen = inner();
     ('inner' => same-str($seen, $b), 'outer' => same-str($!.message, $a)) };
 
+law 'a Failure asked for its truth or whether it is defined answers with a Bool', @payloads, -> $p { my sub f { fail $p }; my $a = f(); my $b = f(); my $c = f(); my $d = f(); my $e = f();
+    ('?' => (?$a) === False, '.defined' => $b.defined === False, '!' => (!$c) === True, 'so' => (so $d) === False, '.Bool' => $e.Bool === False) };
+law 'under use fatal no test of a Failure throws, and each gives what the test of False gives', @words.head(8), -> $w { use fatal; my $on = 0; unless failing($w) { $on = 1 }; my $and = failing($w) && 1; my $pick = failing($w) ?? 1 !! 2; my $so = so failing($w); my $not = not failing($w); my $bang = !failing($w); my $ask = ?failing($w); my $def = defined failing($w);
+    ('&&' => !$and.defined, 'unless' => $on == 1, '?? !!' => $pick == 2, 'so' => $so === False, 'not' => $not === True, '!' => $bang === True, '?' => $ask === False, 'defined' => $def === False) };
+law 'a Failure kept or tested does not set $!', @payloads, -> $p { my sub f { fail $p }; $! = Nil; my @fails = f(), f(); my $kept = f(); my $one = $!.defined; my $tested = so $kept; .so for @fails; ('kept' => !$one, 'tested' => !$!.defined, 'a Failure' => so(@fails.all ~~ Failure)) };
+
 done-laws;

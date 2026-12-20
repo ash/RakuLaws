@@ -44,4 +44,6 @@ law 'reading outside the buffer fails; a Blob cannot be written', pairs-of(@bufs
     fails({ $buf.read-ubits(-1, $n) }) && fails({ $buf.read-bits(-1, $n) }) && fails({ $buf.read-ubits(80, $n) }) && fails({ $buf.read-ubits(80 - $n + 1, $n) }) && fails({ $buf.write-ubits(-1, $n, 1) })
     && fails({ blob8.new(@b.list).write-ubits(0, $n, 1) }) };
 
+law 'write-bits and write-ubits before the start are refused', triples-of(@bufs, (-1, -8, -80), (1, 8, 24)), -> @b, $from, $n { my $buf = buf8.new(@b.list); fails({ $buf.write-bits($from, $n, 1) }) && fails({ $buf.write-ubits($from, $n, 1) }) && fails({ buf8.write-bits($from, $n, 1) }) && alike($buf.list.List, @b.List) };
+
 done-laws;

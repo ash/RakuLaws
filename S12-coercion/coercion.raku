@@ -45,5 +45,22 @@ law 'a coercion into a subset must land in the subset', @rats, -> $x { my subset
 law 'a coercion type as a type parameter coerces in the methods of the role', @mixed, -> $x { my role Box[::T] { method take(T $v) { $v } }; my class StrBox does Box[Str:D(Cool)] { }; my role Two[::A, ::B] { method both(A $a, B $b) { ($a, $b) } }; my class IB does Two[Str(Any), Bool(Any)] { };
     same(StrBox.take($x), ~$x) && throws-a({ StrBox.take(Mu.new) }) && alike(IB.both($x, $x), (~$x, ?$x)) };
 
+# More of COERCE, and of the targets with a smiley.
+class SubTemp is Temp { submethod COERCE(Numeric:D $n) { self.new(deg => $n * 10, how => 'sub') } }
+class SubSubTemp is SubTemp { multi method COERCE(List:D $l) { self.new(deg => $l[0], how => 'list') } }
+law 'a submethod COERCE works for its own class, hides what it inherits there, and is not inherited', @ints, -> $x { my sub f(SubTemp() $t) { $t }; my sub g(SubSubTemp() $t) { $t }; my SubTemp() $v = $x;
+    ('its class' => f($x).WHAT === SubTemp && equal(f($x).deg, $x * 10) && equal($v.deg, $x * 10), 'hides' => throws-a({ f(~$x) }, X::Coerce::Impossible), 'not inherited' => g($x).WHAT === SubSubTemp && same(g($x).deg, $x) && g($x).how eq 'int', 'grandparent' => same(g(~$x).deg, $x), 'own' => same(g(($x,)).deg, $x)) };
+law 'a role with a multi new coerces into an instance of its pun', @ints, -> $x { my role R { has Str:D $.attr is required; multi method new(Int:D $n) { self.new(attr => "new $n") }; multi method COERCE(Str:D $s) { R.new(attr => "COERCE $s") } };
+    my $n = R($x); my $s = R(~$x); ('new' => same-str($n.attr, "new $x"), 'COERCE' => same-str($s.attr, "COERCE $x"), 'pun' => $n.WHAT === R.^pun && $s.WHAT === R.^pun) };
+law 'a return type T:D() makes a T with COERCE, and COERCE must return a defined one', @any, -> $x { my class Made { has $.val; multi method COERCE(Num) { Made }; multi method COERCE($val) { self.new(:$val) } }; my sub f($v --> Made:D()) { $v }; my class Nasty { multi method COERCE(Str) { ::?CLASS } }; my sub g($v --> Nasty:D()) { $v };
+    ('a value' => $x ~~ Num || (f($x).WHAT === Made && f($x).val === $x), 'a type object from COERCE' => $x !~~ Num || throws-a({ f($x) }, X::Coerce::Impossible), 'a type object, or no candidate' => throws-a({ g($x) }, X::Coerce::Impossible), 'Nil' => f(Nil) === Nil) };
+law 'the method named after the target must return the target, and a defined one for :D', (1,), -> $ { my class C { ... }; my class P { method C { C }; method D { 5 } }; my class C is P { }; my class D is P { };
+    my sub c(C(P) $x) { $x }; my sub d(D(P) $x) { $x }; my sub cd(C:D(P) $x) { $x }; my sub s(Str:D(Cool:D) $x) { $x }; my sub t(Str(Cool:D) $x) { $x };
+    ('right' => c(P) === C, 'another type' => throws-a({ d(P) }, X::Coerce::Impossible), 'not defined' => throws-a({ cd(P) }), 'source not defined' => throws-a({ s(Cool) }) && throws-a({ t(Cool) }), 'defined' => same-str(s(23), '23') && same-str(t(23), '23')) };
+law 'a variable of a coercion type starts as the target type', (1,), -> $ { my Int(Any) $i; my Str() $s; my Rat(Str) $r; my Int() @a; my Int() %h; $i === Int && $s === Str && $r === Rat && @a.elems == 0 && %h.elems == 0 };
+law 'a coercion type on the invocant gives the method the target', (1,), -> $ { my class Kid { ... }; my class Co { method Kid { Kid.new }; method inv(Kid(Co) \SELF:) { SELF } }; my class Kid is Co { }; Co.inv.WHAT === Kid && Kid.inv === Kid };
+law 'a value T(F) does not take: Impossible from .^coerce, a type check in an assignment', (pi, 1, 2.5, True, [1], Any), -> $x { ('Int(Str)' => throws-a({ Str(Date).^coerce($x) }, X::Coerce::Impossible), 'variable' => throws-a({ my Rat(Str) $v = $x }, X::TypeCheck::Assignment) || $x ~~ Rat,
+    'that it takes' => Int(Str).^coerce('42') === 42) };
+
 table 'int-coercion', ('12', ' 12 ', '1e2', '1/2', 'x', '', 1.9, -1.9, 2e0, True, (1, 2, 3), { a => 1 }, 1 .. 4, '３'), -> $x { my Int() $v = $x; $v };
 done-laws;

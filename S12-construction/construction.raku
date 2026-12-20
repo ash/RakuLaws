@@ -53,5 +53,7 @@ law 'CREATE makes an object without running anything; its containers are there',
 law 'new on an instance makes a new object of its class, without its values', pairs-of(@values, @values), -> $a, $b { my $p = Pt.new(x => $a, y => $b); my $q = $p.new(x => $b); $q.WHAT === Pt && same($q.x, $b) && $q.y === Any && same($p.x, $a) };
 law 'native attributes through BUILD and TWEAK',   pairs-of((-100 .. 100).list, (0 .. 255).list), -> $i, $u { my class N { has int $.i; has num $.n; has str $.s; has uint8 $.u; submethod BUILD(:$!i, :$!s) { }; submethod TWEAK(:$!u, num :$!n) { } }; my $o = N.new(:$i, n => $i.Num, s => ~$i, :$u);
     alike(($o.i, $o.n, $o.s, $o.u), ($i, $i.Num, ~$i, $u)) };
+law 'a private attribute named in the signature of BUILD may be left out', pairs-of(@values, int-lists(:n(60))), -> $x, $l { my class C { has $!s; has @!a; has %!h; submethod BUILD(:$!s, :@!a, :%!h) { }; method all { ($!s, @!a.List, %!h.elems) } };
+    alike(C.new.all, (Any, (), 0)) && same(C.new(s => $x).all[0], $x) && alike(C.new(a => $l.list).all[1], $l.List) && C.new(h => { k => $x }).all[2] == 1 };
 
 done-laws;

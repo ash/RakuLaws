@@ -45,7 +45,7 @@ law 'm: and .match take the same modifiers',  @ab, -> $s {
 # :nth
 law ':nth(n) is the nth match of :g, and no match past the last', @counted, -> $pattern, $s, $n {
     my $r = @patterns[$pattern]; my $m = $s.match($r, :nth($n)); my @all = $s.match($r, :g);
-    $n <= @all ?? ($m ~~ Match && alike(span($m), span(@all[$n - 1]))) !! (!$m.defined || 'undefined' => same-str($m.raku, 'Nil')) };
+    $n <= @all ?? ($m ~~ Match && alike(span($m), span(@all[$n - 1]))) !! !$m.defined };
 law ':nth with a list or a range picks those', @counted, -> $pattern, $s, $n {
     my $r = @patterns[$pattern]; my @all = $s.match($r, :g);
     ('list' => alike(spans($s.match($r, :nth($n, $n + 2))), spans(@all[$n - 1, $n + 1].grep(*.defined))), 'range' => alike(spans($s.match($r, :nth($n .. $n + 1))), spans(@all[$n - 1, $n].grep(*.defined))),

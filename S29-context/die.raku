@@ -35,4 +35,12 @@ law 'sleep-timer returns the Duration that is left, 0 after sleeping', (|@short,
 law 'sleep-until waits for a time to come and says so', @short.grep(* > 0.004).List, -> $s { my $t = now + $s; my $r = sleep-until($t); $r === True && now >= $t - 0.001 };
 law 'and does not wait for one that is past',      (1, 5, 1000), -> $s { sleep-until(now - $s) === False && sleep-until(DateTime.now.earlier(:seconds($s))) === False };
 
+# die in other places.
+my @branches = ('if', -> $c { if $c { die "yes" } else { die "no" }; 23 }), ('unless', -> $c { unless $c { die "no" }; die "yes"; 23 }), ('?? !!', -> $c { $c ?? die("yes") !! die("no"); 23 }), ('given', -> $c { given $c { when .so { die "yes" }; default { die "no" } }; 23 }),
+    ('if in for', -> $c { for 1 .. 3 { if $c { die "yes" } else { die "no" } }; 23 }), ('with', -> $c { with ($c ?? 1 !! Int) { die "yes" } else { die "no" }; 23 }), ('and or', -> $c { $c and die "yes"; $c or die "no"; 23 });
+law 'die in a branch comes out of it, from the branch that was taken', pairs-of(@branches, (True, False)), -> $b, $c { my $after = False; my $v = do { try { $b[1]($c); $after = True; 23 } }; my $e = $!; ('message' => same-str($e.message, $c ?? 'yes' !! 'no'), 'ends there' => $after === False, 'value' => !$v.defined) };
+my @returns = ('return die', -> $s { my sub f { return die $s }; f() }), ('return (…, die)', -> $s { my sub f { return (1, die($s)) }; f() }), ('return f(die)', -> $s { my sub g($x) { 1 }; my sub f { return g(die $s) }; f() }), ('method', -> $s { my class M { method m { return die $s } }; M.m });
+law 'die in what is returned is thrown, and nothing is returned', pairs-of(@returns, @texts.grep(*.chars).head(6).List), -> $r, $s { my $after = False; my $e = exception-of({ $r[1]($s); $after = True; 1 }); ('message' => $e ~~ X::AdHoc && same-str($e.message, $s), 'ends there' => $after === False) };
+law 'sleep-until a DateTime to come waits for it and says so', (0.02, 0.1), -> $s { my $t = DateTime.now.later(:seconds($s)); my $r = sleep-until($t); ('True' => $r === True, 'waited' => DateTime.now.Instant >= $t.Instant - 0.005) };
+
 done-laws;

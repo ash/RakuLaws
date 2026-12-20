@@ -20,5 +20,6 @@ law 'a trait can add a method or a role to the class', words-domain(:n(20)), -> 
 law 'traits are applied in the order written',     (2 .. 6).list, -> $n { @seen = (); EVAL "my class Many{++$} " ~ (^$n).map({ "is noticed($_)" }).join(' ') ~ ' { }'; alike(@seen.map(*[1]).List, (^$n).List) };
 law 'is, does and a parameterized role in one declaration', @values, -> $x { my class P { method p { 'p' } }; my class C is P does cool does Marked['red'] { }; my $o = C.new(cool => $x); $o.p eq 'p' && same($o.cool, $x) && $o.mark eq 'red' && $o ~~ P && $o ~~ cool && $o ~~ Marked };
 law 'a trait nobody has defined is an error that names it', words-domain(:n(15)), -> $w { my $e = exception-of({ EVAL "my class X \{ \}; my sub f is no-$w \{ \}" }); $e.defined && $e.message.contains("no-$w") && throws-a({ EVAL "my class K is no-$w \{ \}" }) };
+law 'is with the name of a role mixes it into a variable and into a class', @values.grep(Int).List, -> $n { my $r = "Trait{++$}"; my @got = EVAL "my role $r \{ has \$.held = $n \}; my \$a is $r; my class K is $r \{ \}; (\$a.held, K.new.held, K.new(held => 'own').held, K ~~ $r)"; ('variable' => same(@got[0], $n), 'class' => same(@got[1], $n), 'by new' => same-str(@got[2], 'own'), 'does it' => @got[3] === True) };
 
 done-laws;

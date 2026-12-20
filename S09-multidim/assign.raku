@@ -6,19 +6,19 @@ use Test::Laws;
 my @dims = (1 .. 4).list;
 my @rc   = pairs-of(@dims, @dims, :n(60));
 # A shape and a list of rows of any lengths, some of which do not fit it.
-my @jagged = (^150).map({ my ($r, $c) = 1 + rnd(4), 1 + rnd(4); ($r, $c, (^rnd($r + 2)).map({ (^rnd($c + 2)).map({ 1 + rnd(99) }).List }).List) }).List;
+my @jagged = (^150).map({ my ($r, $c) = 1 + rnd(4), 1 + rnd(4); ($r, $c, (^rnd($r + 2)).map({ (^rnd($c + 2)).map({ 1 + rnd(99) }).eager.List }).eager.List) }).List;
 sub rows($r, $c) { (^$r).map(-> $i { (^$c).map({ $i * 10 + $_ + 1 }).List }).List }
 
 law 'rows that fit are stored, and what they leave out stays undefined; rows that do not fit are refused', @jagged, -> $r, $c, $rows { my @a[$r; $c]; my $fits = $rows.elems <= $r && so($rows.map(*.elems <= $c).all);
     my $e = exception-of { @a = $rows.list; 1 };
-    $fits ?? ('lives' => !$e.defined, 'cells' => so((^$r X ^$c).map(-> ($i, $j) { (@a[$i; $j] // 0) == (($rows[$i] // ())[$j] // 0) }).all)) !! ('refused' => $e.defined) };
+    $fits ?? ('lives' => !$e.defined, 'cells' => so((^$r X ^$c).map(-> ($i, $j) { (@a[$i; $j] // 0) == (($rows[$i] // ())[$j] // 0) }).all)) !! ('refused' => $e.defined,) };
 law 'the same for a native array, where what is left out is 0', @jagged, -> $r, $c, $rows { my int @a[$r; $c]; my $fits = $rows.elems <= $r && so($rows.map(*.elems <= $c).all);
     my $e = exception-of { @a = $rows.list; 1 };
-    $fits ?? ('lives' => !$e.defined, 'cells' => so((^$r X ^$c).map(-> ($i, $j) { @a[$i; $j] == (($rows[$i] // ())[$j] // 0) }).all)) !! ('refused' => $e.defined) };
+    $fits ?? ('lives' => !$e.defined, 'cells' => so((^$r X ^$c).map(-> ($i, $j) { @a[$i; $j] == (($rows[$i] // ())[$j] // 0) }).all)) !! ('refused' => $e.defined,) };
 law 'a flat list cannot be assigned to two dimensions', @rc, -> $r, $c { my @a[$r; $c]; my int @n[$r; $c];
     ('object' => throws-a({ @a = 1 .. $r * $c; 1 }, X::Assignment::ToShaped), 'native' => throws-a({ @n = 1 .. $r * $c; 1 }, X::Assignment::ToShaped)) };
 law 'a shaped array can be assigned to one of the same shape only', triples-of(@rc, @rc, [1], :n(100)), -> $p, $q, $ { my ($r, $c) = $p.list; my ($s, $d) = $q.list; my @a[$r; $c] = rows($r, $c); my @b[$s; $d]; my $e = exception-of { @b = @a; 1 };
-    ($r, $c) eqv ($s, $d) ?? ('lives' => !$e.defined, 'copied' => alike(@b.values.List, @a.values.List)) !! ('refused' => $e ~~ X::Assignment::ArrayShapeMismatch) };
+    ($r, $c) eqv ($s, $d) ?? ('lives' => !$e.defined, 'copied' => alike(@b.values.List, @a.values.List)) !! ('refused' => $e ~~ X::Assignment::ArrayShapeMismatch,) };
 law 'native and object arrays of one shape can be assigned to each other', @rc, -> $r, $c { my @a[$r; $c] = rows($r, $c); my int @n[$r; $c] = @a; my @b[$r; $c] = @n; my int @m[$r; $c] = @n;
     ('to native' => alike(@n.values.List, @a.values.List), 'and back' => alike(@b.values.List, @a.values.List), 'native to native' => alike(@m.values.List, @n.values.List)) };
 law 'an assignment copies: changing the copy leaves the first alone', @rc, -> $r, $c { my @a[$r; $c] = rows($r, $c); my @b[$r; $c] = @a; @b[0; 0] = 'x'; equal(@a[0; 0], 1) && @b[0; 0] eq 'x' };
@@ -35,5 +35,9 @@ law 'elems is the first dimension, and the cells are the product', triples-of(@d
     ('elems' => equal(@a.elems, $x) && equal(@n.elems, $x), 'cells' => equal(@a.keys.elems, $x * $y * $z) && equal(@n.values.elems, $x * $y * $z), 'end' => equal(@a.end, $x - 1)) };
 law 'a shaped attribute gives each object its own array', (1 .. 9).list, -> $v { my class C { has @.a[3, 2] }; my $x = C.new; my $y = C.new; $x.a[2; 1] = $v;
     ('shape' => alike($x.a.shape, (3, 2)), 'stored' => equal($x.a[2; 1], $v), 'own' => !$y.a[2; 1].defined, 'bounds' => throws-a({ $x.a[3; 1] = 1 }) && throws-a({ $x.a[1; 2] = 1 })) };
+
+law 'a native shaped array can be assigned to one of the same shape only', triples-of(@rc, @rc, [1], :n(100)), -> $p, $q, $ { my ($r, $c) = $p.list; my ($s, $d) = $q.list; my int @a[$r; $c] = rows($r, $c); my int @b[$s; $d]; my $e = exception-of { @b = @a; 1 }; my $f = exception-of { my int @n[$s; $d] = @a; 1 };
+    ($r, $c) eqv ($s, $d) ?? ('lives' => !$e.defined && !$f.defined, 'copied' => alike(@b.values.List, @a.values.List)) !! ('refused' => $e ~~ X::Assignment::ArrayShapeMismatch, 'in a declaration' => $f ~~ X::Assignment::ArrayShapeMismatch) };
+law 'the elems of a shaped attribute are its first dimension', [1], -> $ { my class C { has @.a[3, 2]; has int @.n[4; 2] }; my $x = C.new; equal($x.a.elems, 3) && alike($x.a.shape, (3, 2)) && equal($x.n.elems, 4) };
 
 done-laws;

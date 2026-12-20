@@ -58,4 +58,8 @@ law 'in a loop, each iteration keeps or restores by its own value', lists-of(@va
     for @l -> $result { let $v = $v + 1; $result }
     equal($v, @l.grep(*.defined).elems) };
 
+law 'let on a hash with object keys restores it when the block fails, whatever was done to it', pairs-of(@lists, @values, :n(100)), -> $l, $result { my %h{Pair}; %h{(a => +$_)} = 2 for $l.list; my %was{Pair}; %was{(a => +$_)} = 2 for $l.list; my %new{Pair};
+    sub change { let %h; %h{(a => 1)} = 42; %h{(b => 7)} = 1; %new{.key} = .value for %h.pairs; $result }; change();
+    $result.defined ?? alike(%h, %new) !! alike(%h, %was) };
+
 done-laws;

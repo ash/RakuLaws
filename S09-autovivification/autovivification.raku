@@ -6,8 +6,8 @@ use MONKEY-SEE-NO-EVAL;
 
 # A path is a list of steps: an Int steps into an array, a Str into a hash.
 sub step(Int $kind) { $kind ?? rnd(4) !! one-of(<a b c key>) }
-my @paths = (^200).map({ (^(1 + rnd(3))).map({ step(rnd(2)) }).List.item }).List;
-my @long  = (^120).map({ (^(1 + rnd(5))).map({ step(rnd(2)) }).List.item }).List;
+my @paths = (^200).map({ (^(1 + rnd(3))).map({ step(rnd(2)) }).eager.List.item }).List;
+my @long  = (^120).map({ (^(1 + rnd(5))).map({ step(rnd(2)) }).eager.List.item }).List;
 
 # What an assignment to a path in an empty variable must build, made from the inside out.
 sub built(@path, $v) { my $x = $v; for @path.reverse -> $k { my $in = $x; if $k ~~ Int { my @a; @a.push(Any) for ^$k; @a.push($in); $x = @a } else { my %h; %h{$k} = $in; $x = %h } }; $x }
@@ -43,7 +43,7 @@ sub leaves($s, @at = ()) {
         default          { Empty }
     }
 }
-my @many = (^120).map({ my @kinds = (^(1 + rnd(3))).map({ rnd(2) }); my $n = rnd(9); (^$n).map({ @kinds.map({ step($_) }).List.item }).List.item }).List;
+my @many = (^120).map({ my @kinds = (^(1 + rnd(3))).map({ rnd(2) }); my $n = rnd(9); (^$n).map({ @kinds.map({ step($_) }).eager.List.item }).eager.List.item }).List;
 law 'after many assignments the leaves are the paths assigned, with their last values', @many, -> $paths { my $s; my %model; my $n = 0;
     for $paths.list -> $p { $s = made('=', $p, ++$n, $s); %model{$p.join('/')} = $n }
     alike((leaves($s)).sort(*.key).map({ .key => .value }).List, %model.sort(*.key).map({ .key => .value }).List) };
@@ -83,5 +83,8 @@ sub reach(\c, @path) is raw {
 law 'a missing element handed to an rw parameter is created when assigned to', triples-of((0 .. 4).list, <a b c>, (1 .. 9).list, :n(60)), -> $i, $k, $v { my sub w($c is rw) { $c = $v }; my ($one, $two); my %h; w($one[$i]); w($two[$i]{$k}); w(%h{$k}[$i]);
     ('one step' => alike($one, built(($i,), $v)), 'two steps' => alike($two, built(($i, $k), $v)), 'in a hash' => alike(%h, built(($k, $i), $v))) };
 law 'a path walked by a recursive routine, one raw parameter for each step', @long, -> $p { my $s; my $v = reach($s, $p); my $nothing = !$s.defined && !$v.defined; reach($s, $p) = 42; ('reading' => $nothing, 'assigning' => alike($s, built($p, 42))) };
+
+law 'push and unshift make an array of an undefined scalar and of a missing element', int-lists(:n(40)).grep(*.elems).List, -> $l { my ($s, $t, $u, $v); my (@a, @b); my (%h, %g); push $s, |$l; unshift $t, |$l; $u.push(|$l); $v.unshift(|$l); push @a[2], |$l; unshift @b[0], |$l; push %h<k>, |$l; unshift %g<k>, |$l; my @want = $l.list;
+    ('push $s' => $s.WHAT === Array && alike($s, @want), 'unshift $s' => $t.WHAT === Array && alike($t, @want), '.push' => alike($u, @want), '.unshift' => alike($v, @want), '@a[2]' => @a[2].WHAT === Array && alike(@a[2], @want) && equal(@a.elems, 3), '@b[0]' => alike(@b[0], @want), '%h<k>' => %h<k>.WHAT === Array && alike(%h<k>, @want), '%g<k>' => alike(%g<k>, @want)) };
 
 done-laws;

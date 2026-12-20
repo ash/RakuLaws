@@ -75,8 +75,30 @@ my @placed = do { my $n = 1; @failing.map({ $n += 1 + rnd(4); ($_, +$n).List }) 
 my $placed-text = do { my @l = 'use Test;'; for @placed -> ($call, $n) { @l.push('') while @l < $n - 1; @l.push("$call;") }; @l.join("\n") ~ "\n" };
 my ($, $said, $, $name) = |program($placed-text);
 my @reported = $said.comb(/ 'at ' \S+ ' line ' \d+ /);
-law 'a failing test is reported with the file and the line of its call', @placed, -> $call, $n { ('reported' => ?$said.contains("at $name line $n\n")) };
+law 'a failing test is reported with the file and the line of its call', @placed, -> $call, $n { $said.contains("at $name line $n\n") };
 law 'in the order of the calls',                   [1], -> $ { alike(@reported.map({ +.words[*-1] }).unique.List, @placed.map(*[1]).List) };
 
+
+# Calls that the generated cases above do not have: one program, and for each call whether it passes.
+my $types = 'my class Foo { has $.s; method Str { $!s }; method raku { "meowbar" }; method gist { "meowbar" } }; my enum A <a b c>; my subset Even of Int where * %% 2; my role R { }; my role G[::T] { };';
+my $fail = 'sub { fail }()'; my $typed = 'sub { fail X::Syntax::Reserved.new: :instead<foo>, :pos<bar> }()';
+my @more =
+    # the metaclass of a type
+    |(('Any', 'ClassHOW'), ('Foo', 'ClassHOW'), ('Str', 'ClassHOW'), ('Numeric', 'ParametricRoleGroupHOW'), ('R', 'ParametricRoleGroupHOW'), ('A', 'EnumHOW'), ('Bool', 'EnumHOW'), ('UInt', 'SubsetHOW'), ('Even', 'SubsetHOW')).map(-> ($t, $how) { |<ClassHOW ParametricRoleGroupHOW EnumHOW SubsetHOW>.map(-> $h { ('isa-ok of a metaclass', "isa-ok $t.HOW, Metamodel::$h", $h eq $how) }) }),
+    # cmp-ok with any operator
+    |(("Mu, '=:=', Mu", True), ("Mu, '=:=', Any", False), ("Int, '=:=', Int", True), ("5, '%%', 5", True), ("5, '%%', 2", False), ("'ab', '~~', /b/", True), ("'ab', '~~', Int", False), ("Foo.new, '~~', Foo", True), ("'foo', '~~', Foo.new(:s<z>)", False), ("(1, 2), 'eqv', (1, 2)", True), ("(1, 2), 'eqv', [1, 2]", False), ("2, '(elem)', (1, 2)", True), ("3, '(elem)', (1, 2)", False)).map(-> ($c, $ok) { ('cmp-ok with any operator', "cmp-ok $c", $ok) }),
+    # like and unlike
+    |(('foo', '/foo/', True), ('foo', '/bar/', False), ('a42', '/\d+/', True), ('', '/x/', False)).map(-> ($s, $r, $ok) { |(("like and unlike of an object", "like Foo.new(:s('$s')), $r", $ok), ("like and unlike of an object", "unlike Foo.new(:s('$s')), $r", !$ok)) }),
+    # is-deeply of Seqs, junctions and type objects
+    |(('(1, 2).Seq', '(1, 2).Seq', True), ('(1, 2).Seq', '(1, 3).Seq', False), ('().Seq', '().Seq', True), ('().Seq', '(1,).Seq', False), ('any(1, 2, 3)', 'none(4, 5, 6)', True), ('any(1, 2)', 'none(1, 2)', False), ('2', 'none(1, 2, 3)', False), ('2', 'any(1, 2, 3)', True), ('Seq', 'Seq', True), ('Seq', '42', False), ('42', 'Seq', False), ('Int', 'Int', True), ('Int', 'Str', False), ('Foo', 'Foo', True), ('Seq', 'List', False)).map(-> ($a, $b, $ok) { ('is-deeply of Seqs, junctions and type objects', "is-deeply $a, $b", $ok) }),
+    # fails-like: a failure nobody has looked at, of the type, with the attributes
+    |((("\{ $fail \}, Exception", True), ("\{ $fail \}, X::AdHoc", True), ("\{ $typed \}, X::Syntax::Reserved, :instead<foo>, :pos<bar>", True), ("\{ $typed \}, X::Syntax::Reserved, :instead<foo>", True), ("\{ $typed \}, X::Syntax::Reserved, :instead<other>", False), ("\{ $typed \}, X::Syntax::Reserved, :instead<foo>, :pos<other>", False), ("\{ $typed \}, X::Syntax::Reserved, instead => *.contains('oo')", True), ("\{ $typed \}, X::Method::NotFound", False),
+        ("\{ $fail.sink \}, Exception", False), ("\{ (my \$f := $fail).so; \$f \}, Exception", False), ("\{ $typed.sink \}, X::Syntax::Reserved, :instead<foo>, :pos<bar>", False), ('{ 42 }, Exception', False)).map(-> ($c, $ok) { |(('fails-like of a block', "fails-like $c", $ok), ('fails-like of a string', "fails-like " ~ $c.subst(/^ '{ ' (.*?) ' }, ' /, { 'Q[' ~ $0 ~ '], ' }), $ok)) }));
+# What Test writes to the errors is thrown away, as above: nobody reads it, and a full pipe would stop the program.
+my ($more-out, $, $) = |program("BEGIN \$*ERR = class \{ method print(*@) \{ True }; method say(*@) \{ True }; method flush \{ True } }.new; use Test;\n$types\n" ~ @more.kv.map(-> $i, $c { "$c[1], 'case';\nsay qq[\\x[1]$i];\n" }).join);
+my %more-line; my %more-count; { my @seen; for $more-out.lines { if .starts-with("\x[1]") { %more-line{.substr(1)} = @seen.elems ?? @seen[*-1] !! 'nothing'; %more-count{.substr(1)} = +@seen; @seen = () } elsif $_ ~~ /^ ['not ']? 'ok ' / { @seen.push($_) } } }
+my @groups = @more.map(*[0]).unique;
+for @groups -> $group { my @these = (^@more).grep({ @more[$_][0] eq $group }).map(-> $i { (@more[$i][1], @more[$i][2], $i) }).List;
+    law "$group: one test, ok exactly when it should be", @these, -> $call, $passes, $i { my $l = %more-line{$i} // 'nothing'; ('line' => same-str($l.words.head($passes ?? 1 !! 2).join(' '), $passes ?? 'ok' !! 'not ok'), 'one test' => equal(%more-count{$i} // 0, 1)) } }
 $dir.rmdir;
 done-laws;

@@ -4,7 +4,7 @@ use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 
 my @words = <a b c d e f>;
-my @maps  = (^100).map({ (^rnd(7)).map(-> $ { my $k = one-of(@words); $k => rnd(40) }).List.item }).List;
+my @maps  = (^100).map({ (^rnd(7)).map(-> $ { my $k = one-of(@words); $k => rnd(40) }).eager.List.item }).List;
 my @wrong = ('x', 1.5, 2e0).List;
 
 law 'with values of the right type, a typed hash is the plain hash', @maps, -> $m { my Int %t = $m.list; my %p = $m.list; %t<z> = 1; %p<z> = 1; %t{'a', 'b'} = 5, 6; %p{'a', 'b'} = 5, 6; %t<c>:delete; %p<c>:delete; %t<d>++; %p<d>++;
@@ -24,5 +24,13 @@ law 'antipairs turns pairs round; invert spreads lists first', @maps, -> $m { my
 law 'h = h, g is g laid over h; h = g, h is h laid over g', pairs-of(@maps, @maps, :n(120)), -> $m, $n { my %h = $m.list; my %g = $n.list; my %x = $m.list; my %y = $m.list; %x = %x, %g; %y = %g, %y; my %hg = |$m.list, |$n.list; my %gh = |$n.list, |$m.list;
     ('h, g' => alike(%x.Map, %hg.Map), 'g, h' => alike(%y.Map, %gh.Map), 'h, h' => do { %h = %h, %h; alike(%h.Map, $m.Hash.Map) }, 'other unchanged' => alike(%g.Map, $n.Hash.Map)) };
 law 'the assignment gives the hash itself', pairs-of(@maps, @maps, :n(40)), -> $m, $n { my %h = $m.list; my %g = $n.list; my $r := (%h = %h, %g); $r =:= %h || alike($r.Map, %h.Map) };
+
+law 'the methods give what they give on the plain hash', @maps, -> $m { my Int %t = $m.list; my %p = $m.list; my sub texts($l) { $l.map(*.raku).sort.List }
+    ('pairs' => alike(texts(%t.pairs), texts(%p.pairs)), 'keys' => alike(%t.keys.sort.List, %p.keys.sort.List), 'values' => alike(%t.values.sort.List, %p.values.sort.List), 'kv' => equal(%t.kv.elems, 2 * %p.elems), 'elems' => equal(%t.elems, %p.elems), 'antipairs' => alike(texts(%t.antipairs), texts(%p.antipairs)),
+     'grep' => alike(texts(%t.grep(*.value > 20)), texts(%p.grep(*.value > 20))), 'sort' => alike(%t.sort.map(*.value).List, %p.sort.map(*.value).List), 'max' => !$m || equal(%t.values.max, %p.values.max)) };
+my class Plain { }
+my @values = 42, 'x', (1, 2), [3, 4, 5], { bers => 200, bars => 100 }, { one => 1 }, 7.5, ();
+my @objects = (^60).map({ (^rnd(5)).map({ (('a', 'b', 1, 2.5, Plain, True)[rnd(6)], @values[rnd(+@values)].item) }).eager.List.item }).List;
+law 'invert of an object hash gives one pair for a plain value, one for each item of a list and for each pair of a hash', @objects, -> $l { my %h{Any}; %h{.[0]} = .[1] for $l.list; my @want = %h.keys.map(-> $k { my $v = %h{$k}; $v ~~ Iterable ?? |$v.list.map({ ($_, $k).raku }) !! ($v, $k).raku }).sort; alike(%h.invert.map({ (.key, .value).raku }).sort.List, @want.List) };
 
 done-laws;

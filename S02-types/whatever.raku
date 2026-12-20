@@ -39,7 +39,7 @@ law 'a range with a starred expression at its end is a block that makes a range'
     $r ~~ WhateverCode && alike($r($b), $a .. $b - 1) && alike($x($b), 0 ..^ $b + 1) && (* .. $b) ~~ Range };
 law 'operators that do not curry: assignment, smartmatch against a star, and the comma', @x, -> $a { my $v = *; my @l = (*, $a);
     $v ~~ Whatever && @l[0] ~~ Whatever && ($a ~~ *) === True && (1, *).elems == 2 && True };
-law 'a star smart-matched: * ~~ Type is a block, x ~~ * is true', @x, -> $a { (* ~~ Int)($a) === ($a ~~ Int) && (* !~~ Int)($a) === ($a !~~ Int) && ($a ~~ *) };
+law 'a star smart-matched: * ~~ Type is a block, and so is x ~~ *', @x, -> $a { (* ~~ Int)($a) === ($a ~~ Int) && (* !~~ Int)($a) === ($a !~~ Int) && ($a ~~ *) ~~ WhateverCode };
 law 'a starred expression closes over variables and sees their later values', @two, -> $a, $b { my $n = $b; my &f = * + $n; my $first = f($a); $n = $b + 1; my $second = f($a);
     same($first, $a + $b) && same($second, $a + $b + 1) };
 law 'assuming fixes the first star',                @two, -> $a, $b { my $minus = * - *; my $plus = * + *; same($minus.assuming($a)($b), $a - $b) && same($plus.assuming($a).assuming($b)(), $a + $b) };
@@ -61,4 +61,6 @@ law '** is a HyperWhatever, * is not',              @lists, -> $l {
 table 'whatever-arity', ('* + 1', '* + *', '* * * - *', '*.abs', '*.abs + *', '-*', '* < 5', '1 < * < 5', '* ~~ Int', '*[0]', '*.[0]', '*<a>', '* .. 5', '* xx 3', '* => 1', '*, 1', '(*)', '* // 1', '* && 1', '* max 2', '* ?? 1 !! 2', '*.&abs', '* (elem) (1, 2)', '* x 2', '!*', '* andthen 1', '* = 1', '[+] *, 1'),
     -> $src { use MONKEY-SEE-NO-EVAL; my $v = EVAL($src); $v.^name ~ ($v ~~ Code ?? ' ' ~ $v.arity !! '') };
 
+law 'a call in a starred expression is made each time the expression is called, and not before', (^12).list, -> $n { my $calls = 0; my sub another { ++$calls }; my &f = * + another(); my $before = $calls; my @got = (^$n).map(&f).eager;
+    my $k = 0; my sub step { ++$k }; ('not before' => $before == 0, 'each time' => alike(@got.List, (^$n).map({ 2 * $_ + 1 }).List), 'the call first' => alike((^$n).map(step() + *).eager.List, (^$n).map({ 2 * $_ + 1 }).List), 'as many calls' => $calls == $n && $k == $n) };
 done-laws;

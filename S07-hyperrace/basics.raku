@@ -84,4 +84,13 @@ law 'a batch or a degree below 1 is refused, and the exception says which',
     my $e = exception-of { (^10)."$method"(|($name => $value)) };
     ('type' => $e ~~ X::Invalid::Value) , |($e ~~ X::Invalid::Value ?? ('method' => same-str($e.method, $method), 'name' => same-str($e.name, $name), 'value' => equal($e.value, $value)) !! ()) };
 
+# Exceptions that cross more than one hyper, and what threads might disturb.
+law 'an exception in a plain for over a hyper or a race is not lost', (<hyper race> X (1, 2, 64, 65, 1000)).List, -> ($m, $n) { my $runs = 0; my $e = exception-of { for (1 .. $n)."$m"() { $runs++; die "at once" }; 1 }; ('message' => $e ~~ X::AdHoc && same-str($e.message, 'at once'), 'ran once' => equal($runs, 1)) };
+law 'nor one in a hyper inside a hyper, of either kind', (<hyper race> X <hyper race> X (1, 5)).List, -> ($outer, $inner, $n) { throws-a({ my @r = (^$n)."$outer"(:batch(1), :degree(1)).map({ my @s = (^$n)."$inner"(:batch(1), :degree(1)).map({ die 'deep' }) }); 1 }) };
+my $bytes = Blob.new((^1000).map({ rnd(128) }));
+law 'a slice of a Blob goes through map as it does without them', triples-of((0, 8, 500), (8, 600, 906), @batches, :n(12)), -> $from, $to, $batch { my &f = { .fmt('%20x') }; my $want = $bytes[$from .. $to].map(&f).List; ('hyper' => alike($bytes[$from .. $to].hyper(:$batch).map(&f).List, $want), 'race' => alike($bytes[$from .. $to].race(:$batch).map(&f).sort.List, $want.sort.List)) };
+law 'sprintf in many threads gives each its own result', (('%s %s', -> $i { "$i 42" }), ('%1$s %2$s', -> $i { "$i 42" }), ('%2$s %1$s', -> $i { "42 $i" }), ('%05d|%-4d', -> $i { '0' x (5 - $i.chars) ~ "$i|42  " })), -> $format, &want { (^200).race(:batch(1)).map({ sprintf $format, $_, 42 }).sort.List eqv (^200).map(&want).sort.List };
+law 'of many threads that ask for the iterator one gets it, the others X::Seq::Consumed', (<hyper race> X ^6).List, -> ($m, $) { my $seq = (^10)."$m"(); my $start = Promise.new; my @all = (^4).map({ start { await Promise.anyof($start, Promise.in(20)); my $e = exception-of({ $seq.iterator; 1 }); $e.defined ?? $e.^name !! 'one' } }); $start.keep; await Promise.anyof(Promise.allof(@all), Promise.in(30));
+    ('all ended' => equal(@all.grep(*.status == Kept).elems, 4), 'results' => alike(@all.grep(*.status == Kept).map(*.result).sort.List, ('X::Seq::Consumed' xx 3, 'one').flat.List)) };
+
 done-laws;

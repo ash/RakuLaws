@@ -5,7 +5,7 @@ use Test::Laws;
 # Put the remainders back together: r0 + d0 * (r1 + d1 * (r2 + ...)).
 sub rebuild(@r, @d) { my $v = @r[*-1]; $v = @r[$_] + @d[$_] * $v for (^@d).reverse; $v }
 
-my @divisors = (^200).map({ (^(1 + rnd(4))).map({ 2 + rnd(1000) }).list }).list;
+my @divisors = (^200).map({ (^(1 + rnd(4))).map({ 2 + rnd(1000) }).eager.list }).list;
 
 law 'the remainders rebuild the number',   pairs-of(naturals, @divisors), -> $n, @d { rebuild($n.polymod(@d), @d) == $n };
 law 'there is one remainder more than there are divisors', pairs-of(naturals, @divisors), -> $n, @d {

@@ -1,5 +1,5 @@
 # Laws behind roast/S07-iterators/range-iterator.t (range-iterator.rakudo.moar is its fudged copy)
-# Not covered: .count-only on iterators other than those of Int ranges (Roast skips it on Rakudo); S32-list/seq.raku has the general iterator laws
+# S32-list/seq.raku has the general iterator laws
 use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 
@@ -51,5 +51,10 @@ law 'bool-only says whether anything is left, where there is one', @ranges, -> $
     !$it.can('bool-only') || (?$it.bool-only === ?@m && alike(drain($it), @m.List)) };
 
 table 'range-iterator', @halves.head(40).List, -> $a, $b, $xa, $xb { drain(range($a, $b, $xa, $xb).iterator).raku };
+
+# Roast asks for these too, and skips those of fractions on Rakudo, which has no count-only there.
+law 'count-only of a range of letters, or up to a numeric string, counts what is left', (|(^40).map({ my $a = rnd(26); my $n = rnd(26 - $a); (('a'.ord + $a).chr, ('a'.ord + $a + $n).chr, $n + 1) }).eager, |(^20).map({ my $a = rnd(9); my $b = $a + rnd(60); ($a, ~$b, $b - $a + 1) }).eager, (1, '50', 50)).List, -> $a, $b, $n { my $it = ($a .. $b).iterator; my $k = $n div 2; my $c = $it.count-only; pull($it, $k);
+    ('at first' => equal($c, $n), 'part way' => equal($it.count-only, $n - $k), 'nothing moved' => equal(drain($it).elems, $n - $k)) };
+law 'count-only of a range of fractions counts what is left', (|@halves.head(40), |@nums.head(40), (-1.5, 3.0, False, True), (-1.5e0, 3e0, True, False)).List, -> $a, $b, $xa, $xb { my $it = range($a, $b, $xa, $xb).iterator; my @m = model($a, $b, $xa, $xb); ('count' => equal($it.count-only, @m.elems), 'nothing moved' => alike(drain($it), @m.List)) };
 
 done-laws;

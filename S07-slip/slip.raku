@@ -39,4 +39,7 @@ law 'a slip far into a lazy list', [100000], -> $i { equal((0, |([\+] 1 .. *))[$
 law 'a named argument can be slipped from a hash, a positional from a list', pairs-of(@lists, words-domain(:n(20)), :n(80)), -> $l, $w { my sub f(*@p, *%n) { (@p.List, %n.Map) }; my %h = $w => 1;
     alike(f(|$l, |%h), ($l.List, %h.Map)) };
 
+law 'a Slip in a scalar is one element of [ ], and so is its .raku read back', (|@lists.grep(*.elems).head(30).List, <a b c>, (1,), ('x', 2, 3.5)).List, -> $l { use MONKEY-SEE-NO-EVAL; my $s = slip(|$l.map({ $_ })); my $back = [$s.raku.EVAL]; my $plain = [$s];
+    ('read back' => alike($back, $plain), 'one element' => equal($plain.elems, 1), 'the Slip' => $plain[0] ~~ Slip && alike($plain[0].List, $l.List)) };
+
 done-laws;

@@ -27,4 +27,8 @@ my @expressions = (^60).map({ written(4) }).eager;
 law 'a prefix expression is matched to its end, and not if a character is missing', @expressions, -> $s {
     ('all of it' => so($s ~~ / ^ <&prefix> $ /), 'less' => !($s.chop ~~ / ^ <&prefix> $ /), 'more' => !($s ~ '1' ~~ / ^ <&prefix> $ /)) };
 
+# A rule that may be nothing, or itself and one more: it calls itself before it has matched anything.
+my regex leftmost { <?> | <&leftmost> x }
+law 'a rule that starts by calling itself matches any number', (0 .. 8).list, -> $n { my $m = 'x' x $n ~~ / <&leftmost>$ /; ('text' => $m && same-str(~$m, 'x' x $n), 'from' => equal($m.from, 0), 'to' => equal($m.to, $n)) };
+
 done-laws;

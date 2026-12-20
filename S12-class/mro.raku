@@ -5,7 +5,7 @@ use Test::Laws;
 use MONKEY-SEE-NO-EVAL;
 
 # A hierarchy is a list: for each class the numbers of its parents, all of them declared before it.
-sub hierarchy(Int $n) { (^$n).map(-> $i { my @left = ^$i; my @parents; for ^(rnd(4) min $i) { @parents.push: @left.splice(rnd(+@left), 1).Slip }; @parents.List }).List }
+sub hierarchy(Int $n) { (^$n).map(-> $i { my @left = ^$i; my @parents; for ^(rnd(4) min $i) { @parents.push: @left.splice(rnd(+@left), 1).Slip }; @parents.List }).eager.List }
 
 # The C3 linearization of every class of a hierarchy, Nil where there is none.
 sub merge(@lists) {
@@ -37,7 +37,7 @@ sub source(@h, @who) {
 }
 
 my @good; my @bad;
-while @good < 25 { my $h = hierarchy(2 + rnd(6)); my @l = linearize($h); if @l.grep({ !.defined }) { @bad.push($h) if @bad < 8 } else { @good.push: ($h, $h.map({ rnd(2) }).List) } }
+while @good < 25 { my $h = hierarchy(2 + rnd(6)); my @l = linearize($h); if @l.grep({ !.defined }) { @bad.push($h) if @bad < 8 } else { @good.push: ($h, $h.map({ rnd(2) }).eager.List) } }
 @bad.push(((), (0,), (0, 1)));                    # a class that lists a grandparent before the parent
 
 my %made;

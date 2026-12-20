@@ -5,7 +5,7 @@ use MONKEY-SEE-NO-EVAL;
 
 # Numeric versions as lists of parts, and versions with letters in them.
 my @parts = flat ((0,), (1,), (1, 0), (1, 0, 0), (1, 2), (1, 2, 0), (1, 2, 1), (1, 10), (2,), (12, 3, 4), (6,)).map(*.item),
-    (^140).map({ (^(1 + rnd(4))).map({ rnd(3) ?? rnd(4) !! rnd(30) }).List.item });
+    (^140).map({ (^(1 + rnd(4))).map({ rnd(3) ?? rnd(4) !! rnd(30) }).eager.List.item });
 my @alpha = <1.2.0.999 1.2.1_01 1.2.1_2 1.2.1_003 1.2.1a1 1.2.1.alpha1 1.2.1b1 1.2.1.beta1 1.2.1.gamma 1.2.1 1.2 1.2.a 1.a 1 0 2.0 1.2.1alpha1.0 1.0.0 6.c 6.d 6.e.PREVIEW>;
 sub ver($p) { Version.new($p.join('.')) }
 sub strip($p) { my @p = $p.list; @p.pop while @p && @p[*-1] == 0; @p.List }

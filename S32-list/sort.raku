@@ -97,4 +97,52 @@ law 'minmax of nothing is the empty range',      [1], -> $ { alike(().minmax, In
 table 'sort-mixed', lists-of((1, 2, 10, '1', '2', '10', 'a', 'B', 1.5, 2e0, -1), :n(60), :max(5)), -> @a { @a.sort.List };
 table 'max-by-abs', @full, -> @a { @a.max(*.abs) };
 
+# ---- sort against orders written out ----
+
+# Each pool stands in its right order. A list drawn from it by places has to come back in the order of the places.
+my @pools = ((-Inf, -3.05, -1e-07, 0, 0.1, 1.1, 2, 42, 2 ** 70, Inf, NaN), 
+    |('-5 0 00 007 7 42 00123 123 420', '-1e0 900e-0 900e0 90e1 9e2 1e3', '-0.5 0042.0 42.0 242.0 1242.0', '0042i 42i 42i1 42i66', '42 42.0 42e0 42i0', '1 1.0 1e0 2 10 010.5').map(*.words.map(&val).List), ('', 'A', 'Zed', 'a', 'ab', 'b', 'we'));
+my @drawn = @pools.map(-> @p { slip((^30).map({ my @at = (^rnd(9)).map({ rnd(+@p) }); ((@at.map({ @p[$_] }).List, (^@p).map(-> $i { |(@p[$i] xx +@at.grep($i)) }).List, @at.List)) })) }).List;
+sub spell(@e) { @e.map({ .^name ~ ' ' ~ ($_ ~~ Str ?? .Str !! .raku) }).join(' | ') }
+law 'numbers with Inf and NaN, allomorphs and strings sort into the order written out', @drawn, -> ($l, $want, $at) { ('method' => same-str(spell($l.sort), spell($want)), 'sub' => same-str(spell(sort($l<>)), spell($want)), 'sub, slip' => same-str(spell(sort(|$l, '')), spell(sort((|$l, '')))) ) };
+sub by-hand(@e, &before) { my @s; for @e -> \v { my $i = +@s; $i-- while $i > 0 && before(v, @s[$i - 1]); @s.splice($i, 0, (v,)) }; @s.List }
+law 'a comparator may give a Bool: True puts the second first, False leaves them; and so does any number above, or not above, zero', @lists, -> @a {
+    ('<' => alike(@a.sort({ $^a < $^b }).List, by-hand(@a, * > *)), '>' => alike(@a.sort({ $^a > $^b }).List, by-hand(@a, * < *)), 'lt' => alike(@a.sort(-> $a, $b { ~$a gt ~$b }).List, by-hand(@a, * lt *)),
+     'minus' => alike(@a.sort(* - *).List, by-hand(@a, * < *)), 'always -1' => alike(@a.sort(-> $, $ { -1 }).List, @a.List), 'always 0' => alike(@a.sort(-> $, $ { 0 }).List, @a.List), 'always False' => alike(@a.sort(-> $, $ { False }).List, @a.List),
+     'always Same' => alike(@a.sort(-> $, $ { Same }).List, @a.List)) };
+law 'a block that does not look at its element keeps the order', pairs-of((|@lists.head(40), |@words.head(40)), ({ 0 }, { 'x' }, { 1 }, -> $ { 7 }, { Inf })), -> @a, &same { ('method' => alike(@a.sort(&same).List, @a.List), 'sub' => alike(sort(&same, @a).List, @a.List)) };
+sub no-argument () { 0 }
+law 'a comparator that takes no argument is refused', (2, 3, 10).List, -> $n { my @a = 1 .. $n;
+    ('sub' => throws-a({ @a.sort(&no-argument).eager }, Exception), 'block' => throws-a({ @a.sort(-> { 0 }).eager }, Exception), 'rand' => throws-a({ use MONKEY-SEE-NO-EVAL; EVAL '(1 .. 10).sort(&rand).eager' }, Exception)) };
+law 'the sort of a hash is a list of its pairs', (^40).map({ my @k = <raku perl a b zz Q x1>.grep({ rnd(2) }); (@k.List, @k.map({ rnd(5) }).eager.List) }).List, -> @k, @v { my %h = @k Z=> @v; my @p = by-hand((@k Z=> @v).List, { $^x.key lt $^y.key });
+    ('by key' => alike(%h.sort(*.key).List, @p.List), 'plain' => alike(%h.sort.List, @p.List), 'pairs' => %h.sort.grep(Pair) == %h, 'by value, then key' => alike(%h.sort({ .value, .key }).List, by-hand(@p, { $^x.value < $^y.value })),
+     'by value' => same-str(%h.sort(*.value).map(*.value).join(' '), by-hand(@v, * < *).join(' ')), 'all there' => alike(%h.sort(*.value).Bag, (@k Z=> @v).Bag)) };
+
+# ---- min, max and minmax against the same orders ----
+
+# Two allomorphs of one number: the infix forms may keep either.
+sub alike-number($got, $want) { $got ~~ Allomorph && $want ~~ Allomorph && $got.Numeric == $want.Numeric || alike($got, $want) }
+my @drawn-full = @drawn.grep({ .[2] && .[0].none === NaN }).List;
+law 'min and max in every form give the ends of the order written out, and leave the list alone', @drawn-full, -> ($l, $want, $at) { my @a = @$l; my $lo := $want[0]; my $hi := $want[*-1];
+    ('.min' => alike($l.min, $lo), '.max' => alike($l.max, $hi), 'min()' => alike(min(@a), $lo), 'max()' => alike(max(@a), $hi), '[min]' => alike-number(([min] @$l), $lo), '[max]' => alike-number(([max] @$l), $hi),
+     'min(|)' => alike(min(|@$l), $lo), 'max(|)' => alike(max(|@$l), $hi), 'the list' => alike(@a.List, $l.List)) };
+law 'min and max of one value are that value', (|@pools.map({ |$_ }).grep({ $_ !=== NaN }), True, 'x', 1/3).List, -> $v { ('min' => alike($v.min, $v), 'max' => alike($v.max, $v), 'one in a list' => alike(($v,).min, $v) && alike(($v,).max, $v) && alike([$v,].min, $v) && alike(min(($v,)), $v)) };
+my @shapes = (\(:k), -> $i, \v { $i }), (\(:v), -> $i, \v { v }), (\(:kv), -> $i, \v { |($i, v) }), (\(:p), -> $i, \v { $i => v });
+law 'min and max with :k, :v, :kv and :p, sub and method, name every place of the extreme, or none', pairs-of((|@drawn.grep({ .[0].none === NaN }), |(((), (), ()) xx 4)).List, @shapes), -> $x, $y { my @a = |$x[0]; my @at := $x[2]; my &shape = $y[1]; my $c = $y[0]; my ($lo, $hi) = Inf, -Inf; for @at { $lo = $_ if $_ < $lo; $hi = $_ if $_ > $hi };
+    my $min := (^@a).grep({ @at[$_] == $lo }).map({ shape($_, @a[$_]<>) }).List; my $max := (^@a).grep({ @at[$_] == $hi }).map({ shape($_, @a[$_]<>) }).List;
+    ('.min' => alike(@a.min(|$c).List, $min), 'min()' => alike(min(@a, |$c).List, $min), '.max' => alike(@a.max(|$c).List, $max), 'max()' => alike(max(@a, |$c).List, $max), 'the list' => alike(@a.List, $x[0].List)) };
+law 'one value that is not a list is at place 0 for min and max', pairs-of((42, 'a', 2.5, ''), @shapes), -> $v, $y { ('min' => alike($v.min(|$y[0]).List, ($y[1](0, $v)).List), 'max' => alike($v.max(|$y[0]).List, ($y[1](0, $v)).List)) };
+law 'the extremes of the parts, empty ones too, put together are the extremes of the whole', pairs-of(@drawn-full, pairs-of((0 .. 9).list, (0 .. 9).list, :n(20))), -> $x, $cut { my @a := $x[0]; my ($i, $j) = $cut.map(* min @a.elems).minmax.bounds; my $lo := $x[1][0]; my $hi := $x[1][*-1]; 
+    my @p = @a[^$i], @a[$i ..^ $j], @a[$j ..^ @a.elems];
+    ('infix min' => alike-number(@p[0].min min @p[1].min min @p[2].min, $lo), '[min]' => alike-number(([min] @p.map(*.min)), $lo), '.min' => alike(@p.map(*.min).min, $lo), 'infix max' => alike-number(@p[0].max max @p[1].max max @p[2].max, $hi), '[max]' => alike-number(([max] @p.map(*.max)), $hi), '.max' => alike(@p.map(*.max).max, $hi)) };
+law 'minmax is the range between the ends of the order written out: of the whole, of one value, of parts put together', pairs-of(@drawn-full.grep({ .[0].none ~~ Complex && !(.[0].first({ .WHAT === Str }) && .[0].first(Numeric)) }).List, pairs-of((0 .. 9).list, (0 .. 9).list, :n(20))), -> $x, $cut { my @a := $x[0]; my ($i, $j) = $cut.map(* min @a.elems).minmax.bounds; my $lo := $x[1][0]; my $hi := $x[1][*-1]; my $span = Range.new($lo, $hi);
+    my @p = @a[^$i], @a[$i ..^ $j], @a[$j ..^ @a.elems];
+    ('.minmax' => alike(@a.minmax, $span), 'minmax()' => alike(minmax(@a), $span), 'one value' => alike($lo.minmax, Range.new($lo, $lo)), 'infix minmax' => alike(((@p[0].minmax minmax @p[1].minmax) minmax @p[2].minmax), $span), '[minmax]' => alike(([minmax] @p[0].minmax, @p[1].minmax, @p[2].minmax), $span), '.minmax of the parts' => alike((@p[0].minmax.item, @p[1].minmax.item, @p[2].minmax.item).minmax, $span)) };
+law '[min] and [max] of a long range and a number take the range as one thing', triples-of((-5, 0, 42).list, (43, 420000000000000, 2 ** 70, Inf).list, (-700, -6, 41.5, 43, 700, 1e20).list), -> $from, $to, $x { my $r = $from .. $to;
+    ('[min]' => alike(([min] $from .. $to, $x), $x < $from ?? $x !! $r), '[max]' => alike(([max] $from .. $to, $x), $x > $from ?? $x !! $r)) };
+sub ends(@e, &before) { my $lo = @e[0]; my $hi = @e[0]; for @e { $lo = $_ if before($_, $lo); $hi = $_ if before($hi, $_) }; Range.new($lo, $hi) }
+law 'minmax with a comparator or a key goes from the first least to the first greatest, of a list and of a range', (|@full, |(-10 .. 9, -3 .. 8, 2 .. 5, 4 .. 4, -7 .. -2)).List, -> $l { my @e = |$l; my @a = @e; my $want = ends(@e, *.abs < *.abs); my $plain = ends(@e, * < *);
+    ('method' => alike($l.minmax({ $^a.abs <=> $^b.abs }), $want), 'sub' => alike(minmax(:by({ $^a.abs <=> $^b.abs }), @a), $want), 'key' => alike($l.minmax(*.abs), $want), 'sub, key' => alike(minmax(@a, :by(*.abs)), $want), 'no change' => alike($l.minmax({ $^a <=> $^b }), $plain) && alike(minmax(:by({ $^a <=> $^b }), @a), $plain),
+     'backwards' => alike($l.minmax({ $^b <=> $^a }), ends(@e, * > *))) };
+
 done-laws;

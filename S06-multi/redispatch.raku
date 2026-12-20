@@ -10,7 +10,7 @@ my @ints = flat small-ints(:max(9)), ints(:n(30));
 my @line  = 'Any $x', 'Numeric $x', 'Real $x', 'Int $x', 'Int $x where * > 0';
 my @kinds = <callsame nextsame callwith nextwith>;
 sub shuffled(@a) { my @b = @a; my @out; @out.push(@b.splice(rnd(+@b), 1)[0]) while @b; @out }
-my @programs = (^40).map({ shuffled((^5).grep({ rnd(4) })).map({ ($_, one-of(@kinds)) }).List.item }).grep(*.elems).eager.List;
+my @programs = (^40).map({ shuffled((^5).grep({ rnd(4) })).map({ ($_, one-of(@kinds)) }).eager.List.item }).grep(*.elems).eager.List;
 sub body($i, $kind, $last) {
     '@log.push("' ~ $i ~ ' $x"); ' ~ ($last ?? '$x' !! do given $kind {
         when 'callsame' { 'my $r = callsame; @log.push("back ' ~ $i ~ '"); $r' }

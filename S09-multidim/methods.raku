@@ -4,8 +4,8 @@ use Test::Laws;
 use MONKEY-SEE-NO-EVAL;
 
 # A shape with values for every cell. The model of most methods is the plain list of the cells.
-my @filled = (^60).map({ my ($r, $c) = 1 + rnd(3), 1 + rnd(3); ($r, $c, (^($r * $c)).map({ rnd(9) }).List) }).List;
-my @one    = (^60).map({ (^(1 + rnd(7))).map({ rnd(9) }).List.item }).List;
+my @filled = (^60).map({ my ($r, $c) = 1 + rnd(3), 1 + rnd(3); ($r, $c, (^($r * $c)).map({ rnd(9) }).eager.List) }).List;
+my @one    = (^60).map({ (^(1 + rnd(7))).map({ rnd(9) }).eager.List.item }).List;
 sub shaped($r, $c, $v) { my @a := Array.new(:shape($r, $c)); @a[$_ div $c; $_ mod $c] = $v[$_] for ^($r * $c); @a }
 sub native($r, $c, $v) { my @a := array[int].new(:shape($r, $c)); @a[$_ div $c; $_ mod $c] = $v[$_] for ^($r * $c); @a }
 
@@ -45,5 +45,9 @@ law 'reverse and rotate of one dimension are those of the list, and can be assig
     @a = @a.rotate($n); my $back = @a.List eqv $v.rotate($n).List; @a = @a.reverse; ('reverse' => alike($rev, $v.reverse.List), 'rotate' => alike($rot, $v.rotate($n).List), 'unchanged' => $same, 'assigned back' => $back && alike(@a.List, $v.rotate($n).reverse.List), 'shape' => alike(@a.shape, ($v.elems,))) };
 law 'a clone of one dimension can be assigned a list', @one, -> $v { my @a := Array.new(:shape($v.elems)); @a = $v.list; my @b := @a.clone; @b = $v.reverse; alike(@b.List, $v.reverse.List) && alike(@a.List, $v.List) };
 law 'the keys of one dimension are plain numbers', @one, -> $v { my @a := Array.new(:shape($v.elems)); @a = $v.list; alike(@a.keys.List, (^$v.elems).List) && alike(@a.kv.List, $v.kv.List) && alike(@a.pairs.List, $v.pairs.List) };
+
+law 'keys of a native array of one dimension are plain numbers, as a method and as a sub', @one, -> $v { my @a := array[int].new(:shape($v.elems), $v.list); my @e := array[int].new(:shape($v.elems)); alike(@a.keys.List, (^$v.elems).List) && alike(keys(@a).List, (^$v.elems).List) && alike(@e.keys.List, (^$v.elems).List) && alike(keys(@e).List, (^$v.elems).List) };
+law 'the subs reverse and rotate do as the methods', pairs-of(@one, (-5 .. 5).list, :n(100)), -> $v, $n { my @a := Array.new(:shape($v.elems)); @a = $v.list; my $k = $n % $v.elems; ('reverse' => alike(reverse(@a).List, (^$v.elems).map({ $v[$v.elems - 1 - $_] }).List), 'rotate' => alike(rotate(@a, $n).List, (|$v.skip($k), |$v.head($k)).List), 'unchanged' => alike(@a.List, $v.List)) };
+law 'sink leaves a shaped array as it was', @filled, -> $r, $c, $v { my @a := shaped($r, $c, $v); my @n := native($r, $c, $v); @a.sink; sink @a; @n.sink; sink @n; alike(@a.values.List, $v) && alike(@n.values.List, $v) };
 
 done-laws;

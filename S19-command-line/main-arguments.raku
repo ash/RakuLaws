@@ -21,7 +21,7 @@ my @texts = '42', '-5', '1.5', '1e3', '0x1f', '1/2', 'abc', 'a b', '', 'x=y', '-
 sub option { my $n = one-of(@names); my $dash = one-of(['-', '--']); my $t = one-of(@texts);
     given rnd(4) { when 0 { ($n, "$dash$n", True) }; when 1 { ($n, "$dash/$n", False) }; default { ($n, "$dash$n=$t", val($t)) } } }
 sub plain-text { one-of(@texts.grep(!*.starts-with('-')).List) }
-my @lines = (^250).map({ ((^rnd(6)).map({ option }).List, (^rnd(5)).map({ plain-text }).List) }).List;
+my @lines = (^250).map({ ((^rnd(6)).map({ option }).eager.List, (^rnd(5)).map({ plain-text }).eager.List) }).List;
 # The named arguments a list of options stands for: an option given more than once has a list.
 sub named($o) { my %h; %h{.[0]}.push(.[2]) for @$o; %h.map({ .key => (.value.elems == 1 ?? .value[0] !! .value.Array) }).Map }
 sub values-of($p) { $p.map({ val($_) }).List }

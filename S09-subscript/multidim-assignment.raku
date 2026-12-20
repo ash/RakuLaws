@@ -22,4 +22,8 @@ law 'a * runs over the rows that are there', pairs-of((1 .. 4).list, (0 .. 3).li
 law 'indices counted from the end', pairs-of((2 .. 4).list, (2 .. 4).list), -> $r, $c { my @a = (^$r).map({ [0 xx $c] }); my @b = (^$r).map({ [0 xx $c] }); @a[*-1, *-2; *-1] = 1, 2; @b[$r - 1][$c - 1] = 1; @b[$r - 2][$c - 1] = 2; alike(@a, @b) };
 law 'an array with rows made on the way can be written out', @two, -> $is, $js { my @a; @a[$is.list; $js.list] = 1 .. $is * $js; @a.raku ~~ Str && @a.gist ~~ Str && equal(@a.elems, $is.max + 1) };
 
+law 'a block as an index is given the number of elements of the row it is used on', pairs-of((1 .. 4).list, (1 .. 4).list), -> $r, $c { my sub grid { my @g = (^$r).map(-> $i { [(^$c).map({ $i * 10 + $_ })] }); @g }; my @a = grid; my @b = grid; my @e = grid; my @f = grid; my @v = 'aa', 'ab' ... *;
+    @a[*; { $_ }; 0, 1] = @v[^(2 * $r)]; @b[$_].push: [@v[2 * $_], @v[2 * $_ + 1]] for ^$r; @e[*; { $_ - 1 }] = @v[^$r]; @f[$_][$c - 1] = @v[$_] for ^$r; my @h = grid; my @k = grid; @h[{ $_ - 1 }; *-1] = 'z'; @k[$r - 1][$c - 1] = 'z';
+    ('past the end' => alike(@a, @b), 'the last' => alike(@e, @f), 'the last row' => alike(@h, @k)) };
+
 done-laws;

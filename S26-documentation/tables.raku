@@ -11,7 +11,7 @@ sub heads($t) { $t.headers.map(*.Str).List }
 # A table is a list of rows of cells, all rows of one length.
 sub word { (^(1 + rnd(6))).map({ one-of([flat 'a' .. 'z', 'A' .. 'Z', '0' .. '9', 'é']) }).join }
 sub cell { (^(1 + rnd(3))).map({ word }).join(' ') }
-sub cells($rows, $cols) { (^$rows).map({ (^$cols).map({ cell }).List }).List }
+sub cells($rows, $cols) { (^$rows).map({ (^$cols).map({ cell }).eager.List }).eager.List }
 my @tables = (^50).map({ cells(1 + rnd(5), 2 + rnd(3)).item }).List;
 
 sub widths(@rows) { (^@rows[0].elems).map(-> $i { @rows.map({ ($_[$i] // '').chars }).max }).List }
@@ -39,7 +39,7 @@ law 'a border around the table is not part of it',  @tables.grep(*.elems > 1).he
     my $p = table-of(($r, @l[0], $r, |@l.skip, $r).join("\n")); ('headers' => alike(heads($p), $t[0].List), 'rows' => alike(rows($p), $t.skip.List)) };
 
 # Rows of several lines.
-my @tall = (^60).map({ my $cols = 2 + rnd(2); (^(3 + rnd(3))).map({ cells(1 + rnd(3), $cols) }).List.item }).List;
+my @tall = (^60).map({ my $cols = 2 + rnd(2); (^(3 + rnd(3))).map({ cells(1 + rnd(3), $cols) }).eager.List.item }).List;
 sub merged($row) { (^$row[0].elems).map(-> $i { $row.map(*[$i]).join(' ') }).List }
 law 'with a rule between all rows, the lines between two rules are one row', @tall, -> $t { my @all = $t.map(*.Slip); my @w = widths(@all);
     my $p = table-of($t.map({ .map({ padded($_, @w).join(' | ') }).join("\n") }).join("\n{rule(@all, '-', '+')}\n"));

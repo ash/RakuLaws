@@ -29,6 +29,8 @@ law 'resolve finds the same modules and loads nothing', pairs-of(@dirs, (|@names
 law 'nothing can be installed into it',           @dirs, -> $d { throws-a({ repo($d).install('foo') }) };
 law 'a specification as a string is the name it asks for', @names, -> $n { same-str(~spec($n), $n) && same-str(spec($n).short-name, $n) && same(spec($n).version-matcher, True) && same(spec($n).auth-matcher, True) };
 
+law 'a module read from its source is not precompiled', pairs-of(('first', 'second'), @names, :n(8)), -> $d, $n { repo($d).need(spec($n)).precompiled === False };
+
 sub removed($d) { for $d.dir { .d ?? removed($_) !! .unlink }; $d.rmdir }
 removed($dir);
 done-laws;

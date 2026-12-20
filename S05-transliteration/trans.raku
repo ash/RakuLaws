@@ -64,4 +64,16 @@ table 'trans :s', (|@ab.head(40), 'aabbcc', 'abcabc'), -> $s { $s.trans('abcde' 
 table 'trans :s full', (|@ab.head(40), 'aabbcc'), -> $s { $s.trans('abcde' => 'xyyzz', :s) };
 table 'trans short list', (|@ab.head(20), 'abcde'), -> $s { $s.trans(<a b c d e> => <x y>) };
 
+# Strings of characters and ranges. Each piece: what is written on the left and on the right, and the characters meant.
+my @pieces = ('A..E', 'a..e', 'ABCDE', 'abcde'), ('F', 'f', 'F', 'f'), ('GH', 'gh', 'GH', 'gh'), ('I..L..P', 'i..l..p', 'IJKLMNOP', 'ijklmnop'), ('Q..R', 'q..r', 'QR', 'qr'), ('S..S', 's..s', 'S', 's'), ('T..Z', 't..z', 'TUVWXYZ', 'tuvwxyz'), ('-', '_', '-', '_'), (' .. ', '~..~', ' ', '~'), ('0..4', '5..9', '01234', '56789');
+my @edges = ('', '', '', ''), ('..', '::', '..', '::');
+my @specs = (^80).map({ my @p = @pieces[(^@pieces).sort({ rnd(1000) }).head(1 + rnd(5))]; my $first = @edges[rnd(2)]; my $last = @edges[rnd(2)]; ((|($first,), |@p, |($last,)).map(*[0]).join, (|($first,), |@p, |($last,)).map(*[1]).join, (|($first,), |@p, |($last,)).map(*[2]).join, (|($first,), |@p, |($last,)).map(*[3]).join) }).eager;
+law 'characters and ranges may follow one another, a chain of ranges is one, and a dash, a space or dots at an edge are themselves', @specs, -> $from, $to, $left, $right { my $s = [~] (|(32 .. 126), 0xE9).map(*.chr).eager; $s ~= $s.flip; my %m = $left.comb Z=> $right.comb; same-str($s.trans($from => $to), $s.comb.map({ %m{$_} // $_ }).join) };
+law 'the adverbs work on a number as on its string', pairs-of((|(912381237, 9991123881237, 0, 7), |ints(:n(20))).eager, (\('7..9' => '0', :complement), \('23' => '', :delete), \('7..9' => '4..6', :squash), \('7..9' => '0', :complement, :squash), \('01' => 'x', :d), \(('7' .. '9') => '0', :c)), :n(90)), -> $n, $how { same-str($n.trans(|$how), $n.Str.trans(|$how)) };
+my @tokens = '&nbsp;', '&gt;', '&amp;'; my @between = '&lt;', 'ab', 'x', '<>', ';;';
+law ':c with a list of strings replaces each character between them by the first on the right, with :s each run', (|(('&nbsp;', '&lt;', '&gt;', '&amp;'),), |(^60).map({ my @l; for ^(1 + rnd(5)) { @l.push: rnd(2) ?? @tokens[rnd(3)] !! @between[rnd(5)] }; @l.List }).eager).map(*.item).eager, -> @l { my $s = @l.join; my @parts = $s.comb(/ '&nbsp;' | '&gt;' | '&amp;' | . /); my @few = $s.comb(/ '&nbsp;' | '&gt;' | . /);
+    ('three' => same-str($s.trans(:c, (['&nbsp;', '&gt;', '&amp;'] => ['???', 'AB', '>', '&'])), @parts.map({ .chars > 1 ?? $_ !! '???' }).join), 'two' => same-str($s.trans(:c, (['&nbsp;', '&gt;'] => ['???', 'AB'])), @few.map({ .chars > 1 ?? $_ !! '???' }).join),
+     ':s' => same-str($s.trans(:c, :s, (['&nbsp;', '&gt;', '&amp;'] => ['???'])), $s.split(/ '&nbsp;' | '&gt;' | '&amp;' /, :v).map({ $_ eq '' ?? '' !! $_ eq any(@tokens) ?? ~$_ !! '???' }).join)) };
+law ':c with nothing that is there replaces all, with :s by one', @ab, -> $s { (':c' => same-str($s.trans('z' => '♥', :c), '♥' x $s.chars), ':c :s' => same-str($s.trans('z' => '♥', :c:squash), $s.chars ?? '♥' !! ''), 'a list' => same-str($s.trans(['z', 'yy'] => ['♥'], :c), '♥' x $s.chars)) };
+
 done-laws;

@@ -8,7 +8,7 @@ my @words = lists-of(words-domain(:n(30)), :n(80));
 my @two   = pairs-of(@lists, @lists, :n(250));
 my @idx   = pairs-of(@lists, (-3 .. 10).list, :n(300));
 # Nested lists: each element is a number or a (possibly empty) list of numbers, itemized or not.
-my @nested = (^120).map({ (^rnd(5)).map({ rnd(3) ?? rnd(10) !! (^rnd(4)).map({ rnd(10) }).List }).List }).List;
+my @nested = (^120).map({ (^rnd(5)).map({ rnd(3) ?? rnd(10) !! (^rnd(4)).map({ rnd(10) }).eager.List }).eager.List }).List;
 
 # List and Array.
 law 'a List and an Array of the same elements',  @lists, -> $l { my @a = $l.list; my $list = $l.List;

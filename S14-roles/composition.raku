@@ -9,8 +9,8 @@ my @values = flat ints(:n(40)), strings(:n(40)), small-rats(:n(20)), True, 2.5e0
 
 # Generated roles: each has some of the methods a..e, a class does some of the roles and has some methods itself.
 my @methods = <a b c d e>;
-sub subset-of(@from, $chance) { @from.grep({ rnd(100) < $chance }).List }
-my @plans = (^35).map(-> $ { my $n = 1 + rnd(3); ((^$n).map({ subset-of(@methods, 35) }).List, subset-of(@methods, 35)) }).List;
+sub subset-of(@from, $chance) { @from.grep({ rnd(100) < $chance }).eager.List }
+my @plans = (^35).map(-> $ { my $n = 1 + rnd(3); ((^$n).map({ subset-of(@methods, 35) }).eager.List, subset-of(@methods, 35)) }).List;
 my $serial = 0;
 sub compose($plan, $stubs = ()) { my ($roles, $own) = $plan.list; my $id = ++$serial; my @source;
     for $roles.kv -> $i, $has { @source.push: "my role R{$id}n$i \{ " ~ $has.map({ "method $_ \{ 'R$i' \}" }).join('; ') ~ ' }' }

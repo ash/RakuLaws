@@ -6,9 +6,9 @@ use Test::Laws;
 # Arrays of distinct letters, and index lists that may reach past the end and may be nested.
 my @sizes = (0 .. 7).list;
 sub letters($n) { ('a' .. 'z').head($n).List }
-sub nested($depth) { (^(1 + rnd(3))).map({ $depth && rnd(3) == 0 ?? nested($depth - 1) !! rnd(9) }).List }
-my @flat = (^200).map({ (one-of(@sizes), (^rnd(6)).map({ rnd(9) }).List) }).List;
-my @deep = (^200).map({ (one-of(@sizes), (|nested(2), nested(1)).List) }).List;
+sub nested($depth) { (^(1 + rnd(3))).map({ $depth && rnd(3) == 0 ?? nested($depth - 1) !! rnd(9) }).eager.List }
+my @flat = (^200).map({ (one-of(@sizes), (^rnd(6)).map({ rnd(9) }).eager.List) }).eager.List;
+my @deep = (^200).map({ (one-of(@sizes), (|nested(2), nested(1)).List) }).eager.List;
 
 # The model: each index is looked up by itself, and a list of indices gives a list.
 # &one gives a list of what one index adds to the answer: nothing, one value, or a key and a value.
@@ -91,5 +91,39 @@ law 'a slice assignment returns the slice; surplus values are dropped', pairs-of
 law 'a lazy index list assigns too', (5 .. 8).list, -> $n { my @a = letters($n); @a[lazy 1, 2, 4] = 'x' ... *; my @b = letters($n); @b[1, 2, 4] = 'x', 'y', 'z'; alike(@a, @b) };
 law 'a slice of a Buf can be read and assigned', int-lists(:n(40), :max(6)).grep(*.elems > 1).List, -> $l { my $v = $l.map(* + 5).List; my $b = Buf.new(0 xx $v.elems); $b[^$v.elems] = $v.list; alike($b, Buf.new($v)) && alike($b[0, 1].List, $v.head(2).List) };
 law 'a slice of a hash value that is a list', int-lists(:n(40)), -> $l { my %h; %h<a> = $l.List; alike(%h<a>[*].List, $l.List) && alike(%h<a>[0, 1].List, ($l.List)[0, 1].List) };
+
+# The rest of the adverbs, alone and with :delete.
+law ':!v answers for each index, with nothing where there is nothing, for an array and for a list', @deep.head(120).List, -> $n, $i { my @a = letters($n); my $l = letters($n); my sub known($x) { $x.map({ $_ ~~ List ?? known($_).item !! $_ // '-' }).List }
+    ('array' => alike(known(plain(@a[$i.list]:!v)), known(plain(model($i, { (@a[$_],) })))), 'list' => alike(known(plain($l[$i.list]:!v)), known(plain(model($i, { ($l[$_],) }))))) };
+law ':!delete answers as the plain slice and deletes nothing', @deep.head(120).List, -> $n, $i { my @a = letters($n); my $plain = plain(@a[$i.list]); ('answers' => alike(plain(@a[$i.list]:!delete), $plain), 'deletes nothing' => alike(@a.List, letters($n).List)) };
+my %also =
+    ':delete:!v'          => (-> @a, $i { @a[$i.list]:delete:!v },          -> @b { -> $k { (@b[$k],) } }),
+    ':delete:!exists:kv'  => (-> @a, $i { @a[$i.list]:delete:!exists:kv },  -> @b { -> $k { $k < @b ?? ($k, False) !! () } }),
+    ':delete:exists:!kv'  => (-> @a, $i { @a[$i.list]:delete:exists:!kv },  -> @b { -> $k { ($k, $k < @b) } }),
+    ':delete:!exists:!kv' => (-> @a, $i { @a[$i.list]:delete:!exists:!kv }, -> @b { -> $k { ($k, $k >= @b) } }),
+    ':delete:exists:p'    => (-> @a, $i { @a[$i.list]:delete:exists:p },    -> @b { -> $k { $k < @b ?? ($k => True,) !! () } }),
+    ':delete:!exists:p'   => (-> @a, $i { @a[$i.list]:delete:!exists:p },   -> @b { -> $k { $k < @b ?? ($k => False,) !! () } }),
+    ':delete:!exists:!p'  => (-> @a, $i { @a[$i.list]:delete:!exists:!p },  -> @b { -> $k { ($k => $k >= @b,) } });
+%deleting{.key} = .value for %also;
+law ':delete with the negated adverbs answers for each index, nested or not, and deletes it', (|@unique, |@unique.map({ ($_[0], all-of($_[1])) })).List, -> $n, $i { %also.keys.sort.map({ deletes($_, $n, $i) }).List };
+
+# Other things to take a slice of, and other index lists.
+law 'a slice of a literal is the elements it names', lists-of((0 .. 3).list, :n(60)), -> $i { my @want = $i.map({ 'abcd'.substr($_, 1) }); ('< >' => alike(<a b c d>[$i.list].List, @want.List), '[< >]' => alike([<a b c d>][$i.list].List, @want.List), '( )' => alike(('a', 'b', 'c', 'd')[$i.list].List, @want.List)) };
+law 'a finite sequence as the index list names its elements', triples-of(@sizes.grep(* > 1).List, (0 .. 6).list, (0 .. 6).list, :n(120)).grep({ $_[1] < $_[0] && $_[2] < $_[0] }).List, -> $n, $i, $j { my @a = letters($n); my @k = $i <= $j ?? $i .. $j !! ($j .. $i).reverse; ('i ... j' => alike(@a[$i ... $j].List, @k.map({ @a[$_] }).List), 'written out' => alike(@a[0 ... $n - 1].List, @a.List)) };
+law 'a slice bound to a variable takes what fits, in the places it names', pairs-of((3 .. 7).list, (0 .. 5).list, :n(40)).grep({ $_[1] + 1 < $_[0] }).List, -> $n, $i { my @a = letters($n); my @s := @a[$i, $i + 1]; my $r = (@s = <A B C D>); my @want = letters($n); @want[$i] = 'A'; @want[$i + 1] = 'B'; ('given back' => same-str(~$r, 'A B'), 'array' => alike(@a.List, @want.List)) };
+law 'an array variable holds an Array, whatever was assigned', (<1 2 3>, (), (1 .. 4), 'x', (1, (2, 3))), -> $v { my @a = $v; my @b = $v.list; @a.WHAT === Array && @b.WHAT === Array && @b ~~ Positional };
+law 'a cached lazy index list can be used again, shorter than the array or longer', pairs-of(@sizes, (1 .. 4).list), -> $n, $k { my @a = letters($n); my @i := (lazy (0 .. $k).map(*.self)).cache; my @times = (^3).map({ @a[@i].List }); so(@times.map({ $_ eqv @a[0 .. ($k min $n - 1)].List }).all) };
+# A lazy list of indices stops before the first that is not there; a list in it that is not lazy does not.
+my @past = pairs-of((4 .. 7).list, (1 .. 4).list, :n(16));
+sub there($n, @i) { @i.grep(* < $n).List }
+law 'a lazy list inside an index list gives a list, up to the end of the array', @past, -> $n, $k { my @a = letters($n); my @in = $n - 2 .. $n - 3 + $k; my $sub = @a[there($n, @in)].List;
+    ('last' => alike(@a[1, (lazy @in)].map(*.List).List, (@a[1].List, $sub)), 'in the middle' => alike(@a[1, (lazy @in), 2].map(*.List).List, (@a[1].List, $sub, @a[2].List)), 'in a lazy list' => alike(@a[lazy 1, 0, ($n - 1, $n)].map(*.List).List, (@a[1].List, @a[0].List, (@a[$n - 1], Any))), 'and then past the end' => alike(@a[lazy 1, ($n - 1, $n), 2, $n].map(*.List).List, (@a[1].List, (@a[$n - 1], Any), @a[2].List))) };
+law 'assigning or binding to such a slice gives a value to each place in turn', @past, -> $n, $k { my @in = $n - 2 .. $n - 3 + $k; my @there = there($n, @in); my $m = @there.elems; my @v = 'p' .. 'z';
+    my sub after(@at) { my @w = letters($n); @w[@at[$_]] = @v[$_] for ^@at; @w.List }; my sub lists($l) { $l.map(*.List).List }
+    my @a = letters($n); my @b = @a; my @c = @a; my @d = @a; my @e = @a; my @f = @a; my $inner = @v[1 .. $m].List; my $next = @v[$m + 1];
+    my $ra = lists(@a[0, (lazy @in)] = 'p' ... *); my $rb = lists(@b[0, (lazy @in)] := 'p' ... *); my $rc = lists(@c[0, (lazy @in), 1] = 'p' ... *); my $rd = lists(@d[0, (lazy @in), 1] := 'p' ... *); my $re = lists(@e[lazy 0, 1, ($n - 1, $n)] = 'p' ... *); my $rf = lists(@f[lazy 0, 1, ($n - 1, $n)] := 'p' ... *);
+    my $three = (('p',), $inner, ($next,)); my $lazy = (('p',), ('q',), ('r', 's'));
+    ('=, last' => alike($ra, (('p',), $inner)) && alike(@a.List, after((0, |@there))), ':=, last' => alike($rb, (('p',), $inner)) && alike(@b.List, after((0, |@there))), '=, in the middle' => alike($rc, $three) && alike(@c.List, after((0, |@there, 1))), ':=, in the middle' => alike($rd, $three) && alike(@d.List, after((0, |@there, 1))),
+     '=, lazy outside' => alike($re, $lazy) && alike(@e.List, after((0, 1, $n - 1, $n))), ':=, lazy outside' => alike($rf, $lazy) && alike(@f.List, after((0, 1, $n - 1, $n)))) };
 
 done-laws;

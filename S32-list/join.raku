@@ -81,4 +81,14 @@ law 'are of nothing is Nil, of type objects their common type', [1], -> $ { ().a
 law 'are with a type says whether all are of it', pairs-of(@ints, @strs, :n(120)), -> @i, @s {
     ('Int' => @i.are(Int) === True, 'Cool' => (|@i, |@s).are(Cool) === True, 'not Int' => (|@i, |@s).are(Int).so === False) };
 
+law 'join takes an item as one element, undefined ones as the empty string, and nothing at all', pairs-of(lists-of((1, 'a', '', Any, Mu, Int, Str, 2.5), :n(80), :max(5)), @seps), -> @a, $sep { my $want = ''; for ^@a -> $i { $want ~= $sep if $i; $want ~= @a[$i].defined ?? ~@a[$i] !! '' }; my @d = @a.grep(*.defined).map(~*); my $spaced = ''; $spaced ~= ($_ ?? ' ' !! '') ~ @d[$_] for ^@d;
+    ('method' => same-str((quietly @a.join($sep)), $want), 'sub' => same-str((quietly join($sep, @a)), $want), 'an item' => same-str(join($sep, $[@d]), $spaced), 'a list in an item' => same-str(join($sep, $(@d.List)), $spaced), 'an item among others' => same-str(join($sep, 'x', $[@d], 'y'), 'x' ~ $sep ~ $spaced ~ $sep ~ 'y'), 'no arguments' => same-str(join(), ''), 'only a separator' => same-str(join($sep), '')) };
+law 'a variable declared is List refuses a second assignment, and keeps what it has', pairs-of(@lists.grep(*.elems).List, @lists, :n(60)), -> @a, @b { my @l is List = |@a.map(* + 0); my $e = exception-of({ @l = |@b }); $e ~~ X::Assignment::RO && alike(@l.List, @a.List) };
+my class Ztr is Str { }
+my role Plain { }
+my class Has does Plain { }
+my @common = ((1, 2, <42e0>), Real), ((<1e0>, <2e0>), NumStr), ((1, <42>), Int), ((1, <42.0>), Real), ((1.5, <2.5>), Rat), (('a', <42>), Str), (('a', <4.2>), Str), ((1, 2e0), Real), ((1, 2.5, <1e0>), Real), ((Int, Cool, Rat, Num), Cool), ((Int, Int), Int), ((Cool, 1), Cool), ((Int, Any), Any), ((Int, Mu), Mu), ((1, Mu.new), Mu), ((Real, 1), Real),
+    (('foo', Ztr.new(value => 'bar')), Str), ((Ztr.new(value => 'x'), Ztr.new(value => 'y')), Ztr), ((Ztr, 1), Cool), ((Numeric, 42), Numeric), ((Numeric, 42, 2.5), Numeric), ((1, Numeric), Numeric), ((Plain, Has.new), Plain), ((True, 1), Int), ((True, False), Bool), ((1, (1, 2)), Cool), ((1, Date.new(2020, 1, 1)), Any), ((Has.new, Has), Has);
+law 'are: the nearest type above allomorphs, type objects, subclasses and roles', @common, -> (@l, Mu $type) { my @r = @l.reverse; @l.are === $type && @r.are === $type && (|@l, @l[0]).are === $type };
+
 done-laws;

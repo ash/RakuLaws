@@ -22,5 +22,7 @@ law 'Str of a string is the string, however often', @strings, -> $s { same($s.St
 law 'a class may be a Cool with a Str of its own', @nums, -> $n { my class C is Cool { has $.a; method Str() { ~$!a } }; my $o = C.new(a => $n); ('attribute' => same($o.a, $n), 'Str' => same-str($o.Str, ~$n) && same-str(Str($o), ~$n), 'as a string' => equal($o.chars, $n.chars) && same-str($o.flip, $n.flip)) };
 law 'a class that is a Str is one',               words-domain(:n(30)), -> $w { my class S is Str { has $.a }; my $o = S.new(value => $w, a => 1); ('type' => $o ~~ S && $o ~~ Str, 'value' => $o eq $w && equal($o.chars, $w.chars), 'attribute' => equal($o.a, 1), 'Str' => $o.Str ~~ Str) };
 law 'a parameter with a coercion type converts its argument', @nums, -> $n { my sub i(Int() $x) { $x }; my sub s(Str() $x) { $x }; my sub f(Int(Rat) $x) { $x }; same(i($n), $n.Int) && same(s($n), $n.Str) && same(f($n), $n.Int) && same(i(~$n), (~$n).Int) };
+law 'T() without an argument has the number 0',    (Int(), Num(), Rat(), Numeric(), Cool()), -> \t { quietly { t == 0 && !t.defined } };
+law 'Str of an object of a child of Str is the object itself', (flat words-domain(:n(20)), '').List, -> $w { my class S is Str { has $.a }; my $o = S.new(value => $w, a => 7); my $s = $o.Str; ('type' => $s.WHAT === S && $s ~~ Str, 'attribute' => equal($s.a, 7), 'text' => $s eq $w, 'empty' => S.new.Str.WHAT === S && S.new.Str eq '') };
 
 done-laws;

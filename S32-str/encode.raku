@@ -114,7 +114,7 @@ law 'a character the encoding does not have throws, or is replaced when asked', 
 # The multi-byte East Asian encodings
 my @han = 24196, 29983, 26195, 26790, 36855, 34676, 34678, 65292, 26395, 24093, 26149, 24515, 25176, 26460, 40515, 12290;
 my @kana = flat 0x3042 .. 0x3093, 0x30A2 .. 0x30F3, 0x65E5, 0x672C, 0x8A9E, 0x3001, 0x3002;
-sub texts(@cp) { (^120).map({ (^rnd(9)).map({ rnd(3) ?? one-of(@cp).chr !! (0x20 + rnd(0x5F)).chr }).join }).list }
+sub texts(@cp) { (^120).map({ (^rnd(9)).map({ rnd(3) ?? one-of(@cp).chr !! (0x20 + rnd(0x5F)).chr }).join }).eager.list }
 law 'gb2312 round-trips, two bytes for a Chinese character and one for ASCII', texts(@han), -> $x { my $b = $x.encode('gb2312');
     ('back' => same-str($b.decode('gb2312'), $x), 'bytes' => equal($b.elems, $x.ords.map({ $_ < 0x80 ?? 1 !! 2 }).sum),
      'high' => so $b.list.grep(* >= 0x80).elems %% 2) };

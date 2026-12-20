@@ -9,7 +9,7 @@ sub ran(*@args, :$in = '') {
     ($out, $err, $p.exitcode)
 }
 sub text(@l) { @l.map({ "$_\n" }).join }
-my @inputs = (^6).map({ (^(2 + rnd(6))).map({ one-of(['foo', 'bar', '', '5 breads and 2 fishes', 'o', 'Zoé', '  x  ', 'a:b:c', '日本', '{', '0']) }).List.item }).List;
+my @inputs = (^6).map({ (^(2 + rnd(6))).map({ one-of(['foo', 'bar', '', '5 breads and 2 fishes', 'o', 'Zoé', '  x  ', 'a:b:c', '日本', '{', '0']) }).eager.List.item }).List;
 
 # (the program, what it does to the lines)
 my @per-line = ('.say', -> @l { @l }), ('.flip.say', -> @l { @l.map(*.flip) }), ('say .chars', -> @l { @l.map(*.chars) }), ('.uc.say if .chars > 2', -> @l { @l.grep(*.chars > 2).map(*.uc) }),
@@ -34,5 +34,8 @@ sub removed($d) { for $d.dir { .d ?? removed($_) !! .unlink }; $d.rmdir }
 removed($dir);
 
 law 'options that cannot be negated or do not exist are refused', ('-/hv', '--/target'), -> $o { my $r = ran($o, '-e', 'say "ran"'); !$r[0].lines.grep('ran') && ($r[0] ~ $r[1]).chars > 0 };
+
+# Roast has this as todo for Rakudo.
+law 'an option that can be negated is off then, and the program runs', [1], -> $ { my $r = ran('-/h', '-e', 'say q[hi]'); ('output' => same-str($r[0], "hi\n"), 'errors' => same-str($r[1], ''), 'exit' => equal($r[2], 0)) };
 
 done-laws;

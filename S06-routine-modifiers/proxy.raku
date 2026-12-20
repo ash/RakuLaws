@@ -60,4 +60,15 @@ law 'a subclass of Proxy may remember: the values assigned over, in order', int-
     my @all = 'first', |@l;
     ('value' => $h === @all.tail, 'history' => alike([|$h.VAR.history], @all.head(+@l).Array)) };
 
+law 'a sub that gives a Proxy runs once for each read and once for each assignment', small-ints(:max(9)), -> $x {
+    my $kept = $x; my $ran = 0; my $stored = 0;
+    my sub rw is rw { $ran++; return-rw Proxy.new: FETCH => method () { 100 + $kept }, STORE => method ($new) { $kept = $new - 100 } }
+    my sub other is rw { $ran++; return-rw Proxy.new: FETCH => method () { 10 + $kept }, STORE => method ($new) { $kept = $new - 100 } }
+    my sub plain { $ran++; return Proxy.new: FETCH => method () { 10 + $kept }, STORE => method ($new) { $stored++ } }
+    my @seen;
+    my $a = rw(); @seen.push: $a, $ran; my $b = (rw() = 123); @seen.push: $b, $ran, $kept; my $c = rw(); @seen.push: $c, $ran;
+    my $d = other(); @seen.push: $d, $ran; my $e = (other() = 106); @seen.push: $e, $ran, $kept;
+    my $f = plain(); @seen.push: $f, $ran; my $died = throws-a({ plain() = 42 }); @seen.push: $ran, $stored;
+    ('read and written' => alike(@seen, [$x + 100, 1, 123, 2, 23, 123, 3, 33, 4, 16, 5, 6, 16, 6, 7, 0]), 'not rw' => $died) };
+
 done-laws;

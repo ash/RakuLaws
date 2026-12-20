@@ -31,4 +31,6 @@ law 'negation inside other metaoperators',   pairs-of(lists-of((1 .. 4).list, :n
 use MONKEY-SEE-NO-EVAL;
 law 'R on a negated operator',               @xx, -> $a, $b { same(EVAL('$a R!< $b'), $b !< $a) && same(EVAL('$a R!== $b'), $b !== $a) };
 
+law '!before and !after chain like the plain operators', triples-of((flat 1 .. 4, <a b c>), (flat 1 .. 4, <a b c>), (flat 1 .. 4, <a b c>)), -> $a, $b, $c { same(($a !after $b !after $c), !($a after $b) && !($b after $c)) && same(($a !before $b !before $c), !($a before $b) && !($b before $c)) };
+
 done-laws;

@@ -95,4 +95,55 @@ law 'flat goes through ranges and Seqs',         pairs-of((0 .. 6).list, (0 .. 6
     alike((^$m, (^$n).map(* + 10)).flat.List, (|^$m, |(^$n).map(* + 10)).List) };
 law 'flat gives a Seq',                          @lists, -> @a { @a.flat ~~ Seq && flat(@a) ~~ Seq };
 
+# ---- nested shapes, made together with their answers ----
+
+my class Gone { }
+# A random nest and, beside it, the same nest with &f done to its leaves; a leaf whose answer is Gone is left out.
+sub nest($depth, &f, $hashes) { my @kinds = |($depth ?? (($hashes ?? 'hash' !! 'list'), 'list', 'array') !! ()), 'int', 'int', 'str', 'empty';
+    given $depth == 3 ?? <list array>[rnd(2)] !! @kinds[rnd(+@kinds)] {
+        when 'int' { my $v = rnd(19) - 9; ($v, f($v)) }
+        when 'str' { my $v = <a bb ccc>[rnd(3)]; ($v, f($v)) }
+        when 'empty' { rnd(2) ?? ([], []) !! ((), ()) }
+        when 'hash' { my (%h, %g); for <a b c d>.head(1 + rnd(3)) -> $k { my $p = nest($depth - 1, &f, $hashes); $p = (7, f(7)) if $p.grep({ $_ ~~ Positional && .elems == 1 }); %h{$k} = $p[0]; %g{$k} = $p[1] if $p[1] !=== Gone }; ({ %h }, { %g }) }
+        when 'array' { my @p = (^rnd(5)).map({ nest($depth - 1, &f, $hashes) }); ([@p.map({ .[0].item })], [@p.grep({ .[1] !=== Gone }).map({ .[1].item })]) }
+        default { my @p = (^rnd(5)).map({ nest($depth - 1, &f, $hashes) }); (@p.map({ .[0].item }).eager.List, @p.grep({ .[1] !=== Gone }).map({ .[1].item }).eager.List) } } }
+my &twice = { $_ ~~ Int ?? $_ * 2 + 1 !! $_ ~ '_' }; my &only = { $_ ~~ Int ?? $_ + 10 !! Gone };
+law 'deepmap goes into lists, arrays and hashes of any depth, keeps their kinds, and leaves out what gives Empty', (^120).map({ (nest(3, &twice, True).List, nest(3, &only, True).List) }).List, -> $x { my ($in, $want) = $x[0].list; my ($a, $b) = $x[1].list;
+    ('every leaf' => alike($in.deepmap(&twice), $want), 'sub' => alike(deepmap(&twice, $in), $want), 'some' => alike($a.deepmap({ $_ + 10 if $_ ~~ Int }), $b)) };
+law 'deepmap of one hash', (^40).map({ nest(1, &twice, True) }).grep({ .[0] ~~ Hash }).List, -> $x { alike($x[0].deepmap(&twice), $x[1]) && alike(deepmap(&twice, $x[0]), $x[1]) };
+my &more = -> Int $x { $x * 2 + 1 }; my &odd = { $_ ~~ Int ?? $_ * 2 + 1 !! $_ };
+law 'duckmap with a block for Int goes into what is not one, keeping arrays arrays and lists lists', (^120).map({ nest(3, &odd, False).List }).List, -> $x { alike($x[0].duckmap(&more), $x[1]) && alike(duckmap(&more, $x[0]), $x[1]) };
+law 'duckmap with a block for anything asks about the elements only, not about what is in them', (^80).map({ nest(3, &odd, False)[0] }).List, -> $l { my @e = |$l; my $f = { $_ ~~ Str ?? $_ ~ 'b' !! $_ ~~ Iterable ?? .elems !! Any }; my @want = @e.map($f);
+    ('answers' => alike($l.duckmap($f).List, @want.List), 'kind' => $l.duckmap($f).WHAT === $l.WHAT, 'sub' => alike(duckmap($f, $l).List, @want.List)) };
+law 'the lists that deepmap gives inside a list are items', pairs-of(@lists, @lists, :n(60)), -> @a, @b { my $r := (@a.List, @b.List, 5).deepmap(* + 1); same-str($r.raku, '($(' ~ shown(@a) ~ '), $(' ~ shown(@b) ~ '), 6)') };
+sub shown(@a) { !@a ?? ' ' !! @a == 1 ?? "{@a[0] + 1}," !! @a.map(* + 1).join(', ') }
+law 'next in the block of deepmap, nodemap, duckmap and map leaves that element out', pairs-of(lists-of(<a b c d>, :n(80)), <a b c>), -> @a, $no { my @want = @a.grep(* ne $no).map(*.uc); my &f = { next if $_ eq $no; .uc };
+    ('deepmap' => alike(@a.List.deepmap(&f).List, @want.List), 'nodemap' => alike(@a.List.nodemap(&f).List, @want.List), 'duckmap' => alike(@a.List.duckmap(&f).List, @want.List), 'map' => alike(@a.map(&f).List, @want.List)) };
+law 'deepmap of a typed array is typed as long as the answers fit, else a List', pairs-of(lists-of(<a bb cccc>, :n(40)), @lists.head(60)), -> @w, @n { my Str @s = @w; my Int @i = @n;
+    ('Str to Str' => alike(@s.deepmap('x' ~ *), Array[Str].new(@w.map('x' ~ *))), 'Int to Int' => alike(@i.deepmap(* + 1), Array[Int].new(@n.map(* + 1))),
+     |('Str to Int' => alike(@s.deepmap(*.chars), @w.map(*.chars).List) if @w), |('Int to Rat' => alike(@i.deepmap(* / 2), @n.map(* / 2).List) if @n)) };
+
+# ---- more of flat ----
+
+# One level at a time: a list in a list is opened; :hammer opens arrays and items too.
+sub open-up(@l, $levels) { my @r = @l; for ^$levels { my @n; my $any = False; for @r { if $_ ~~ Iterable { @n.push($_) for .list; $any = True } else { @n.push($_) } }; @r = @n; last unless $any }; @r.List }
+law 'flat with :hammer opens the given number of levels, arrays and items too; without it an array stays as it is', pairs-of((^80).map({ nest(3, *.self, False)[0] }).List, (0, 1, 2, 3, 4, Inf).list), -> $l, $n { my @e = |$l;
+    (|(':hammer, levels' => alike($l.flat($n, :hammer).List, open-up(@e, $n)) if $n && $n < Inf), ':hammer' => alike($l.flat(:hammer).List, open-up(@e, 9)), 'an array' => alike([@e].flat.List, @e.List), |('an array, levels' => alike([@e].flat($n).List, @e.List) if $n && $n < Inf)) };
+law 'flat of lists with one that never ends', triples-of((0 .. 6).list, (0 .. 4).list, (^3).list), -> $m, $n, $how { my &l = { $how == 0 ?? ((^$m).List, $m .. *) !! $how == 1 ?? ((^$m).List, ((), ($m .. $m + $n, $m + $n + 1 .. *))) !! (^$m, (($m ... *),)) };
+    ('method' => alike(l().flat.head(20).List, (^20).List), 'slice' => alike(flat(l())[^20], (^20).List), 'a range' => alike(($m .. *).flat.head(5).List, ($m ..^ $m + 5).List)) };
+law 'flat of what never ends is lazy, of what ends is not', (0 .. 5).List, -> $m { ('range' => (($m .. *).flat.is-lazy, flat($m .. *).is-lazy, (^$m).flat.is-lazy, flat(^$m).is-lazy) eqv (True, True, False, False), 'list' => (1, 2, $m).flat.is-lazy === False, 'sequence' => ($m ... *).flat.is-lazy === True) };
+
+# ---- more blocks for map ----
+
+law 'a block of four or of five parameters takes as many at a time', (lists-of((1 .. 9).list, :n(120), :max(20)).List), -> @a { my @b := @a.head(@a div 4 * 4).List; my @c := @a.head(@a div 5 * 5).List; my (@x, @y);
+    for ^(@b / 4) -> $i { @x.push(@b[4 * $i] ~ @b[4 * $i + 1] ~ @b[4 * $i + 2] ~ @b[4 * $i + 3]) }; for ^(@c / 5) -> $i { @y.push((^5).map({ @c[5 * $i + $_] }).join) };
+    ('four' => alike(@b.map({ $^a ~ $^b ~ $^c ~ $^d }).List, @x.List), 'five' => alike(@c.map({ $^a ~ $^b ~ $^c ~ $^d ~ $^e }).List, @y.List), 'five, pointy' => alike(@c.map(-> $a, $b, $c, $d, $e { "$a$b$c$d$e" }).List, @y.List)) };
+law 'a block that needs more elements than are left dies', pairs-of((1 .. 11).list, ((2, { $^a + $^b }), (3, { $^a + $^b + $^c }), (4, -> $a, $b, $c, $d { $a }))), -> $n, ($k, &f) { my $dies = throws-a({ (^$n).List.map(&f).eager }, Exception); $n %% $k ?? (^$n).List.map(&f).elems == $n div $k !! $dies };
+law 'a block that gives an undefined value gives one element each time', pairs-of(@lists, (-> $ { Mu }, -> $ { Any }, -> $ { Int }, { my $u; $u }, { my $u = Mu; $u }, -> $ { Nil }, -> $ { Failure })), -> @a, &f { my @r = map(&f, @a); my @m = @a.map(&f); +@r == @a && +@m == @a && @a.map(&f).elems == @a && !@m.grep(*.defined) };
+law 'a method call, or a call, with nothing before it works on the element', @lists, -> @a { my @calls = @a.map(-> $v { -> { $v * 3 } }); my @want = @a.map(-> $v { $v * 3 }); my @abs = @a.map(-> $v { $v < 0 ?? -$v !! $v }); $_ = 4; my @r = @a.map: { .abs };
+    ('.abs' => alike(@r.List, @abs.List), '$_.abs' => alike(@a.map({ $_.abs }).List, @abs.List), 'outside' => .Int === 4, '.()' => alike(@calls.map({ .() }).List, @want.List), '$_()' => alike(@calls.map({ $_() }).List, @want.List), 'after a lone $_' => alike(@calls.map({ $_; $_() }).List, @want.List)) };
+law 'a block that says what it returns gives its values, kept or sunk', @lists, -> @a { my $i = 0; @a.map(-> \x --> Int { $i++ }).sink; my $j = 0; my @r = @a.map(-> \x --> Int { $j++; x }); my @s = @a.map(sub (Int $x --> Int:D) { $x }); $i == @a && $j == @a && alike(@r.List, @a.List) && alike(@s.List, @a.List) };
+
+law 'a list or array of one, or of one such, in a hash stays what it was under deepmap', (-> { (('x',), ('x_',)) }, -> { (['x'], ['x_']) }, -> { ((('x',),), (('x_',),)) }, -> { ([['x'],], [['x_'],]) }, -> { ({ b => ('x',) }, { b => ('x_',) }) }), -> &two { my ($in, $want) = two(); alike({ a => $in }.deepmap(* ~ '_'), { a => $want }) };
+
 done-laws;

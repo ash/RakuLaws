@@ -2,6 +2,7 @@
 use v6.e.PREVIEW;
 use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
+use MONKEY-SEE-NO-EVAL;
 
 # Hashes of hashes of hashes, generated as lists of paths ('a.c.b'), so that a domain value is
 # written the same way on every implementation. The leaf of the n-th path is n.
@@ -74,5 +75,30 @@ law '{**}:tree visits every node, a hash before what is in it', @trees, -> $t { 
     my @seen = (%h{**}:tree).map(-> $k, $v { $k => $v }); my $nodes = $t.map({ my @p = .split('.'); |(@p[0], @p[0, 1].join('.'), $_) }).unique.elems;
     ('count' => equal(+@seen, $nodes), 'leaves' => alike(@seen.map(*.value).grep(Int).sort.List, (1 .. $t.elems).List),
      'subtrees' => so all(@seen.grep({ .value ~~ Hash }).map({ .value.elems > 0 }))) };
+
+# ---- all of it together ----
+
+# The answer that a multislice with adverbs should give: one entry for each path its levels name, in order.
+# A level is one key, a list of keys, or * for all there are. Nothing is there below what is not there.
+my @said = |(('', ':!delete', ':delete', ':delete(True)', ':delete(False)') X~ ('', ':k', ':v', ':kv', ':p', ':exists', ':exists:kv', ':exists:p')), ':!exists';
+my %code = EVAL 'use v6.e.PREVIEW; Map.new(' ~ @said.map({ "'$_' => -> \\h, \\x, \\y, \\z \{ h\{x<>;y<>;z<>\}$_ \}" }).join(",\n") ~ ')';
+sub named($node, $level) { $level ~~ Whatever ?? ($node ~~ Associative ?? $node.keys.sort.List !! ()) !! $level ~~ List ?? $level !! ($level,) }
+sub shown(Mu $x) { $x ~~ Pair ?? $x.key.join('.') ~ ' => ' ~ $x.value.raku !! $x<>.raku }
+sub paths-of(%h, $x, $y, $z) { named(%h, $x).map(-> $a { my $n = %h{$a}; |named($n, $y).map(-> $b { my $m = $n ~~ Associative ?? $n{$b} !! Any; |named($m, $z).map(-> $c { ($a, $b, $c) }) }) }).eager.List }
+sub holds($t, $x, $y, $z, $text) { my %h = tree($t); my %m = tree($t); my @paths = paths-of(%m, $x, $y, $z); my $one = !($x | $y | $z ~~ Whatever | List);
+    my $exists = $text.contains('!exists') ?? False !! $text.contains('exists') ?? True !! Any; my $form = $text.comb(/ ':' <( kv | k | v | p )> » /)[0] // '';
+    my @want = @paths.map(-> $p { my $v = leaf($t, |$p); my $in = $v.defined; my $s = $exists.defined ?? $in === $exists !! $v // Any;
+        $form eq '' ?? ($s,) !! !$in ?? () !! $form eq 'k' ?? ($p,) !! $form eq 'v' ?? ($s,) !! $form eq 'kv' ?? ($p, $s) !! (Pair.new($p, $s),) }).map(*.item).eager.List;
+    my $gone = False; if $text ~~ / ':delete' [ <!before '('> | '(T' ] / { for @paths -> ($a, $b, $c) { %m{$a}{$b}{$c}:delete if leaf($t, $a, $b, $c).defined }; $gone = True };
+    my Mu $got := %code{$text}(%h, $x, $y, $z); $got := $got.grep(*.defined).List if $gone && !$one && $text !~~ / 'exists' /; @want = @want.grep({ !.elems || .[0].defined }) if $gone; my $left = alike(%h, %m);
+    $one ?? ('answer' => ($form eq 'kv' ?? alike($got.List, @want[0].List) !! @want && @want[0].elems ?? alike($got<>, @want[0][0]) !! !$got.defined), 'left' => $left)
+         !! ('answer' => alike(($form eq 'kv' ?? $got.rotor(2).map({ .[0].join('.') ~ ' ' ~ .[1].raku }) !! $got.map({ shown($_ // Any) })).sort.List, @want.grep(*.elems).map({ $form eq 'kv' ?? .[0].join('.') ~ ' ' ~ .[1].raku !! shown(.[0] // Any) }).sort.List), 'left' => $left) }
+my sub level($way) { $way == 0 ?? one-of(<a b c q>) !! $way == 1 ?? * !! <a b c q>.grep({ rnd(2) }).eager.List || ('b',) }
+law 'every adverb, with one key, a list of keys or a * at every level', (@said X (^12)).map({ (one-of(@trees), level(rnd(3)), level(rnd(3)), level(rnd(3)), .[0]) }).List, &holds;
+my @lists = (^120).map({ (one-of(@trees), |(^3).map({ <a b c q>.grep({ rnd(2) }).eager.List || ('c',) }).eager) }).List;
+law 'a list assigned to a multislice fills the paths in order, and :delete gives it back', @lists, -> $t, $x, $y, $z { my %h = tree($t); my %m = tree($t); my @p = ($x.list X $y.list X $z.list); my @v = 101 .. 100 + @p;
+    my @got = (%h{$x<>;$y<>;$z<>} = @v).List; for @p Z @v -> (($a, $b, $c), $v) { %m{$a}{$b}{$c} = $v }; my $filled = alike(%h, %m); my $levels := ($x<>, $y<>, $z<>); my $path = alike(%h{||$levels}.List, @v.List);
+    my %g = tree($t); %g{||$levels} = @v; my $same = alike(%g, %m); my @back = (%h{$x<>;$y<>;$z<>}:delete).List; %g{||$levels}:delete; for @p -> ($a, $b, $c) { %m{$a}{$b}{$c}:delete };
+    ('returned' => alike(@got.List, @v.List), 'filled' => $filled, '|| reads' => $path, '|| fills' => $same, 'given back' => alike(@back.List, @v.List), 'left' => alike(%h, %m), '|| left' => alike(%g, %m)) };
 
 done-laws;

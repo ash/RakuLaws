@@ -20,8 +20,9 @@ sub woven($e, &between) { $e.kv.map(-> $i, $t { $t ~ ' ' ~ between($i) }).join('
 my @texts = flat 'a comment', '', 'say 1; die', '1 + 1', "it's", '"quoted', 'q{', '=begin pod', 'ünï cödé 日本', '#', '##', '#`', '\\', 'END', '$x @y %z &w', ascii-strings(:n(40));
 
 # ---- comments to the end of the line ----
-law 'a # comment after any token does not change the value', pairs-of(@exprs, @texts, :n(150)), -> $e, $t {
-    my $at = rnd($e.elems); equal(EVAL(woven $e, { $_ == $at ?? "# $t\n" !! '' }), plain($e)) };
+my @expr-text-at = pairs-of(@exprs, @texts, :n(150)).map(-> ($e, $t) { ($e, $t, rnd($e.elems)) }).List;      # and the token to put it after
+law 'a # comment after any token does not change the value', @expr-text-at, -> $e, $t, $at {
+    equal(EVAL(woven $e, { $_ == $at ?? "# $t\n" !! '' }), plain($e)) };
 law 'a # comment after every token does not change the value', pairs-of(@exprs, @texts, :n(150)), -> $e, $t {
     equal(EVAL(woven $e, { "#$t\n" }), plain($e)) };
 law 'a program that ends in a comment without a line end', pairs-of(@exprs, @texts, :n(100)), -> $e, $t { equal(EVAL($e.join(' ') ~ " # $t"), plain($e)) };
@@ -34,8 +35,9 @@ law '# in a string is not a comment',                      @texts.grep({ !.conta
 my @brackets = '(' => ')', '[' => ']', '{' => '}', '<' => '>', '«' => '»', '（' => '）', '〈' => '〉', '「' => '」', '『' => '』', '⁅' => '⁆', '❨' => '❩', '❰' => '❱', '⟦' => '⟧', '⦓' => '⦔', '【' => '】';
 my @inner = @texts.grep({ $_ !~~ / <[ ( ) \[ \] { } < > ]> / }).list;
 my @embedded = (^200).map({ my $b = one-of(@brackets); (one-of(@exprs), $b.key, $b.value, one-of(@inner)) }).list;
-law 'an embedded comment between any two tokens does not change the value', @embedded, -> $e, $o, $c, $t {
-    my $at = rnd($e.elems); equal(EVAL(woven $e, { $_ == $at ?? '#`' ~ $o ~ $t ~ $c !! '' }), plain($e)) };
+my @embedded-at = @embedded.map(-> ($e, $o, $c, $t) { ($e, $o, $c, $t, rnd($e.elems)) }).List;
+law 'an embedded comment between any two tokens does not change the value', @embedded-at, -> $e, $o, $c, $t, $at {
+    equal(EVAL(woven $e, { $_ == $at ?? '#`' ~ $o ~ $t ~ $c !! '' }), plain($e)) };
 law 'an embedded comment after every token does not change the value',      @embedded, -> $e, $o, $c, $t {
     equal(EVAL(woven $e, { '#`' ~ $o ~ " $t " ~ $c }), plain($e)) };
 law 'an embedded comment may run over several lines',       @embedded, -> $e, $o, $c, $t {
@@ -66,8 +68,9 @@ law 'a pod block before the first statement',               @with-pod, -> $e, $p
 law 'a pod block after the last statement',                 @with-pod, -> $e, $p { equal(EVAL(statement($e) ~ "\$v;\n" ~ $p), plain($e)) };
 law 'several pod blocks in a row',                          pairs-of(@with-pod, @pods, :n(150)), -> $ep, $q { my ($e, $p) = $ep.list;
     equal(EVAL(statement($e) ~ $p ~ $q ~ $p ~ '$v'), plain($e)) };
-law 'a pod block between the lines of one expression',      @with-pod, -> $e, $p {
-    my $at = rnd($e.elems - 1); equal(EVAL(woven $e, { $_ == $at ?? "\n$p" !! '' }), plain($e)) };
+my @with-pod-at = @with-pod.map(-> ($e, $p) { ($e, $p, rnd($e.elems - 1)) }).List;
+law 'a pod block between the lines of one expression',      @with-pod-at, -> $e, $p, $at {
+    equal(EVAL(woven $e, { $_ == $at ?? "\n$p" !! '' }), plain($e)) };
 law 'a pod block inside a block and inside a sub',          @with-pod, -> $e, $p {
     equal(EVAL("\{\n" ~ statement($e) ~ $p ~ "\$v\n\}"), plain($e)) && equal(EVAL("sub f \{\n$p" ~ statement($e) ~ "\$v\n\}\nf()"), plain($e)) };
 law 'pod does not show in $=pod of the value but the code still runs: =finish ends the program text', pairs-of(@exprs, @texts, :n(100)), -> $e, $t {

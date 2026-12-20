@@ -53,7 +53,7 @@ law 'an enum declared Cool may hold numbers and strings', pairs-of((0 .. 20).lis
     my @got = EVAL "my Cool enum Both (a => $n, b => '$s'); (a.value, b.value)"; ('number' => same(@got[0], $n), 'string' => same-str(@got[1], $s)) };
 
 # Enums from generated source: names without a value count on from the one before, with .succ.
-my @decls = (^30).map(-> $ { my $n = 1 + rnd(6); my $next = 0; (^$n).map(-> $i { my $given = !rnd(3); my $v = $given ?? rnd(40) - 10 !! $next; $next = $v + 1; ("m$i", $v, $given) }).List }).List;
+my @decls = (^30).map(-> $ { my $n = 1 + rnd(6); my $next = 0; (^$n).map(-> $i { my $given = !rnd(3); my $v = $given ?? rnd(40) - 10 !! $next; $next = $v + 1; ("m$i", $v, $given) }).eager.List }).List;
 law 'a name without a value is one more than the name before it', @decls, -> $d { my $source = $d.map(-> ($k, $v, $given) { $given ?? "$k => $v" !! "'$k'" }).join(', '); my %got = EVAL "my enum E ($source,); E.enums";
     alike(%got, %($d.map({ $_[0] => $_[1] }))) };
 law 'a list of words is numbered from 0, also when the list is computed', (1 .. 20).list, -> $n { my %got = EVAL "my enum E ({ '"k" X~ ^' ~ $n }); E.enums"; my %anon = EVAL "enum < { (^$n).map({ "w$_" }).join(' ') } >"; alike(%got, %((^$n).map({ "k$_" => $_ }))) && alike(%anon, %((^$n).map({ "w$_" => $_ }))) };
@@ -68,5 +68,34 @@ law 'each member is a method that tells whether it is the one', pairs-of(@days, 
 law 'does mixes a member in place',                @days, -> $d { my $x = Box.new does $d; $x ~~ Box && $x.Day === $d };
 class Dated does Day { }
 law 'a class can do an enum: the attribute is set by new', pairs-of(@days, @days), -> $d, $e { my $y = Dated.new(Day => $d); $y.Day === $d && ?$y."{$e.key}"() === ($d === $e) };
+
+# Names: members against subs, enums against enums, and enums inside packages.
+law 'a member wins over a sub of its name; with ( ) it is the sub', (1 .. 8).list, -> $n { my @w = (^$n).map({ "nm$_" }); my $k = @w[$n div 2];
+    my ($bare, $number, $call, $other) = EVAL "my enum Own < {@w} >; my sub $k \{ 'the sub' \}; ($k, +$k, {$k}(), {@w[0]})"; ('bare' => same-str($bare.Str, $k) && $bare ~~ Enumeration, 'number' => equal($number, $n div 2), 'with ( )' => same-str($call, 'the sub'), 'another' => equal(+$other, 0) || $n == 1) };
+my @two-enums = (^12).map({ my @all = <pa pb pc pd pe pf>; my @a = @all.grep({ rnd(2) }); my @b = @all.grep({ rnd(2) }); ((@a || ('pa',)).List, (@b || ('pa',)).List) }).List;
+law 'a name in two enums cannot be used alone, but through its enum', @two-enums, -> $a, $b { my $decl = "my enum One < x {$a.join(' ')} >; my enum Two < y {$b.join(' ')} >; "; my @both = $a.grep({ $_ eq $b.any }).List; my @single = $a.grep({ $_ eq $b.none }).List;
+    my $e = @both ?? exception-of({ EVAL "{$decl}say {@both[0]}" }) !! Nil;
+    ('refused' => !@both || ($e ~~ X::PoisonedAlias && same-str($e.alias, @both[0]) && same-str($e.package-name, 'Two') && same-str($e.package-type, 'enum')),
+     'long names' => !@both || alike((EVAL "{$decl}({@both.map({ "+One::$_, +Two::$_" }).join(', ')},)").List, @both.map({ |($a.first($_, :k) + 1, $b.first($_, :k) + 1) }).List),
+     'the others' => !@single || alike((EVAL "{$decl}({@single.map({ "+$_" }).join(', ')},)").List, @single.map({ $a.first($_, :k) + 1 }).List)) };
+law 'the members of an enum inside a package have long names', <class module package grammar>, -> $kind { my @got = EVAL "my $kind Holder \{ our enum In <a b c>; \}; (Holder::In::a, Holder::In::b, Holder::In::c).map(*.value)"; my $long = EVAL 'my enum Long::Name <la lb lc>; (la, lb, lc, Long::Name::lb)';
+    ('inside' => alike(@got.List, (0, 1, 2)), 'an enum with a long name' => alike($long.map(*.value).List, (0, 1, 2, 1))) };
+law 'the enum itself is not any of its members', @members, -> $m { my \e = $m.WHAT; ('not a member' => e !=== $m && !($m === e), 'itself' => e === e, 'not defined' => !e.defined, 'a member does not accept it' => $m.ACCEPTS(e) === False) };
+
+# Values from anywhere.
+law '.enums is a Map, of the core enums too',       (Day, Word, Bool, Order, Endian, Signal), -> \e { e.enums.WHAT === Map && e.enums.elems > 0 && so e.enums.kv.map(-> $k, $v { e::{$k}.value eqv $v }).all };
+law 'an enum from a list of pairs, from Z=> or from a hash has those names and values', (1 .. 9).list, -> $n { my $names = '(^' ~ $n ~ ').map({ "n-" ~ $_ })'; my $pairs = '(^' ~ $n ~ ').map({ "n-" ~ $_ => 2 ** $_ })'; my %want = (^$n).map({ "n-$_" => 2 ** $_ });
+    ('Z=>' => alike((EVAL "my enum E (($names) Z=> (1, 2, 4 ... *)); E.enums").Hash, %want), 'pairs' => alike((EVAL "my enum E ($pairs); E.enums").Hash, %want), 'hash' => alike((EVAL 'BEGIN my %h = ' ~ $pairs ~ '; my enum E (%h); E.enums').Hash, %want),
+     'a value' => equal((EVAL "my enum E (($names) Z=> (1, 2, 4 ... *)); E::<n-0>").value, 1)) };
+my Array enum Sizes ( Letter => [0, 0, 612, 793], Tabloid => [0, 0, 792, 1224], Odd => [7] );
+law 'an enum of arrays: pairs, keys, values, kv, antipairs and invert are those of the pairs', (1,), -> $ { my @p = Letter => [0, 0, 612, 793], Odd => [7], Tabloid => [0, 0, 792, 1224]; my &key = { .key }; my &by-key = *.sort({ .key ~~ Str ?? .key !! .value });
+    ('pairs' => alike(by-key(Sizes.pairs).List, @p.List), 'keys' => alike(Sizes.keys.sort.List, <Letter Odd Tabloid>), 'values' => alike(Sizes.values.sort(*.elems).map(*.List).head.List, (7,)) && equal(Sizes.values.elems, 3), 'kv' => equal(Sizes.kv.elems, 6) && alike(Sizes.kv.grep(Str).sort.List, <Letter Odd Tabloid>),
+     'antipairs' => alike(by-key(Sizes.antipairs).List, @p.map(*.antipair).List), 'invert' => alike(Sizes.invert.map({ .value ~ .key }).sort.List, @p.map(-> $q { |$q.value.map({ $q.key ~ $_ }) }).sort.List), 'a member' => alike(Letter.value, [0, 0, 612, 793])) };
+law 'pick and roll on the enum take its members', (0 .. 9).list, -> $n { my @p = Day.pick($n); my @r = Day.roll($n); my Day $one = Day.pick;
+    ('pick' => equal(@p.elems, $n min 7) && so(@p.all ~~ Day:D) || !$n, 'no member twice' => equal(@p.unique.elems, @p.elems), 'roll' => equal(@r.elems, $n) && (so(@r.all ~~ Day:D) || !$n), 'one' => $one.defined && $one === @days[$one.value], 'all' => alike(Day.pick(*).map(*.value).sort.List, (^7).List)) };
+law 'an anonymous enum puts its names in scope',    (1 .. 8).list, -> $n { my @w = (^$n).map({ "an$_" }); alike((EVAL "anon enum < {@w} >; ({@w.map({ "+$_" }).join(', ')},)").List, (^$n).List) };
+law 'value, key and pair of a member are found by can', @members, -> $m { so(<value key pair kv>.map({ ?$m.can($_) && ?$m.^can($_) }).all) && !$m.can('nosuch') && $m.can('value')[0]($m) === $m.value };
+law 'the enum called with a value that has a member mixed in gives a member or a Failure, and does not throw', pairs-of(('Today', 5, 2.5, 99, -1).list, @days), -> $v, $d { my $x = $v but $d; my $r = Day($x); $r ~~ Failure ?? $r.exception ~~ X::Enum::NoValue !! $r ~~ Day:D };
+law 'does with the enum itself gives an accessor that can be assigned', @days, -> $d { my $x = Box.new; $x does Day; $x.Day = $d; $x.Day === $d && $x ~~ Day };
 
 done-laws;

@@ -19,7 +19,7 @@ sub step($depth) {
     given rnd(9) {
         when * < 4 { ('ok',) }
         when 4     { ('nok',) }
-        when 5     { ('todo', (^(1 + rnd(3))).map({ rnd(2) }).List) }
+        when 5     { ('todo', (^(1 + rnd(3))).map({ rnd(2) }).eager.List) }
         when 6     { ('skip', 1 + rnd(3)) }
         default    { $depth ?? ('subtest', steps($depth - 1), one-of(['right', 'none', 'right', 'wrong'])) !! ('ok',) }
     }
@@ -77,5 +77,11 @@ law 'a description of several lines goes on in comments', [1], -> $ { $described
 law 'a # in a description cannot be taken for a directive', @described.pairs.grep(*.value.contains('#')).List, -> $p { my $l = $described.lines.first(*.starts-with("ok {$p.key + 1} ")) // ''; ?$l && $l !~~ / <!after \\> '#' \s* [TODO | SKIP] / };
 law 'nor one in the reason of a skip',             [1], -> $ { my $l = $described.lines.first(*.contains('SKIP meow')) // ''; equal($l.comb(/ <!after \\> '#' /).elems, 1) };
 
+
+# Todo and dying, with subtests.
+law 'a todo before a subtest marks its line, whether it passes or not', ((1,), (1, 1), (0,), (1, 0)), -> *@l { my ($out, $exit, $err) = |program("plan 1;\ntodo 'later';\nsubtest 'foos' => \{\n{@l.map({ "ok $_, 'in';\n" }).join}\};\n"); my $bad = ?@l.grep(0);
+    ('line' => same-str(tap($out)[*-1], "{$bad ?? 'not ' !! ''}ok 1 - foos # TODO later"), 'exit' => equal($exit, 0), 'nothing on stderr' => same-str($err, ''), 'inside' => equal(tap($out).grep(*.contains('in')).elems, +@l) && equal($out.comb('not ok').elems, $bad ?? 2 !! 0)) };
+law 'with RAKU_TEST_DIE_ON_FAIL a failure in a subtest stops the run, unless the subtest is todo', (True, False), -> $todo { my ($out, $exit, $err) = |program("plan 2;\n{$todo ?? "todo 'foo';\n" !! ''}subtest 'bar', \{ plan 2; ok 0, 'bad'; subtest 'ber', \{ ok 0, 'worse' \} \};\nok 1, 'after';\n", :RAKU_TEST_DIE_ON_FAIL(1));
+    ('exit' => equal($exit, $todo ?? 0 !! 255), 'goes on' => $out.contains('after') === $todo, 'message' => ?$err.contains('Stopping test suite') === !$todo && ?$err.contains('RAKU_TEST_DIE_ON_FAIL') === !$todo) };
 $dir.rmdir;
 done-laws;

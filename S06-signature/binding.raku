@@ -7,7 +7,7 @@ use MONKEY-SEE-NO-EVAL;
 # named parameters (:$r! required, :$d = 'dd' with a default, :$p plain), and a slurpy hash or not.
 # Three that take no names at all come first.
 my @shapes = |((1, 0, ''), (0, 1, ''), (1, 0, '**@s')).map({ %( req => .[0], opt => .[1], slurpy => .[2], named => (), rest => False ) }), |(^67).map({ %( req => rnd(4), opt => rnd(3), slurpy => one-of(('', '', '*@s', '**@s', '+@s')),
-    named => <r d p>.grep({ rnd(2) }).List, rest => ?rnd(2) ) }).eager.List;
+    named => <r d p>.grep({ rnd(2) }).eager.List, rest => ?rnd(2) ) }).eager.List;
 my %named-text = r => ':$r!', d => ":\$d = 'dd'", p => ':$p';
 
 sub signature-text(%s) {
@@ -20,7 +20,7 @@ sub compiled(%s) {
     EVAL 'sub (' ~ signature-text(%s) ~ ') { (' ~ @parts.map({ "$_, " }).join ~ ').join(" ") }'
 }
 # The arguments of a call: positionals, some of them lists, and names.
-sub a-call() { (((^rnd(7)).map({ rnd(5) ?? "v{rnd(9)}" !! (^rnd(3)).map({ "i{rnd(9)}" }).List.item }).eager.List), <r d p x y>.grep({ rnd(3) == 0 }).eager.List) }
+sub a-call() { (((^rnd(7)).map({ rnd(5) ?? "v{rnd(9)}" !! (^rnd(3)).map({ "i{rnd(9)}" }).eager.List.item }).eager.List), <r d p x y>.grep({ rnd(3) == 0 }).eager.List) }
 my @cases = @shapes.map(-> %s { (%s, compiled(%s), (^12).map({ a-call() }).eager.List) }).eager.List;
 
 # What the call gives, or Nil when the arguments do not fit.

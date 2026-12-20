@@ -50,7 +50,7 @@ law 'a later default sees the attributes before it', pairs-of(@ints, @ints), -> 
     ('none' => alike(($none.a, $none.b, $none.c), (1, 2, 2)), 'a' => alike(($one.a, $one.b, $one.c), ($a, $a + 1, $a * ($a + 1))), 'a and b' => equal($two.c, $a * $b), 'c' => equal($last.c, $b),
      'self' => $one.s === $one) };
 law 'a closure as a default is kept as a closure', @values, -> $x { my class Lazy { has $.code = { $x }; has &.call = { $x } }; my $o = Lazy.new;
-    $o.code ~~ Callable && same($o.code.(), $x) && same($o.call.(), $x) && $o.can('call') };
+    $o.code ~~ Callable && same($o.code.(), $x) && same($o.call.(), $x) && so($o.can('call')) };
 law 'array and hash defaults are fresh in each object', @lists, -> $l { my class Fresh { has @.a = $l.list; has %.h = k => $l.elems }; my $p = Fresh.new; my $q = Fresh.new; $p.a.push(99); $p.h<new> = 1;
     ('p' => alike($p.a.List, (|$l, 99)), 'q' => alike($q.a.List, $l.List), 'q hash' => alike($q.h, { k => $l.elems })) };
 

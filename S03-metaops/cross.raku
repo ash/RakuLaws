@@ -30,4 +30,10 @@ law 'X with a function, with R, and with a negated operator', @ll, -> @p, @q { m
 law 'the cross of a lazy list is lazy, and can be indexed', pairs-of((1 .. 5).list, (0 .. 20).list), -> $n, $k { my @q = ^$n; alike(((1 .. *) X @q)[$k], ($k div $n + 1, $k % $n)) && equal(((1 .. *) X* @q)[$k], ($k div $n + 1) * ($k % $n)) };
 law 'X takes ranges and items as they are',  pairs-of((0 .. 4).list, (0 .. 4).list), -> $m, $n { equal(((1 .. $m) X (1 .. $n)).elems, $m * $n) && equal(($(1, 2) X (1 .. $n)).elems, $n) && equal((1 .. $m X+ 1 .. $n).elems, $m * $n) };
 
+law 'a chain of three lists takes a map or a grep for any of them, as it takes the list it gives', triples-of((1 .. 4).list, (1 .. 4).list, (1 .. 4).list, :n(40)), -> $i, $j, $k {
+    my @a = 1 .. $i; my @b = 1 .. $j; my @c = 1 .. $k; my $x = ((@a X @b) X @c).map({ (|.[0], .[1]) }).List; my $z = (^($i min $j min $k)).map({ (@a[$_], @b[$_], @c[$_]) }).List;
+    my &text = -> $s { $s.map(*.join(',')).join(' ') }; my &seq = -> @l { @l.map(* + 0) }; my &some = -> @l { @l.grep(* > 0) };
+    ('first' => same-str(text(seq(@a) X @b X @c), text($x)), 'middle' => same-str(text(@a X some(@b) X @c), text($x)), 'last' => same-str(text(@a X @b X seq(@c)), text($x)), 'all' => same-str(text(some(@a) X seq(@b) X some(@c)), text($x)),
+     'Z' => same-str(text(@a Z some(@b) Z @c), text($z)), 'X~' => same-str((@a X~ seq(@b) X~ @c).join(' '), $x.map(*.join).join(' '))) };
+
 done-laws;

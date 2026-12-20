@@ -14,7 +14,7 @@ sub err(&code, |c) { { my $*ERR = $file.open(:w, |c); code(); $*ERR.close }; wri
 sub to-handle(&code, |c) { my $fh = $file.open(:w, |c); code($fh); $fh.close; written }
 
 class Shown { has $.v; method gist { "<$!v>" }; method Str { "[$!v]" } }
-my @values = (|ints(:n(25)), |rats(:n(15)), |strings(:n(40)), |(1.5e0, Inf, NaN, True, Order::Less, 3+4i, 'a' => 1, 1 .. 5, Int, Str, Any), |(^12).map({ Shown.new(v => rnd(100)) }),
+my @values = (|ints(:n(25)), |rats(:n(15)), |strings(:n(40)), |(1.5e0, Inf, NaN, True, Order::Less, 3+4i, 'a' => 1, 1 .. 5, Int, Str, Any), |(^12).map({ Shown.new(v => rnd(100)) }).eager,
     |int-lists(:n(20), :max(5)), |lists-of(words-domain(:n(20)), :n(20), :max(4)).map({ .List.item })).list;
 # Those that have a string without a warning.
 my @printable = @values.grep(*.defined).list;

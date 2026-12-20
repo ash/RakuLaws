@@ -1,5 +1,5 @@
 # Laws behind roast/S29-os/system.t
-# Not covered: the exit with a segmentation fault, and that a hundred runs in a loop do not crash
+# Not covered: that a hundred runs in a loop do not crash
 use lib $*PROGRAM.parent(2).add('lib').Str;
 use Test::Laws;
 
@@ -16,7 +16,7 @@ law 'a program killed by a signal has its number, and is false', (9, 15), -> $s 
 # Input and output: cat gives back what it gets.
 my @all = strings(:n(5)); my @texts = (^10).map({ one-of(@all) }).List;
 law 'what goes to :in comes back from :out through cat', @texts, -> $s { my $p = run 'cat', :in, :out; $p.in.print($s); $p.in.close; same-str($p.out.slurp(:close), $s) };
-law 'with :bin as bytes',                          (^6).map({ (^rnd(400)).map({ rnd(256) }).List.item }).List, -> $l { my $p = run 'cat', :in, :out, :bin; $p.in.write(Blob.new($l.List)); $p.in.close; alike($p.out.slurp(:close).list.List, $l.List) };
+law 'with :bin as bytes',                          (^6).map({ (^rnd(400)).map({ rnd(256) }).eager.List.item }).List, -> $l { my $p = run 'cat', :in, :out, :bin; $p.in.write(Blob.new($l.List)); $p.in.close; alike($p.out.slurp(:close).list.List, $l.List) };
 law 'a Proc\'s output can be the input of the next', @texts.head(5), -> $s { my $a = run 'printf', '%s', $s, :out; my $b = run 'cat', :in($a.out), :out; same-str($b.out.slurp(:close), $s) };
 law 'lines of :out are the lines written',         (0, 1, 5, 2000), -> $n { my $p = run $raku, '-e', "say \$_ for ^$n", :out; alike($p.out.lines.List, (^$n).map(*.Str).List) };
 law ':out and :err keep the two streams apart, :merge has all lines of both, each stream in its order', (1, 3), -> $k { my $t = 'for ^' ~ $k ~ ' { say "o$_"; $*OUT.flush; note "e$_"; $*ERR.flush }'; my $p = run $raku, '-e', $t, :out, :err; my $m = run $raku, '-e', $t, :merge;
@@ -39,6 +39,14 @@ law 'its output is empty',                         <out err merge>, -> $w { my $
 law 'a failed Proc that nobody looks at throws X::Proc::Unsuccessful with its exit code', (1, 42), -> $n { my $e = exception-of({ run($raku, '-e', "exit $n"); 1 }); my $f = exception-of({ shell("exit $n"); 1 }); my $g = exception-of({ sink run($raku, '-e', "exit $n", :out).out.close; 1 });
     ('run' => $e ~~ X::Proc::Unsuccessful && $e.message.contains($n), 'shell' => $f ~~ X::Proc::Unsuccessful && $f.message.contains($n), 'out.close' => $g ~~ X::Proc::Unsuccessful) };
 law 'a successful one does not',                   [1], -> $ { exception-of({ run($raku, '-e', ''); shell('exit 0'); 1 }) === Nil };
+
+# More about a Proc.
+law 'the Proc of shell has the line as its command, and no signal', ('exit 0', 'exit 3', ':', 'true && exit 4', "\"$raku\" -e \"\""), -> $line { my $p = shell $line; ('command' => same-str(~$p.command, $line), 'signal' => equal($p.signal, 0)) };
+law 'a program that cannot be started throws when nobody looks, with exit code -1 and the error of the system', (('run', { run $none; 1 }), ('run with arguments', { run $none, 'a', 'b'; 1 }), ('out.close', { run(:out, $none).out.close; 1 }), ('err.close', { run(:err, $none).err.close; 1 })), -> $how, &f { my $e = exception-of(&f); my $m = $e.defined ?? $e.message !! '';
+    ('type' => $e ~~ X::Proc::Unsuccessful, 'exit code' => $m.contains('exit code: -1'), 'system' => $m.contains('OS error = '), 'program' => $m.contains($none)) };
+law 'a shell line with no such program throws too', [1], -> $ { throws-a({ shell "$none 2>/dev/null"; 1 }, X::Proc::Unsuccessful) };
+law 'a Proc used again has the pid and the command of the new program', (0, 3), -> $n { my $p = run $raku, '-e', ''; my $first = $p.pid; $p.shell("exit $n"); ('pid' => $first ~~ Int:D && $p.pid ~~ Int:D && $p.pid != $first, 'command' => same-str(~$p.command, "exit $n")) };
+law 'a program ended by a signal, 11 for a bad access, is false and throws when nobody looks', (9, 11, 15), -> $s { my $p = run 'sh', '-c', "kill -$s \$\$"; my $e = exception-of({ sink $p; 1 }); ('false' => ?$p === False, 'signal' => equal($p.signal, $s), 'throws' => $e ~~ X::Proc::Unsuccessful && $e.message.contains("signal: $s")) };
 
 $dir.rmdir;
 done-laws;

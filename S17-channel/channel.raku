@@ -88,5 +88,7 @@ law 'a react that is done leaves the other values in the channel', pairs-of(@lis
 law 'a channel can be drained in the react that listens to it', (1 .. 10), -> $ {
     in-time { react { my $c = Channel.new; whenever $c { ; }; $c.close; for $c.list { } }; True } };
 law 'the number of values in a channel is not to be known', @lists.head(10), -> @a { throws-a { filled(@a).elems } };
+law 'a failed or closed channel counts as closed only when its last value is out', triples-of((1 .. 5).list, (True, False).list, <receive poll>.list, :n(20)), -> $n, $fails, $how { my $c = filled(^$n); my $closed = $c.closed; my $open = $closed.status === Planned; $fails ?? $c.fail('oh noes') !! $c.close; my @seen; for ^$n { @seen.push: $closed.status === Planned; $c."$how"() };
+    try in-time { await $closed }; ('before' => $open && so(@seen.all), 'after' => same($closed.status, $fails ?? Broken !! Kept), 'cause' => !$fails || same-str($closed.cause.message, 'oh noes')) };
 
 done-laws;

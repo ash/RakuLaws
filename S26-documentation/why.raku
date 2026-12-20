@@ -9,7 +9,7 @@ use MONKEY-SEE-NO-EVAL;
 # once as a file; it prints what .WHY says of each, and the laws compare that with the model.
 sub word { (^(1 + rnd(6))).map({ one-of(['a' .. 'z']) }).join }
 sub words($n) { (^(1 + rnd($n))).map({ word }).join(' ') }
-sub remark { (^(1 + rnd(3))).map({ words(4) }).List }            # one line or several
+sub remark { (^(1 + rnd(3))).map({ words(4) }).eager.List }            # one line or several
 
 # kind => (the declaration with its name for NAME, how to get at the thing)
 my @kinds =

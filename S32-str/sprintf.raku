@@ -68,7 +68,7 @@ law 'N$ picks the argument by its number',   triples-of(@int, @s, @nat), -> $n, 
     ('swap' => same-str(sprintf('%2$s %1$d', $n, $x), "$x $n"), 'twice' => same-str(sprintf('%1$d %1$d', $n), "$n $n"),
      'three' => same-str(sprintf('%3$d-%1$d-%2$s', $n, $x, $m), "$m-$n-$x")) };
 law 'too few or too many arguments throw',   pairs-of(@int, @int), -> $a, $b {
-    ('few' => (try sprintf('%d %d', $a); $!.defined), 'many' => (try sprintf('%d', $a, $b); $!.defined),
+    ('few' => do { try sprintf('%d %d', $a); $!.defined }, 'many' => do { try sprintf('%d', $a, $b); $!.defined },
      'kind' => do { try sprintf('%d %d', $a); $! ~~ X::Str::Sprintf::Directives::Count }) };
 
 # %f, %e, %g
@@ -83,7 +83,7 @@ law '%.0f is a whole number within a half',  rats, -> $r { my $t = sprintf('%.0f
 law '%f of an Int is the Int with zeros after the point', @int.grep(*.abs < 2 ** 53).list, -> $n {
     same-str(sprintf('%f', $n), "$n.000000") && same-str(sprintf('%.1f', $n), "$n.0") };
 law '%f of minus a number is minus %f of the number', rats.grep(* > 0).list, -> $r {
-    sprintf('%.3f', $r) ~~ /^ <[0.]>+ $/ || same-str(sprintf('%.3f', -$r), '-' ~ sprintf('%.3f', $r)) };
+    so(sprintf('%.3f', $r) ~~ /^ <[0.]>+ $/) || same-str(sprintf('%.3f', -$r), '-' ~ sprintf('%.3f', $r)) };
 law '%f pads like any other directive',      pairs-of(@hundredths, @w), -> $k, $w { my $t = sprintf('%.2f', $k / 100);
     ('spaces' => same-str(sprintf(('%' ~ $w ~ '.2f'), $k / 100), pad-left($t, $w)), 'left' => same-str(sprintf(('%-' ~ $w ~ '.2f'), $k / 100), pad-right($t, $w)),
      'plus' => same-str(sprintf('%+.2f', $k / 100), ($k < 0 ?? '' !! '+') ~ $t)) };

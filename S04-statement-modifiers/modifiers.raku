@@ -152,4 +152,22 @@ law 'with inside for keeps the defined items', lists-of(@maybe, :n(80)), -> @l {
     my @got = ($_ with $_ for @l);
     equal(+@got, +@l.grep(*.defined)) };
 
+law 'a bare block before a modifier is called: with the value tested, as $_ or as a placeholder', @values, -> $v { my %got; my $d = $v.defined;
+    { %got<if> = $^x } if $v; { %got<unless> = $^x } unless $v; { %got<given> = $^x } given $v; { %got<with> = $^x } with $v; { %got<without> = $^x } without $v;
+    { %got<given-topic> = $_ } given $v; { %got<with-topic> = $_ } with $v; { %got<plain-with> = 'ran' } with $v; { %got<plain-without> = 'ran' } without $v;
+    my %want = given => $v, given-topic => $v, ($v ?? 'if' !! 'unless') => $v; %want<with with-topic plain-with> = $v, $v, 'ran' if $d; %want<without plain-without> = $v, 'ran' unless $d;
+    ('which ran' => alike(%got.keys.sort.List, %want.keys.sort.List), 'with what' => so(%want.keys.map({ %got{$_} === %want{$_} }).all)) };
+law 'with and without take a Failure as undefined, and do not throw', @ints.head(10), -> $x { my sub f { fail "no $x" }; my ($a, $b) = f(), f(); my @with = 41, ($x with $a), 43; my @without = 41, ($x without $b), 43; my $topic; { $topic = $^t; $topic.so } without f();
+    ('with' => alike(@with, [41, 43]), 'without' => alike(@without, [41, $x, 43]), 'the block gets it' => $topic ~~ Failure, 'andthen' => alike([41, (f() andthen $x), 43].grep(Int).List, (41, 43))) };
+law 'for as a modifier takes an itemized list as one item', @lists, -> @l { ('$' => equal(($_ for $[|@l]).elems, 1), '.item' => equal(($_ for @l.List.item).elems, 1), 'not itemized' => equal(($_ for [|@l]).elems, @l.elems), 'the item' => alike(($_ for $[|@l])[0], [|@l])) };
+law '?? !! gives the left value when the condition is true, the right one otherwise, and works out only that one', @values, -> $v { my @ran; my $got = $v ?? do { @ran.push: 'left'; 42 } !! do { @ran.push: 'right'; 43 }; my $true = False; if $v { $true = True }
+    equal($got, $true ?? 42 !! 43) && alike(@ran, [$true ?? 'left' !! 'right']) };
+law 'given, with, without and for as modifiers leave the outer topic as it was', @ints, -> $x { my ($sum, @after) = 0; $_ = $x; $sum += $_ with $_ + 3; @after.push: $_; $sum += $_ given $_ + 4; @after.push: $_; $sum += $_ for $_ + 5; @after.push: $_; my $u = $_ without Int; @after.push: $_;
+    equal($sum, 3 * $x + 12) && alike(@after, [$x xx 4]) };
+law 'without inside for keeps the undefined items', lists-of(@maybe, :n(80)), -> @l { my @kept = do for @l { (.^name without $_) }; alike(@kept, [@l.grep(!*.defined).map(*.^name)]) };
+law 'for after a statement goes over an array parameter as a block for does, also when a map or a grep has not been worked out yet', lists-of(small-ints(:max(9)), :n(40), :max(5)), -> $l {
+    my sub after(@p) { my @got; @got.push($_) for @p; @got.List }; my sub block(@p) { my @got; for @p { @got.push($_) }; @got.List }; my sub given-list(@p) { my $n = 0; $n++ for @p.list; $n }
+    my &mapped = { $l.map(* + 1).List }; my &chosen = { $l.grep(* > 0).List }; my $want = [$l.map({ $_ + 1 })].List; my $m = mapped(); my $c = chosen(); my $b = mapped(); my $n = mapped();
+    ('mapped' => alike(after($m), $want), 'given at once' => alike(after(mapped()), $want), 'chosen' => alike(after($c), [$l.grep({ $_ > 0 })].List), 'block' => alike(block($b), $want), 'count' => equal(given-list($n), $l.elems)) };
+
 done-laws;

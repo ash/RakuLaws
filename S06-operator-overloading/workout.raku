@@ -42,7 +42,7 @@ law 'R turns the operands round', @scaled, -> $k, $u, $v { ('R-' => agree($u R- 
 law 'a reduction of vectors', lists-of(@vectors, :n(40), :max(6)).grep(*.elems > 2).list, -> @l {
     ('[+]' => agree(([+] @l), Vector.of((^3).map(-> $i { @l.map(*.c[$i]).sum }))), '[-]' => agree(([-] @l), @l[0] - @l.skip.reduce({ $^a + $^b })), '.reduce' => agree(@l.reduce(&infix:<+>), [+] @l)) };
 law 'hyperoperators reach the vectors in a list', lists-of(@vectors, :n(40), :max(5)).grep(*.elems).list, -> @l {
-    ('»*» 2 is »+«' => [&&] ((@l »*» 2) Z== (@l »+« @l)), '«*«' => [&&] ((2 «*« @l) Z== (@l »+« @l)), '»⋅«' => alike((@l »⋅« @l).List, @l.map({ $_ ⋅ $_ }).List), 'Z+' => [&&] ((@l Z+ @l) Z== (@l »*» 2)),
+    ('»*» 2 is »+«' => ([&&] ((@l »*» 2) Z== (@l »+« @l))), '«*«' => ([&&] ((2 «*« @l) Z== (@l »+« @l))), '»⋅«' => alike((@l »⋅« @l).List, @l.map({ $_ ⋅ $_ }).List), 'Z+' => ([&&] ((@l Z+ @l) Z== (@l »*» 2))),
      '».abs' => alike(@l».abs.List, @l.map(*.abs).List)) };
 
 done-laws;

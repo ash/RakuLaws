@@ -20,12 +20,12 @@ sub tree($b) {
 
 my @letters = 'a' .. 'z';
 sub word { (^(1 + rnd(7))).map({ one-of(@letters) }).join }
-sub words($n) { (^(1 + rnd($n))).map({ word }).List }
+sub words($n) { (^(1 + rnd($n))).map({ word }).eager.List }
 # A paragraph is its words; it can be laid out on lines in many ways.
 sub laid-out(@w) { my $t = @w[0]; $t ~= one-of([' ', '  ', "\n", ' ', "\t"]) ~ $_ for @w.skip; $t }
 my @names = <foo bar Foo something more-needed DESCRIPTION SYNOPSIS TITLE VERSION kwid>;
 my @paras = (^80).map({ my @w = words(8); (@w.join(' '), laid-out(@w)) }).List;
-my @docs  = (^60).map({ (one-of(@names), (^(1 + rnd(4))).map({ @paras[rnd(+@paras)] }).List) }).List;
+my @docs  = (^60).map({ (one-of(@names), (^(1 + rnd(4))).map({ @paras[rnd(+@paras)] }).eager.List) }).List;
 
 law 'a delimited block has its name and no contents when empty', @names, -> $n { my $b = pod-of("=begin $n\n=end $n\n")[0];
     ('named' => $b ~~ Pod::Block::Named, 'Pod::Block' => $b ~~ Pod::Block, 'name' => same-str($b.name, $n), 'contents' => equal($b.contents.elems, 0)) };
@@ -54,7 +54,7 @@ law '=headN is a Heading of level N, =head one of level 1', pairs-of((1 .. 9), @
      '=begin' => same-str(pod-of("=begin head$n\n{$p[1]}\n=end head$n\n")[0].&tree, "head{$n}[para({$p[0]})]"), 'level' => equal(pod-of("=head$n x\n")[0].level, $n)) };
 
 # Blocks in blocks: (name, (parts)) where a part is a paragraph or a block again.
-sub block($depth) { (one-of(@names), (^(1 + rnd(3))).map({ $depth && rnd(2) ?? block($depth - 1).item !! words(5).join(' ') }).List) }
+sub block($depth) { (one-of(@names), (^(1 + rnd(3))).map({ $depth && rnd(2) ?? block($depth - 1).item !! words(5).join(' ') }).eager.List) }
 sub model($b) { $b ~~ Str ?? "para($b)" !! "{$b[0]}[{$b[1].map(&model).join('|')}]" }
 sub written($b, $in = '', :$step = '') {
     $b ~~ Str ?? "$in$b\n\n" !! "{$in}=begin {$b[0]}\n" ~ $b[1].map({ written($_, $in ~ $step, :$step) }).join ~ "{$in}=end {$b[0]}\n\n" }

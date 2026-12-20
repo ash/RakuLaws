@@ -5,7 +5,7 @@ use MONKEY-SEE-NO-EVAL;
 
 # Modules one inside another, one to four deep, each level with a name of one or two parts.
 # The long names are all different: a package is declared once in a process.
-my @nests = (^40).map({ (^(1 + rnd(4))).map({ my $one = one-of(<Foo Bar Baz>) ~ rnd(50); rnd(4) ?? $one !! "$one\::In" }).List.item }).unique(:as(*.join('::'))).List;
+my @nests = (^40).map({ (^(1 + rnd(4))).map({ my $one = one-of(<Foo Bar Baz>) ~ rnd(50); rnd(4) ?? $one !! "$one\::In" }).eager.List.item }).unique(:as(*.join('::'))).List;
 
 law '$?PACKAGE and $?MODULE, ::?PACKAGE and ::?MODULE all name the module around them', @nests, -> $n { my $src = ''; for $n.list.reverse { $src = 'module ' ~ $_ ~ ' { BEGIN { @seen.push(($?PACKAGE.^name, $?MODULE.^name, ::?PACKAGE.^name, ::?MODULE.^name)) }; ' ~ $src ~ ' }' }
     my @seen = EVAL('my @seen; my ' ~ $src ~ '; @seen').list; my @want = (1 .. $n.elems).map({ my $long = $n.head($_).join('::'); ($long, $long, $long, $long) }); alike(@seen.map(*.List).sort(*[0].chars).List, @want.List) };

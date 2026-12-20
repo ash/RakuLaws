@@ -81,4 +81,28 @@ law 'a cross of a list with itself holds the diagonal', @small, -> @a { my @x = 
 law 'a cross of ranges, and of a lazy left side', pairs-of((0 .. 5).list, (0 .. 5).list), -> $m, $n {
     alike((^$m X ^$n).map(*.List).List, ((^$m).List X (^$n).List).map(*.List).List) && alike(((1 .. *) X ^($n + 1)).head($m).map(*.List).List, ((1 .. $m + 1).List X (^($n + 1)).List).head($m).map(*.List).List) };
 
+# ---- sizes of every kind, and the sub forms ----
+
+my &ranges = -> $a, $b { (($a .. $b) => { $a <= $_ <= $b }, ($a ^.. $b) => { $a < $_ <= $b }, ($a ..^ $b) => { $a <= $_ < $b }, ($a ^..^ $b) => { $a < $_ < $b }) };
+law 'a range of sizes is each size in turn, whatever its end points, and only those there can be', triples-of((0 .. 5).list, (-2 .. 6).list, (-2 .. 6).list, :n(150)), -> $n, $a, $b {
+    my @bad = ranges($a, $b).grep(-> $p { my &in = $p.value; !((^$n).combinations($p.key).map(*.List).List eqv (0 .. $n).grep({ in($_) }).map({ |(^$n).combinations($_).map(*.List) }).List) });
+    !@bad || Mismatch.new(got => @bad.map(*.key).List, want => ()) };
+# What the sub is asked for with whole numbers: all ways to leave out or take the last one.
+sub choices($n, $k) { $k == 0 ?? ((),) !! $k < 0 || $k > $n ?? () !! (|choices($n - 1, $k), |choices($n - 1, $k - 1).map({ (|$_, $n - 1) })).sort.List }
+law 'the sub form: none of a size below zero or from fewer than none', pairs-of((-3, -2, -1, 0, 1, 2, 5, -9999999999999999999).list, (-3 .. 4).list, :n(80)), -> $n, $k { alike(combinations($n, $k).map(*.List).List, choices($n, $k)) };
+my @forms = (*.Rat, *.Num, { $_ + 0i }, { val("{$_}.0") }, { val("{$_}e0") }, { $_ + 0.5 }, { $_ + 0.5e0 }, { val("{$_ + 0.5}") }, { $_ + 0.75 + 0i }, { -0.5 * ($_ +& 1) }, *.Int).List;
+law 'the sub form takes the whole part of each number', triples-of((0 .. 4).list, (0 .. 4).list, (@forms X @forms).List, :n(250)), -> $n, $k, $by { my $x = $by[0]($n); my $y = $by[1]($k); alike(combinations($x, $y).map(*.List).List, choices($x.Int, $y.Int)) };
+my @things = (<a b c>.Seq.cache, <a b c>, [<a b c>], (), [], 2 .. 6, 2 ^.. 6, 2 ..^ 6, 2 ^..^ 6, { :42foo, :70bar, :12ber }, Map.new((:42foo, :70bar, :12ber))).List;
+law 'combinations of anything with elements, sub or method, are those of its indices', pairs-of(@things, (0, 1, 2, 3, 1 .. 2, 1 ^.. 3, 1 ^..^ 3, 1 ..^ 3).list, :n(120)), -> $t, $k { my @x = $t<>.list; my $want = (^@x).combinations($k).map({ @x[$_].List }).List;
+    ('sub' => alike(combinations($t<>, $k).map(*.List).List, $want), 'method' => alike($t<>.combinations($k).map(*.List).List, $want)) };
+law 'sizes that are a range of fractions: the sub is the method', pairs-of(@things, (1.1 .. 3.2e0, 1.1e0 ^.. 3.2e0, 1.1e0 ^..^ 3.2, 1.1 ..^ 3).list, :n(40)), -> $t, $k { alike(combinations($t<>, $k).map(*.List).List, $t<>.combinations($k).map(*.List).List) };
+law 'with no size, every size',                  @things, -> $t { my @x = $t<>.list; alike(combinations($t<>).map(*.List).List, (0 .. @x.elems).map({ |(^@x).combinations($_).map({ @x[$_].List }) }).List) };
+law 'permutations of anything with elements, sub or method, are those of its indices', @things, -> $t { my @x = $t<>.list; my $want = (^@x).permutations.map({ @x[$_].List }).List;
+    ('sub' => alike(permutations($t<>).map(*.List).List, $want), 'method' => alike($t<>.permutations.map(*.List).List, $want)) };
+law 'permutations of fewer than none: the one empty permutation', (-5 .. -1), -> $n { alike(permutations($n).map(*.List).List, ((),)) && equal(+permutations($n), 1) };
+# An implementation that makes them all to count them would fill the memory at thirty: it is found out at nine, and not asked for more.
+my $counts = (^3).map({ my $t = now; my $n = +permutations(9); now - $t }).min < 0.03;
+law 'how many permutations there are, and that there are some, is known without making them', (0 .. 45).list, -> $n { $n > 9 && !$counts ?? Mismatch.new(got => 'made one by one', want => 'counted') !!
+    ('number' => same(+permutations($n), ([*] 1 .. $n)), 'elems' => same(permutations($n).elems, ([*] 1 .. $n)), 'truth' => ?permutations($n) === True, 'method' => same(+(^$n).permutations, ([*] 1 .. $n))) };
+
 done-laws;

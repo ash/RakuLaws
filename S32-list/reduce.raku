@@ -82,4 +82,17 @@ law 'produce gives a Seq',                       @full, -> @a { @a.produce(&[+])
 law 'produce over a range',                      (1 .. 15).list, -> $n {
     alike((1 .. $n).produce(&[+]).List, (1 .. $n).map({ $_ * ($_ + 1) div 2 }).List) && same((1 .. $n).reduce(&[*]), [*] 1 .. $n) };
 
+# ---- division by zero, three operands from the right, chains, one value ----
+
+law 'produce and reduce with / go on through a division by zero', @full, -> @a { my @want; my $acc; for @a -> \v { $acc = @want ?? $acc / v !! v; @want.push($acc) };
+    ('produce' => same-str(@a.produce(&[/]).map(*.raku).join(' '), @want.map(*.raku).join(' ')), 'sub' => same-str(produce(&[/], @a).map(*.raku).join(' '), @want.map(*.raku).join(' ')), '[\/]' => same-str(([\/] @a).map(*.raku).join(' '), @want.map(*.raku).join(' ')), 'reduce' => same-str(@a.reduce(&[/]).raku, @want[*-1].raku)) };
+sub infix:<fromright>($a, $b, $c) is assoc<right> { $a + $b * $c }
+sub from-right($a, $b, $c) is assoc<right> { "($a $b $c)" }
+law 'an operator of three operands that is right associative starts from the last three', @full.grep({ .elems % 2 == 1 && .elems > 1 }).list, -> @a { my $n = @a[*-1]; my $s = ~@a[*-1]; my @n = $n; my @s = $s; loop (my $i = @a - 3; $i >= 0; $i -= 2) { $n = @a[$i] + @a[$i + 1] * $n; $s = "(@a[$i] @a[$i + 1] $s)"; @n.push($n); @s.push($s) };
+    ('reduce' => equal(@a.reduce(&infix:<fromright>), $n), '[op]' => equal(([fromright] @a), $n), 'produce' => alike(@a.produce(&infix:<fromright>).List, @n.List), '[\op]' => alike(([\fromright] @a).List, @n.List), 'a plain sub' => same-str(@a.reduce(&from-right).Str, $s), 'a plain sub, produce' => same-str(@a.produce(&from-right).join(' '), @s.join(' '))) };
+sub infix:<before-by-one>($a, $b) is assoc<chain> { $a == $b - 1 }
+law 'a chaining operator asks about every two neighbours', (|@full, |(1 .. 12).map(-> $n { [(3 .. 3 + $n)] }), |(2 .. 8).map(-> $n { my @r = 1 .. $n; @r[rnd(+@r)] = 99; [@r] })).List, -> @a { my $yes = True; my $up = True; for 1 ..^ @a.elems -> $i { $yes = False if @a[$i - 1] != @a[$i] - 1; $up = False if @a[$i - 1] >= @a[$i] };
+    (|('reduce' => ?@a.reduce(&infix:<before-by-one>) === $yes, 'sub' => ?reduce(&infix:<before-by-one>, @a) === $yes, '<' => ?@a.reduce(&[<]) === $up if @a > 1), '[op]' => ([before-by-one] @a) === $yes, '[<]' => ([<] @a) === $up) };
+law 'produce of one value that is not a list', (42, 0, 'str', '', 2.5, True), -> $v { ('produce' => alike($v.produce({ $^a + $^b }).List, ($v,)), 'produce with an operator' => alike($v.produce(&[~]).List, ($v,)), 'sub' => alike(produce({ $^a + $^b }, $v).List, ($v,))) };
+
 done-laws;

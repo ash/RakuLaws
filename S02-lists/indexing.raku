@@ -19,7 +19,9 @@ law 'an index past the end of a List is Nil',         @with-k, -> $l, $k { $l[$l
 law 'the empty list: ()[0] is Nil and ()[*-1] fails', (0 .. 5).list, -> $i { ()[$i] === Nil && ((my $r = ()[*-1 - $i]) ~~ Failure, $r.so)[0] };
 law 'a one-element list indexes as any other',        ints(:n(40)), -> $x { ($x,)[*/2] === $x && ($x)[*/2] === $x && ($x,)[*-1] === $x && ($x,)[0] === $x };
 law 'a literal negative index is an error',           @with-k, -> $l, $k { !(try EVAL("\$l[-$k]")).defined };
-law 'a slice by a list of indices is the elements in that order', @lists, -> $l {
-    my @i = (^(1 + rnd(4))).map({ rnd($l.elems) }); alike($l[@i], @i.map({ $l[$_] }).List) };
+my @with-indices = @lists.map(-> $l { ($l, (^(1 + rnd(4))).map({ rnd($l.elems) }).eager.List) }).List;
+law 'a slice by a list of indices is the elements in that order', @with-indices, -> $l, $i { alike($l[$i.list], $i.map({ $l[$_] }).List) };
+law 'the last element of an empty Array is an X::OutOfRange Failure, as of any list without elements', (0 .. 5).list, -> $i { my @e; my @gone = ^$i; @gone.pop for ^$i; my Int @t;
+    so (@e[*-1 - $i], (my @)[*-1 - $i], [][*-1 - $i], @gone[*-1 - $i], @t[*-1 - $i]).map({ my $f = $_ ~~ Failure && .exception ~~ X::OutOfRange; .so if $_ ~~ Failure; $f }).all };
 
 done-laws;

@@ -8,7 +8,7 @@ my @lists = int-lists(:n(80));
 my @wrong = ('a', 1.5, 2e0, True.Str, [1, 2]).List;
 
 # With values of the right type, a typed array is the plain array.
-my @ops = (^100).map({ (one-of(@lists), (^(1 + rnd(8))).map({ (one-of(<push unshift append prepend pop shift store splice>), rnd(9), rnd(50)) }).List) }).List;
+my @ops = (^100).map({ (one-of(@lists), (^(1 + rnd(8))).map({ (one-of(<push unshift append prepend pop shift store splice>), rnd(9), rnd(50)) }).eager.List) }).List;
 sub play(@a, $ops) { for $ops.list -> ($op, $i, $v) { given $op {
     when 'push' { @a.push($v) }; when 'unshift' { @a.unshift($v) }; when 'append' { @a.append($v, $v + 1) }; when 'prepend' { @a.prepend($v, $v + 1) }
     when 'pop' { @a.pop if @a }; when 'shift' { @a.shift if @a }; when 'store' { @a[$i min @a.elems] = $v }; when 'splice' { @a.splice($i min @a.elems, 1, $v, $v) } } } }
@@ -43,5 +43,15 @@ law 'a parameter or a return type asks for the type of the array, not of what is
     ('typed argument' => equal(f(@a), $l.elems), 'plain argument' => throws-a({ f(@p) }), 'typed return' => alike(typed().List, $l.List), 'plain return' => throws-a({ plain() }), 'a wider type' => alike(wide().List, $l.List)) };
 law 'arrays of typed arrays keep the types of the rows', @lists, -> $l { my Array[Int] @n; my Int @r = $l.list; @n.push(@r); my @q := Array[Array[Int]].new(@r.item, @r.item);
     ('row' => @n[0].of === Int && alike(@n[0].List, $l.List), 'inner check' => throws-a({ @n[0].push('x') }), 'outer check' => throws-a({ @n.push(8) }), 'new' => equal(@q.elems, 2) && @q[1].WHAT === Array[Int]) };
+
+# The same for each way to declare one.
+my @declared = ('my Int @a', { my Int @a = 1, 2, 3; @a }), ('my @a of Int', { my @a of Int = 1, 2, 3; @a }), ('Array[Int].new', { Array[Int].new(1, 2, 3) });
+law 'a slice takes values of the type and refuses others', pairs-of(@declared, @wrong, :n(15)), -> $d, $bad { my @a := $d[1]().self; my @b := $d[1]().self; ('given back' => alike((@a[0, 2] = 5, 6).List, (5, 6)), 'stored' => alike(@a.List, (5, 2, 6)), 'another type' => throws-a({ @b[0, 2] = $bad, $bad }, X::TypeCheck)) };
+law 'unshift, push and their relatives give back the array itself', pairs-of(@declared, (-3 .. 3).list), -> $d, $n { my sub does($name, $want) { my @a := $d[1]().self; my $r := @a."$name"($n); $name => $r === @a && alike($r.List, $want.List) }
+    (does('unshift', ($n, 1, 2, 3)), does('prepend', ($n, 1, 2, 3)), does('push', (1, 2, 3, $n)), does('append', (1, 2, 3, $n))) };
+law 'the values of a typed array are taken by one of the same type', @lists, -> $l { my Int @a = $l.list; my Int @b; my Str @s; @b = @a.values; ('.values' => alike(@b.List, $l.List), '.map' => do { @b = @a.map(*.self); alike(@b.List, $l.List) }, 'another type' => !$l || throws-a({ @s = @a.values; 1 }, X::TypeCheck)) };
+my @hashes = (^40).map({ (^rnd(5)).map(-> $ { my %h = (^rnd(3)).map(-> $ { (<x y z>[rnd(3)] => rnd(9)) }); $%h }).eager.List }).List;
+law 'an array of Hash keeps each hash as one element, and is returned as such', @hashes, -> $l { my sub made(--> Array[Hash]) { my Hash @r = $l.list }; my @a := made(); ('type' => @a.of === Hash && @a ~~ Array[Hash], 'elems' => equal(@a.elems, $l.elems), 'hashes' => so((^$l.elems).map({ @a[$_] eqv $l[$_] }).all), 'as .new' => @a eqv Array[Hash].new(|$l)) };
+law 'the types of two typed arrays are one when their elements have one type', pairs-of((^5).list, (^5).list), -> $i, $j { my sub one($k) { my @a of Int; my @b of Str; my @c of Num; my @d of Array; my @e; (@a, @b, @c, @d, @e)[$k] }; (one($i).WHAT =:= one($j).WHAT) === ($i == $j) };
 
 done-laws;

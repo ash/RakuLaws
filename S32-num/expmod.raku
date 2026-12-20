@@ -25,4 +25,7 @@ law 'a ** (p-1) is 1 mod p for prime p not dividing a', pairs-of(positives, @pri
 table 'expmod-negative-exponent', triples-of((-6 .. 6), (-5 .. -1), (1 .. 12), :n(200)), -> $b, $e, $m { expmod($b, $e, $m) };
 table 'expmod-odd-modulus', triples-of((-6 .. 6), (0 .. 6), (-12 .. 0), :n(100)), -> $b, $e, $m { expmod($b, $e, $m) };
 
+# Roast says 42.expmod(-1, 1) is 0, as a TODO for Rakudo, where it throws.
+law 'modulo 1 everything is 0, with a negative exponent too', pairs-of((42, 1, 7, -3).list, (-5 .. 5).list), -> $b, $e { expmod($b, $e, 1) === 0 };
+
 done-laws;

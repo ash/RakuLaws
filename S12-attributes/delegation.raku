@@ -29,7 +29,7 @@ law 'a role with a delegating attribute gives the delegation to the class', @val
 
 # An object that delegates to its array or hash behaves as the array or hash: the same random steps on both.
 my @ops  = <push pop shift unshift append splice reverse-in-place>;
-my @runs = (^120).map({ (^(1 + rnd(12))).map({ (one-of(@ops[^4]), rnd(50)) }).List }).List;
+my @runs = (^120).map({ (^(1 + rnd(12))).map({ (one-of(@ops[^4]), rnd(50)) }).eager.List }).List;
 class Pseudo { has @!data handles <Str push pop elems shift unshift join AT-POS head tail List> }
 law 'push, pop, shift and unshift through handles are those of an Array', @runs, -> $steps { my $p = Pseudo.new; my @a; my $agree = True;
     for $steps.list -> ($op, $v) { given $op { when 'push' { $p.push($v); @a.push($v) }; when 'unshift' { $p.unshift($v); @a.unshift($v) }; when 'pop' { if @a { $agree &&= $p.pop == @a.pop } }; when 'shift' { if @a { $agree &&= $p.shift == @a.shift } } } }

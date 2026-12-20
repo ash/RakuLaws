@@ -1,5 +1,5 @@
 # Laws behind roast/S17-scheduler/basic.t, at.t, in.t, every.t and times.t
-# Not covered: how often :every runs in a given time, the order of timers, and loads, which depend on the clock or the load; the uncaught handler of the thread pool.
+# Not covered: how often :every runs in a given time, and the loads of a pool at work, which depend on the clock or the load.
 use lib $*PROGRAM.parent(2).add("lib").Str, $*PROGRAM.parent(2).add("S17-supply").Str;
 use Test::Laws;
 use Supplies;

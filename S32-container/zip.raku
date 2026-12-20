@@ -56,4 +56,13 @@ law 'an item is one element to roundrobin and to zip', @two.grep(-> (@a, @b) { @
     roundrobin($(@a), @b).List eqv (($(@a), @b[0]), |@rest) && roundrobin(@b, $(@a)).List eqv ((@b[0], $(@a)), |@rest)
         && zip($(@a), @b).List eqv (($(@a), @b[0]),) };
 
+# ---- spellings ----
+
+law 'zip and roundrobin of lists between semicolons take :with and nothing after the call too', pairs-of(@nums.grep(*.elems == 2), @nums.grep(*.elems == 2), :n(30)), -> @a, @b { my ($p, $q) = @a; my ($r, $s) = @b; my $t = $p % 3;
+    ('~' => alike(zip($p, $q; $r, $s; 5, 6):with(&infix:<~>).List, ("$p$r" ~ '5', "$q$s" ~ '6')), '/' => alike(zip($p, $q; $r, $s; 2, 4):with(&infix:</>).List, ($p / ($r * 2), $q / ($s * 4))), '**' => alike(zip($p, $q; $t, 1; 2, 3):with(&infix:<**>).List, ($p ** ($t * $t), $q)),
+     'eqv' => alike(zip($p, $q; $p, $q; $p, $s):with(&infix:<eqv>).List, (True, $q eqv $s)), 'none' => alike(zip($p, $q; $r, $s).List, (($p, $r), ($q, $s))), 'roundrobin' => alike(roundrobin($p, $q; $r).List, (($p, $r), ($q,)))) };
+law 'a list without parentheses is one side of Z', triples-of((1 .. 9).list, (1 .. 9).list, (1 .. 9).list, :n(40)), -> $a, $b, $c { my @x = $a Z $b; my @l = ('a' .. 'c' Z $a, $b, $c); my @r = ($a, $b, $c Z 'a' .. 'c'); my @f = ($a, $b Z flat '?', 'a' .. 'b'); my @p = ($a, $b Z+ $b, $c);
+    ('on the right' => alike(@l, [('a', $a), ('b', $b), ('c', $c)]), 'on the left' => alike(@r, [($a, 'a'), ($b, 'b'), ($c, 'c')]), 'a call in it' => alike(@f, [($a, '?'), ($b, 'a')]), 'Z+' => alike(@p, [$a + $b, $b + $c])) };
+law 'roundrobin of one list that is not read yet goes round its elements', @lists, -> @l { ('map' => alike(roundrobin(@l.map({ $_ })).List, (@l ?? (@l.List,) !! ())), 'one flat' => alike(roundrobin(%( a => @l[0] // True ).values.map(*.flat)).List, ((@l[0] // True,),))) };
+
 done-laws;

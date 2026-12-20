@@ -19,7 +19,7 @@ law 'params lists every parameter in order',          @sigs, -> $text, $req, $op
     ('elems' => equal(+@p, $req + $opt + $slurpy + $named), 'named' => equal(+@p.grep(*.named), $named), 'slurpy' => equal(+@p.grep(*.slurpy), +$slurpy),
      'optional' => equal(+@p.grep({ .optional && .positional && !.slurpy }), $opt), 'names' => @p.map(*.name).join(' ') eq $text.comb(/ <[$@]> \w+ /).join(' ')) };
 law 'the signature of a pointy block is eqv to the literal', @sigs, -> $text, $req, $opt, $slurpy, $named {
-    ('pointy' => $named || alike(EVAL("-> $text \{ \}").signature, EVAL(":($text)")),
+    ('pointy' => so($named) || alike(EVAL("-> $text \{ \}").signature, EVAL(":($text)")),
      'twice' => alike(EVAL(":($text)"), EVAL(":($text)"))) };
 law 'signatures that differ are not eqv',             @sigs, -> $text, $req, $opt, $slurpy, $named {
     !(EVAL(":($text)") eqv EVAL(':(' ~ ('$extra', $text).grep(*.chars).join(', ') ~ ')')) };

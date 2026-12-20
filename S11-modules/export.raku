@@ -13,7 +13,7 @@ sub program($src) { my $n = ++$programs; EVAL $src.subst(/ <!after '~'> '~' <!be
 # and a list of tags to import.
 my @tags = <DEFAULT MANDATORY one two three>;
 sub some-tags() { given rnd(8) { when 0 { Any }; when 1 { ().List }; default { my @t = @tags.grep({ rnd(3) == 0 }); @t ?? @t.List !! (one-of(@tags),) } } }
-my @modules = (^40).map({ my @t = (^6).map({ my $t = some-tags; $t.item }); (@t.List, ('ALL', 'DEFAULT', 'one', 'two', 'three').grep({ rnd(3) == 0 }).List) }).List;
+my @modules = (^40).map({ my @t = (^6).map({ my $t = some-tags; $t.item }); (@t.List, ('ALL', 'DEFAULT', 'one', 'two', 'three').grep({ rnd(3) == 0 }).eager.List) }).List;
 sub source(@t) { 'my module M~ { ' ~ @t.kv.map(-> $i, $t { "our sub f{$i}~() " ~ ($t.defined ?? 'is export' ~ ($t.elems ?? '(' ~ $t.map({ ":$_" }).join(', ') ~ ')' !! '') !! '') ~ " \{ $i \}" }).join('; ') ~ ' }' }
 # A sub with no tags is exported as DEFAULT; everything exported is in ALL; MANDATORY comes with any import.
 sub tags-of($t) { $t.defined ?? ($t.elems ?? (|$t, 'ALL') !! ('DEFAULT', 'ALL')).unique.List !! () }
@@ -44,5 +44,15 @@ law 'imported candidates join those already there', (0 .. 4).list, -> $i { my ($
 law 'with a proto in the module, before the import, or in both places', (('proto sub f~(Mu) is export {*}', ''), ('', 'proto sub f~(Mu) {*}; multi sub f~(Str $x) { "Str $x" };'), ('proto sub f~(Mu) is export {*}', 'proto sub f~(Mu) {*}; multi sub f~(Str $x) { "Str $x" };')), -> $in, $before {
     my $src = "$before my module M~ \{ $in; multi sub f~(Int \$x) is export \{ \"Int \$x\" \} \}; import M~;"; same-str(program("$src f~(7)"), 'Int 7') && (!$before || same-str(program("$src f~('a')"), 'Str a')) };
 law 'a candidate that is not exported does not come, and the wrong type is still refused', (0 .. 4).list, -> $i { throws-a({ program("my module M~ \{ multi sub f~(Int \$x) is export \{ 1 \}; multi sub g~(Int \$x) \{ 2 \} \}; import M~; g~($i)") }) && throws-a({ program("my module M~ \{ multi sub f~(Int \$x) is export \{ 1 \} \}; import M~; f~('$i')") }) };
+
+# The stash of all that is exported, and the kinds of things Roast exports besides those above.
+law 'EXPORT::ALL holds every exported symbol, and is EXPORT::<ALL>', @modules.grep({ .[0].grep(*.defined) }).head(15).List, -> $t, $ { my ($is, $stash, $keys) = program(source($t) ~ '; (M~::EXPORT::ALL ~~ M~::EXPORT::<ALL>, M~::EXPORT::ALL:: ~~ Stash, M~::EXPORT::ALL::.keys.sort.List)').list;
+    ('the same' => $is === True, 'Stash' => $stash === True, 'names' => alike($keys.map(*.subst(/ '_' \d+ $/, '')).List, (^6).grep({ $t[$_].defined }).map({ "\&f$_" }).List)) };
+law 'an exported role group comes with all its roles', (1 .. 4).list, -> $i { my @r = program("my module M~ \{ role R~ is export \{ method bar \{ 'default' \} \}; role R~[\$p] is export \{ method bar \{ \"got \$p\" \} \} \}; import M~; my class C~ does R~ \{ \}; my class D~ does R~[$i] \{ \}; (R~.HOW ~~ Metamodel::ParametricRoleGroupHOW, C~.new.bar, D~.new.bar)").list;
+    ('group' => @r[0] === True, 'plain' => same-str(@r[1], 'default'), 'with an argument' => same-str(@r[2], "got $i")) };
+law 'a trait of one\'s own stands beside is export', ('is awesome is export', 'is export is awesome'), -> $traits { my @r = program("my role A~ \{ \}; my module M~ \{ multi sub trait_mod:<is>(Routine \$r, :\$awesome!) \{ \$r does A~ \}; sub f~ $traits \{ 'f' \}; sub g~ is export \{ 'g' \} \}; import M~; (\&f~ ~~ A~, f~(), \&g~ ~~ A~)").list;
+    ('trait' => @r[0] === True, 'export' => same-str(@r[1], 'f'), 'another' => @r[2] === False) };
+law 'an imported type is known in the block of the import and not after it', <class role grammar>, -> $kind { my $decl = "my module M~ \{ our $kind T~ is export \{ \} \};";
+    ('inside' => program("$decl my \$in = do \{ import M~; T~.^name \}; \$in").starts-with('M_'), 'after' => throws-a({ program("$decl \{ import M~; T~ \}; my T~ \$x; 1") })) };
 
 done-laws;

@@ -41,8 +41,10 @@ law 'comparisons chain',                                       triples-of((0 .. 
 law 'a subscript <...> binds to what is before it, a spaced < does not', @words, -> $w { my %h = $w.map({ $_ => .chars });
     equal(EVAL("\%h<$w[0]>"), $w[0].chars) && alike(EVAL("\%h<$w.join(' ')>").List, $w.map(*.chars).List) };
 
+law 'in parentheses too, <...> is a word list, and the prefix before them applies to it', @words, -> $w { my $t = $w.join(' ');
+    same-str(EVAL("~(< $t >)"), $t) && equal(EVAL("+(< $t >)"), +$w) && equal(EVAL("-(<$t>)"), -$w) && EVAL("?(< $t >)") === ?$w.elems && EVAL("!(<$t>)") === !$w.elems && same-str(EVAL("~( «$t» )"), $t) };
+
 table 'angle-after-term', ('3<2', '3<=2', '3< 2', '3 <2', '3 <=2', '3<4>', '3 <4>', '3<=>2', '3 <=>2', 'rand<1', 'pi<4', '(3)<4', '[3]<4', '[3]<4>', 'my $a = 3; $a<4', 'my $a = 3; $a <4',
     'my $a = 3; $a<=4', 'my %h = a => 1; %h<a><2', 'my %h = a => 1; %h<a> <2', '1 <2> 3', '~<a b>', '~ <a b>', 'abs <5>', 'abs<5>', 'say<5>.WHAT'),
     -> $s { EVAL $s };
-
 done-laws;

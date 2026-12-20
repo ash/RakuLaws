@@ -65,4 +65,22 @@ law 'rotor and batch of a range and of a lazy list', pairs-of((0 .. 12).list, (1
 
 table 'rotor-partial-gaps', @lng.grep({ .[2] < .[1] }).list, -> @a, $n, $g { @a.rotor($n => -$g, :partial).map(*.List).List };
 
+# ---- any list of sizes, against the groups cut by hand ----
+
+# The sizes, each with its gap, are used in turn; a group that cannot be filled ends it all, and is kept only with :partial.
+sub groups(@a, &size, $partial, $most = Inf) { my @g; my $at = 0; my $i = 0;
+    while $at <= @a && @g < $most { my ($n, $gap) = size($i++); if $n == 0 { @g.push(()); next }; last if $at == @a; my $k = $n min (@a - $at); last if $k < $n && $n != Inf && !$partial; @g.push(@a[$at ..^ $at + $k].List); last if $k < $n; $at += $n + $gap }; @g.List }
+my @sizes = ((1 => 1, 3), (1 => 1, 3 => -1), (2 => -2, 1), (2, 3 => 1, 1), (2 => -1, 2), (1 => 0,), (0, 1), (0, 2 => -1), (0, 1, *), (1 => 1, *), (2 => -1, *));
+sub size-and-gap($s) { $s ~~ Pair ?? ($s.key, $s.value) !! $s ~~ Whatever ?? (Inf, 0) !! ($s, 0) }
+# Whether an empty group is given once more when nothing is left is not the law's business.
+sub no-tail($g) { my @g = $g.List; @g.pop while @g && !@g[*-1]; @g.List }
+law 'rotor with a list of sizes, some with a gap, an overlap or of nothing, cuts the groups one after another', triples-of((|@lists, <a b c d e f g h>, ^6).List, @sizes, (False, True).list), -> $l, @s, $partial { my @a = |$l; my @want := no-tail(groups(@a, -> $i { size-and-gap(@s[$i % @s]) }, $partial));
+    ('as arguments' => alike(no-tail($l.rotor(|@s, :$partial).map(*.List)), @want), 'as a list' => alike(no-tail($l.rotor(@s, :$partial).map(*.List)), @want)) };
+law 'a gap after a group that went back over the one before it is counted from the end of that group', (3 .. 12).List, -> $m { ('3 => -3, 2 => 1, *' => alike((^$m).rotor(3 => -3, 2 => 1, *).map(*.List).List, ((0, 1, 2), (0, 1), |(((3 ..^ $m).List,) if $m > 3)).List), '3 => -2, 1 => 1, *' => alike((^$m).rotor(3 => -2, 1 => 1, *).map(*.List).List, ((0, 1, 2), (1,), |(((3 ..^ $m).List,) if $m > 3)).List)) };
+law 'rotor with sizes that never end takes as many as it needs', triples-of((0 .. 16).list, (-> { 1 .. * }, -> { 1 ... * }, -> { (1 .. *).map(* + 0) }, -> { 1 .. Inf }), (False, True).list), -> $m, &sizes, $partial { my @a = ^$m; my @want := groups(@a, -> $i { ($i + 1, 0) }, $partial);
+    ('a list that ends' => alike((^$m).rotor(sizes(), :$partial).map(*.List).List, @want), 'and one that does not' => alike((0 .. *).rotor(sizes()).head(4).map(*.List).List, ((0,), (1, 2), (3, 4, 5), (6, 7, 8, 9)))) };
+my class Strict does Iterator { has $.max; has $.i = 0; has $.ended is rw = 0; method pull-one { $!ended++ if $!i >= $!max; $!i < $!max ?? $!i++ !! IterationEnd } }
+law 'rotor and batch stop reading an iterator at its end', triples-of((0 .. 9).list, (2 => -1, 3 => -2, 2, 3, 1 => 1, 4 => -1, 5).list, (False, True).list), -> $m, $s, $partial { my $it = Strict.new(:max($m)); my $at = Strict.new(:max($m)); my $n = $s ~~ Pair ?? $s.key !! $s;
+    my $r = Seq.new($it).rotor($s, :$partial).map(*.List).List; my $b = Seq.new($at).batch($n).map(*.List).List; ('rotor' => alike($r, groups((^$m).List, -> $ { size-and-gap($s) }, $partial)), 'batch' => alike($b, groups((^$m).List, -> $ { ($n, 0) }, True)), 'once' => ($it.ended <= 1 || size-and-gap($s)[1] > 0) && $at.ended <= 1) };
+
 done-laws;

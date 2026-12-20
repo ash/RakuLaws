@@ -66,4 +66,14 @@ law 'writes narrower than the value keep its low bits', triples-of(values-for(64
     equal($buf.read-uint16($o, $e), $v mod 2 ** 16) && equal($b8.read-uint8($o), $v mod 256) };
 law 'a write before the start fails, and a Blob cannot be written', pairs-of(values-for(16), (1 .. 6).list), -> $v, $k { fails({ buf8.new(0 xx 4).write-uint16(-$k, $v) }) && fails({ blob8.new(0 xx 4).write-uint16(0, $v) }) };
 
+# What is refused: every width, signed or not, with and without a byte order.
+my @widths = (8, 16, 32, 64, 128);
+my @int-methods = (@widths X <int uint>).map(-> ($w, $t) { "$t$w" }).List;
+my @orders = ((), (NativeEndian,), (LittleEndian,), (BigEndian,));
+law 'a write before the start is refused for every width and byte order, on the type, on an empty buffer and on a full one', triples-of(@int-methods, @orders, (-1, -2, -16, -100), :n(160)), -> $m, $e, $o { my $v = $m.starts-with('u') ?? 42 !! -42; my $w = "write-$m"; my $empty = buf8.new; my $full = buf8.new(255); my $long = buf8.new(7 xx 40);
+    ('type' => fails({ buf8."$w"($o, $v, |$e) }), 'empty' => fails({ $empty."$w"($o, $v, |$e) }), 'one byte' => fails({ $full."$w"($o, $v, |$e) }), 'forty bytes' => fails({ $long."$w"($o, $v, |$e) }), 'unchanged' => alike(($empty, $full, $long).map(*.list.List).List, ((), (255,), (7 xx 40).List))) };
+law 'the type object has nothing to read',   pairs-of(@int-methods, @orders), -> $m, $e { my $r = "read-$m"; fails({ buf8."$r"(0, |$e) }) && fails({ blob8."$r"(0, |$e) }) };
+law 'a read of any width that does not lie inside the buffer fails, and the last one that does is read', triples-of(@widths, <int uint>, @orders), -> $w, $t, $e { my $n = $w div 8; my $r = "read-$t$w"; my $buf = buf8.new(1 xx 20); my $blob = blob8.new(1 xx 20); my $ones = unsigned(1 xx $n);
+    ('before' => fails({ $buf."$r"(-1, |$e) }) && fails({ $blob."$r"(-1, |$e) }), 'one too far' => fails({ $buf."$r"(21 - $n, |$e) }) && fails({ $blob."$r"(21 - $n, |$e) }), 'last' => equal($buf."$r"(20 - $n, |$e), $ones) && equal($blob."$r"(20 - $n, |$e), $ones)) };
+
 done-laws;

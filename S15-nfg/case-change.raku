@@ -34,7 +34,7 @@ law '\w and the case properties look at the letter under the marks', @marked, ->
 law 'a marked letter is not the bare letter to a regex', @odd, -> $l, $m { my $x = $l ~ $m; my $bare = $l;
     ('literal' => !($x ~~ /$bare/), 'range' => !($x ~~ /<[a..zA..Z]>/), 'nor its first code point' => !($x ~~ / <{ '"\x[' ~ $x.ord.base(16) ~ ']"' }> /)) };
 law 'ignoremark finds the letter under the marks', @marked, -> $l, $m { my $x = $l ~ $m; my $bare = $l.NFD.list[0].chr;
-    $x ~~ /:ignoremark ^ $bare $/ };
+    so $x ~~ /:ignoremark ^ $bare $/ };
 law 'a string matches itself, marks and all', @odd, -> $l, $m { my $x = $l ~ $m; ?($x ~~ /^ $x $/) && ?("a{$x}b" ~~ /a $x b/) };
 
 table 'case', (|@ligatures, |@marked.head(80).map({ $_[0] ~ $_[1] }), 'ΑΣ', 'ΑΣΑ', 'Σ', 'ΑΣ.', "\x[345]", "α\x[345]", "İ", "ı", "ŉ", "ΐ"), -> $x { ($x.uc, $x.lc, $x.tc, $x.fc).map(*.ords.List.raku).join(' ') };

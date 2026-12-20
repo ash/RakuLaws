@@ -17,7 +17,7 @@ sub declare($open, $close) {
 }
 my &plain    = declare('', '');
 my &captured = declare('|c(', ')');
-my @calls = (^120).map({ (rnd(3), <me him her you>.grep({ !rnd(3) }).List) }).eager.List;
+my @calls = (^120).map({ (rnd(3), <me him her you>.grep({ !rnd(3) }).eager.List) }).eager.List;
 sub earth-model($n, @given) {
     my $c = @earth.first(-> ($k, @need) { $k == $n && @need.Set eqv @given.Set });
     $c.defined ?? (|(1 .. $n).map({ "pos $_" }), |$c[1].map({ "$_ v-$_" })).join(' ') !! 'X::Multi::NoMatch'

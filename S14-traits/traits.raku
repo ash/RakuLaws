@@ -57,4 +57,14 @@ multi trait_mod:<is>(Parameter $p, :$noted!) { @noted.push($p.name) }
 law 'a trait on a parameter gets the parameter',   words-domain(:n(8)), -> $w { @noted = (); EVAL "my sub f(\$p-$w is noted, \$q, :\$r-$w is noted) \{ \}; 1"; alike(@noted.sort.List, ("\$p-$w", "\$r-$w").sort.List) };
 law 'a trait with no candidate is an error',       words-domain(:n(8)), -> $w { ('routine' => throws-a({ EVAL "my sub f is un$w \{ \}" }), 'attribute' => throws-a({ EVAL "my class C \{ has \$.a is un$w \}" }), 'variable' => throws-a({ EVAL "my \$v is un$w" }), 'parameter' => throws-a({ EVAL "my sub g(\$x is un$w) \{ \}" })) };
 
+# Traits that reach further: into the container of an attribute, and into the metaclass of a type.
+multi trait_mod:<is>(Attribute $a, :$remarked!) { $a.container.VAR does Doc[$remarked] }
+class Remarked { has $.dog is remarked('barks'); has @.birds is remarked('tweet'); has %.cows is remarked('moo'); has $.plain }
+law 'a role mixed into the container of an attribute is in every object', (1 .. 5).list, -> $n { my @o = (^$n).map({ Remarked.new }); so(@o.map({ .dog.VAR.doc eq 'barks' && .birds.doc eq 'tweet' && .cows.doc eq 'moo' && !.plain.VAR.can('doc') }).all) && @o[0].birds.elems == 0 };
+role Described-Type[$d] { method described-as { $d } }
+multi trait_mod:<is>(Mu:U $c, Str:D :$described-as!) { $c.HOW does Described-Type[$described-as] }
+multi trait_mod:<is>(Mu:U $c, Bool :$described-as!)  { $c.HOW does Described-Type['nothing said'] }
+law 'a trait can mix a role into the metaclass of a class or a role', words-domain(:n(12)), -> $w { my @got = EVAL "my class With is described-as('$w') \{ \}; my class Bare is described-as \{ \}; my role RWith is described-as('$w') \{ \}; my role RBare is described-as \{ \}; my class Other \{ \}; (With.HOW.described-as, Bare.HOW.described-as, RWith.^candidates[0].HOW.described-as, RBare.^candidates[0].HOW.described-as, (try Other.HOW.described-as) // False)";
+    alike(@got.List, ($w, 'nothing said', $w, 'nothing said', False)) };
+
 done-laws;

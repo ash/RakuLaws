@@ -34,4 +34,11 @@ law 'use parameters wants exactly one known smiley', (('', 'X::Pragma::MustOneOf
 law 'a smiley is in the .gist and the name of the type', (Int:D, Int:U, Str:D, Proc::Async:D, Proc::Async:U).map(*<>).eager.List, -> Mu $t {
     same-str($t.gist, '(' ~ $t.^name.split('::').tail ~ ')') && ?($t.^name ~~ / ':' <[DU]> $/) };
 
+law 'use parameters is the smiley of every return type without one', (<:_ :D :U> X ('42', 'Int')).map(*.List).eager.List, -> $s, $v {
+    my $e = exception-of({ EVAL "use parameters $s; sub f(--> Int) \{ $v \}; f()" });
+    !$e.defined === smiles($s, EVAL $v) };
+law 'no parameters is an error: the pragma cannot be taken back', (('parameters', 'no'), ('variables', 'no')), -> $name, $what {
+    my $e = exception-of({ EVAL "$what $name; 1" });
+    ($e ~~ X::Pragma::CannotWhat && $e.name eq $name && $e.what eq $what) || Mismatch.new(got => $e.^name, want => 'X::Pragma::CannotWhat') };
+
 done-laws;

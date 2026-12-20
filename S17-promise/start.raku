@@ -1,5 +1,5 @@
 # Laws behind roast/S17-promise/start.t, nonblocking-await.t and stress.t
-# Not covered: the uncaught handler for a start in sink context, and backtraces; the socket server in nonblocking-await.t.
+# Not covered: backtraces, and the socket server in nonblocking-await.t. failures.raku has the laws about starts that die.
 use lib $*PROGRAM.parent(2).add("lib").Str, $*PROGRAM.parent(2).add("S17-supply").Str;
 use Test::Laws;
 use Supplies;

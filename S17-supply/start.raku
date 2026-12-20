@@ -1,5 +1,5 @@
 # Laws behind roast/S17-supply/start.t, throttle.t and interval.t
-# Not covered: how far apart interval and throttle(n, seconds) emit, which depends on the clock; throttle(:control, :status).
+# Not covered: how far apart interval and throttle(n, seconds) emit, which depends on the clock.
 use lib $*PROGRAM.parent(2).add("lib").Str, $*PROGRAM.parent.Str;
 use Test::Laws;
 use Supplies;

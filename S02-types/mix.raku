@@ -5,7 +5,7 @@ use Test::Laws;
 my @keys = <a b c d e f>;
 # A list of pairs key => weight: weights are small Rats and Ints, negative ones too, never 0.
 sub weights(Bool :$negative = True) {
-    (^rnd(6)).map({ my $w = (1 + rnd(12)) / one-of((1, 1, 2, 4)); one-of(@keys) => ($negative && !rnd(4) ?? -$w !! $w) }).List
+    (^rnd(6)).map({ my $w = (1 + rnd(12)) / one-of((1, 1, 2, 4)); one-of(@keys) => ($negative && !rnd(4) ?? -$w !! $w) }).eager.List
 }
 my @pos  = |((), ('a' => 1,), ('a' => 1.5, 'a' => 2)), |(^120).map({ weights(:!negative) });
 my @any  = |((), ('a' => -1,), ('a' => 1.5, 'b' => -2)), |(^120).map({ weights() });

@@ -54,4 +54,6 @@ law 'a block reads and writes the variables around it',         pairs-of(words-d
     "$a-$b" ~~ / '-' (.+) { $caught = $0.uc } /;
     same-str($caught, $b.uc) };
 
+law 'a quantifier on ~ itself is refused', pairs-of(<? * +>, ("'[' ~Q ']'", "‘[’ ~Q ‘]’", "'(' ~Q ')' a", 'a ~Q b c'), :n(12)), -> $q, $p { use MONKEY-SEE-NO-EVAL; throws-a({ EVAL "/ { $p.subst('Q', $q) } /" }, X::Syntax::Regex::SolitaryQuantifier) };
+
 done-laws;

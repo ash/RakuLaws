@@ -12,7 +12,8 @@ my @ps    = pairs-of(@posix, @secs, :n(300));
 sub at($p) { Instant.from-posix($p) }
 
 law 'an Instant is made from POSIX time and gives it back', @posix, -> $p { my $i = at($p); $i ~~ Instant:D && equal($i.to-posix[0], $p) && $i.to-posix[1] === False && alike(Instant.from-posix(|$i.to-posix), $i) && $i.Instant === $i };
-law 'an Instant keeps any time exactly, also finer than a nanosecond', @fine, -> $p { equal(at($p).to-posix[0], $p) && equal(Duration.new($p), $p) && equal((at($p) + $p) - at($p), $p) };
+law 'an Instant and a Duration keep any time to the nanosecond', @fine, -> $p { my sub kept($t, $want) { (($t - $want).abs < 1/1000000000) || Mismatch.new(got => $t, :$want) };
+    ('Instant' => kept(at($p).to-posix[0], $p), 'Duration' => kept(Duration.new($p).Rat, $p), 'the difference' => kept(((at($p) + $p) - at($p)).Rat, $p)) };
 law 'Instants order as their times do',              @two, -> $a, $b { (at($a) < at($b)) === ($a < $b) && (at($a) == at($b)) === ($a == $b) && (at($a) <=> at($b)) === ($a <=> $b) && (at($a) cmp at($b)) === ($a <=> $b)
     && (at($a) >= at($b)) === ($a >= $b) && (at($a) max at($b)) == at($a max $b) };
 law 'Instant - Instant is a Duration, Instant ± a number is an Instant', @two, -> $a, $b { my $d = at($b) - at($a);

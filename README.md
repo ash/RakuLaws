@@ -45,7 +45,8 @@ table 'sign', (flat @reals, NaN, -0e0), -> $x { $x.sign };
 ```
 
 - **A law** is a name, a domain and a predicate. A law that breaks prints the
-  values that broke it.
+  values that broke it. One that could never break is refused: the predicate has
+  to answer `True` or `False`, and the domain must not be empty.
 - **A table** is not a law. It prints a function's value at every point of a
   domain, and `--reference` compares two implementations' tables row by row.
   That finds differences nobody wrote a law for, and it is the check on laws
@@ -61,45 +62,59 @@ always pass one. A file run by itself takes `--seed=N` too, or `LAWS_SEED`.
 
 ## What is covered
 
-| | | Directories | Law files | Laws | Roast files with laws |
-|---|---|---|---|---|---|
-| `S02` | Literals, names, types | 9 | 47 | 1074 | 136 of 147 |
-| `S03` | Operators | 8 | 43 | 861 | 121 of 125 |
-| `S04` | Blocks, statements, phasers, exceptions | 8 | 23 | 415 | 71 of 77 |
-| `S05` | Regexes and grammars | 12 | 31 | 400 | 86 of 87 |
-| `S06` | Routines and signatures | 9 | 35 | 409 | 90 of 94 |
-| `S07` | Iterators, slips, hyper and race | 4 | 5 | 80 | all 6 |
-| `S09` | Typed and shaped arrays, hashes, subscripts | 5 | 11 | 186 | all 22 |
-| `S10` | Packages | 1 | 1 | 17 | 3 of 9 |
-| `S11` | Modules | 3 | 4 | 30 | 12 of 22 |
-| `S12` | Classes, methods, enums, subsets | 10 | 17 | 302 | 97 of 101 |
-| `S13` | Overloading | 3 | 4 | 39 | all 7 |
-| `S14` | Roles | 2 | 4 | 79 | 22 of 25 |
-| `S15` | Unicode | 5 | 12 | 185 | all 82 |
-| `S16` | Files and standard handles | 3 | 9 | 127 | 35 of 37 |
-| `S17` | Concurrency | 6 | 28 | 383 | 94 of 99 |
-| `S19` | The command line | 2 | 3 | 33 | 7 of 8 |
-| `S22` | Module repositories | 1 | 1 | 8 | all 1 |
-| `S24` | The Test module | 1 | 2 | 34 | 16 of 17 |
-| `S26` | Pod | 1 | 8 | 129 | 26 of 27 |
-| `S28` | Special variables | 1 | 1 | 14 | all 3 |
-| `S29` | Built-in functions, EVAL, processes | 4 | 6 | 98 | all 14 |
-| `S32` | The built-in types | 13 | 83 | 2107 | 227 of 264 |
-| | **Total** | **111** | **378** | **7,010** | **1,178 of 1,274** |
+| | | Directories | Law files | Laws | Tests of Roast behind laws | Not for laws |
+|---|---|---|---|---|---|---|
+| `S02` | Literals, names, types | 9 | 75 | 1,899 | 6,719 | 612 |
+| `S03` | Operators | 8 | 63 | 1,364 | 5,901 | 540 |
+| `S04` | Blocks, statements, phasers, exceptions | 8 | 30 | 564 | 1,509 | 389 |
+| `S05` | Regexes and grammars | 12 | 43 | 609 | 5,287 | 362 |
+| `S06` | Routines and signatures | 9 | 50 | 562 | 2,192 | 202 |
+| `S07` | Iterators, slips, hyper and race | 4 | 5 | 89 | 228 | 4 |
+| `S09` | Typed and shaped arrays, hashes, subscripts | 5 | 11 | 237 | 1,663 | 49 |
+| `S10` | Packages | 1 | 1 | 26 | 78 | 101 |
+| `S11` | Modules | 3 | 4 | 34 | 112 | 207 |
+| `S12` | Classes, methods, enums, subsets | 10 | 22 | 430 | 1,931 | 382 |
+| `S13` | Overloading | 3 | 4 | 42 | 78 | 9 |
+| `S14` | Roles | 2 | 6 | 122 | 396 | 65 |
+| `S15` | Unicode | 5 | 13 | 195 | 666 | 69 |
+| `S16` | Files and standard handles | 3 | 11 | 142 | 583 | 32 |
+| `S17` | Concurrency | 6 | 34 | 445 | 1,015 | 124 |
+| `S19` | The command line | 2 | 3 | 34 | 27 | 1 |
+| `S22` | Module repositories | 1 | 1 | 9 | 18 | 4 |
+| `S24` | The Test module | 1 | 2 | 42 | 199 | 22 |
+| `S26` | Pod | 1 | 11 | 161 | 720 | 22 |
+| `S28` | Special variables | 1 | 1 | 14 | 7 | 1 |
+| `S29` | Built-in functions, EVAL, processes | 4 | 6 | 120 | 199 | 13 |
+| `S32` | The built-in types | 13 | 118 | 2,860 | 9,998 | 739 |
+| | **Total** | **111** | **514** | **10,000** | **39,526** | **3,949** |
 
-A Roast file "has laws" when some law states what it tests, which is not the
-same as every one of its tests being covered. The files without laws are mostly
-about things that are not values over a domain: sockets, module files on disk,
-the text of one error message, features no implementation has yet, or 6.e.
-`S01` has no laws: it is about calling Perl 5.
+Every hand-written test of Roast, 43,475 of them, was read and is counted once.
+A test is "behind a law" when a law would break if an implementation got that
+test wrong. The other 3,949 have no law, for one of these reasons:
 
-On 2026-12-19, with `--seed=20261219`: Rakudo 2026.11 breaks 161 of the laws and
-Raku++ breaks 466. A broken law is not always a bug in the implementation: some
+| Why there is no law | Tests |
+|---|---|
+| No implementation has the feature yet, or Roast itself skips the test | 986 |
+| One fact with nothing to vary: a name exists, a constant has its value | 936 |
+| It needs the world outside: sockets, module files on disk, other programs | 645 |
+| It asks only that some syntax compiles | 457 |
+| It asks for the exact words of an error message | 377 |
+| It looks inside one implementation | 275 |
+| It is about 6.e | 167 |
+| It is about one platform | 67 |
+| It is about how long something takes | 39 |
+
+Roast also has 93,225 test lines generated from the Unicode tables. They are not
+counted here, though the laws in `S15` state the same rules. `S01` has no laws:
+it is about calling Perl 5.
+
+On 2026-12-20, with `--seed=20261219`: Rakudo 2026.11 breaks 252 of the laws and
+Raku++ breaks 728. A broken law is not always a bug in the implementation: some
 follow Roast where Roast itself marks the test as not yet passing, and a few are
 a matter of judgement. The numbers may differ by a few between runs of the same
 seed, because some laws meet hash order or thread timing.
 
-The whole suite takes one to two minutes on Raku++ and about 17 on Rakudo. Run
+The whole suite takes about 3 minutes on Raku++ and half an hour on Rakudo. Run
 it on a machine with nothing else to do: the laws in `S17` are about threads.
 
 ## What is not here

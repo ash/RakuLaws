@@ -24,9 +24,9 @@ sub one-cp { my $k = rnd(10); $k < 4 ?? one-of(@marks) !! $k == 4 ?? one-of(@jam
 my @singles = (flat @ranges.map({ my $r = $_; |(^12).map({ $r.min + rnd($r.elems) }) }), @syllables.head(60), @marks, @jamo).unique.list;
 my @seqs = (^400).map({ [ (^(1 + rnd(7))).map({ one-cp }) ].item }).list;
 # One base with several marks: the case canonical ordering is about.
-my @marked = (^250).map({ my $r = one-of(@ranges); [ $r.min + rnd($r.elems), |(^(1 + rnd(6))).map({ one-of(@marks) }) ].item }).list;
+my @marked = (^250).map({ my $r = one-of(@ranges); [ $r.min + rnd($r.elems), |(^(1 + rnd(6))).map({ one-of(@marks) }).eager ].item }).list;
 # A composed letter, then marks of which a later one belongs before the mark already in the letter.
-my @composed = (^250).map({ [ one-of((0xC0 .. 0x17E, 0x1A0 .. 0x1B0, 0x1CD .. 0x233, 0x1E00 .. 0x1EF9)[rnd(4)]), |(^(1 + rnd(4))).map({ one-of((flat 0x300 .. 0x30C, 0x323 .. 0x328, 0x31B, 0x334, 0x5B1).list) }) ].item }).list;
+my @composed = (^250).map({ [ one-of((0xC0 .. 0x17E, 0x1A0 .. 0x1B0, 0x1CD .. 0x233, 0x1E00 .. 0x1EF9)[rnd(4)]), |(^(1 + rnd(4))).map({ one-of((flat 0x300 .. 0x30C, 0x323 .. 0x328, 0x31B, 0x334, 0x5B1).list) }).eager ].item }).list;
 my @all = (|@seqs, |@marked, |@composed);
 
 sub uni(@c) { Uni.new(|@c) }

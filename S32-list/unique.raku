@@ -66,4 +66,41 @@ law 'repeated :as and :with',                    @lists, -> @a {
 table 'unique-mixed', lists-of((1, '1', 1.0, 1e0, 'a', 'A', True, Int, Nil, <1>), :n(60), :max(6)), -> @a { @a.unique.List };
 table 'squish-mixed', lists-of((1, '1', 1.0, 1e0, 'a', 'A', True, Int, <1>), :n(60), :max(6)), -> @a { @a.squish.List };
 
+# ---- every form, on every kind of element ----
+
+# The three worked out by hand: the keys are compared in the order they came.
+sub by-hand($how, @a, &as, &with) {
+    my @keys = @a.map({ as($_) }).map(*.item); my @out;
+    for ^@a -> $i { my $before = $how eq 'squish' ?? ($i && with(@keys[$i - 1], @keys[$i])) !! ?(^$i).first({ with(@keys[$_], @keys[$i]) }).defined; @out.push(@a[$i]) if $how eq 'repeated' ?? $before !! !$before }
+    @out.List
+}
+my class Blank { method Str { '' } }; my $blank = Blank.new; my $run = [1 .. 4];
+# Elements, and the ways to compare them that suit them: a Capture for the call, and what it means.
+my @styles = (\(), \(:as(*.abs)), \(:with(&[==])), \(:as(*.abs), :with(&[==]))).List;
+my @texts  = (\(), \(:as(&lc)), \(:with(&[eq])), \(:as(*.substr(0, 1)), :with(&[eq]))).List;
+my @deep   = (\(:with(&[eqv])), \(:as(*.self), :with(&[eqv])), \(:as({ lc(.Str) }), :with(&[eqv]))).List;
+my @plain  = (\(), \(:as({ $_ })), \(:with(&[===])), \(:as({ $_ }), :with(&[===]))).List;
+my @calls  = |pairs-of(lists-of((-3 .. 3).list, :n(60)), @styles, :n(60)), |pairs-of(lists-of(<a A b B aa bb Bb>, :n(60)), @texts, :n(60)),
+    |pairs-of(lists-of((${ :a<1> }, ${ :b<1> }, ${ :A<1> }).list, :n(40)), @deep, :n(40)), |pairs-of(lists-of(($(1, 2, 3), $(1, 2), $(1, 3), $(1, '2')).list, :n(40)), @deep, :n(40)),
+    |pairs-of(lists-of((1, '1', 1.0, 1e0, <1>, True, Any, Int, '', $blank, Blank.new, $run, $run.WHICH, Nil).map(*.item).List, :n(120)), @plain, :n(120));
+my @three = ('unique', &unique, -> \v, $c { v .= unique(|$c) }), ('squish', &squish, -> \v, $c { v .= squish(|$c) }), ('repeated', &repeated, -> \v, $c { v .= repeated(|$c) });
+
+law 'unique, squish and repeated as a method, as a sub and in place', @calls, -> ($l, $c) { my @a = $l.list; my &as = $c.hash<as> // { $_ }; my &with = $c.hash<with> // &[===];
+    my @parts = @three.map(-> ($how, &call, &place) { my $want = by-hand($how, @a, &as, &with); my @b = @a; my $given = place(@b, $c).List; my $s = @a.List; place($s, $c); my %h = foo => @a.List; place(%h<foo>, $c);
+        |("$how method" => alike(@a."$how"(|$c).List, $want), "$how sub" => alike(call(@a, |$c).List, $want), "$how sub of arguments" => @a.elems == 1 || alike(call(|@a.map(*.item), |$c).List, $want),
+          "$how in place" => alike(@b, $want.Array), "$how in place gives" => alike($given, $want), "$how in place, a scalar" => alike($s.List, $want), "$how in place, in a hash" => alike(%h<foo>.List, $want)) });
+    my @bad = @parts.grep(!*.value); @bad ?? @bad.head(3).List !! True };
+law 'one value that is not a list, or a list of one', (42, 'a', '', 0, 2.5, Any, Int).list, -> \v { ('unique' => alike(v.unique.List, (v,)) && alike((v,).unique.List, (v,)), 'squish' => alike(v.squish, (v,).Seq) && alike((v,).squish, (v,).Seq), 'repeated' => alike(v.repeated.List, ()) && alike((v,).repeated.List, ())) };
+law 'unique and squish of a list without an end are lazy, and give what is asked for', pairs-of((1 .. 9).list, (0 .. 9).list, :n(60)), -> $k, $n {
+    ('lazy' => squish(1 .. Inf).is-lazy === True && (1 .. *).map(* div $k).squish.is-lazy === True, 'squish' => equal(squish(1 .. Inf)[$n], $n + 1) && alike((0 .. *).map(* div $k).squish.head($n).List, (^$n).List), 'unique' => alike((0 .. *).map(* div $k).unique.head($n).List, (^$n).List)) };
+law 'a key that is a Seq can be compared more than once', lists-of(([1], ['1'], [4], [1, 2], ['1', 2], []).map(*.item).List, :n(80)), -> @a { alike(@a.unique(:as(*.map(~*)), :with(&[eqv])).List, @a.unique(:as({ .map(~*).List }), :with(&[eqv])).List) && alike(@a.unique(:as(*.map(&[~])), :with(&[eqv])).List, @a.unique(:as(*.join('|'))).List) };
+
+# How often squish calls what it is given, and with what.
+sub watched(@a, $as, &read) { my (@as, @with); my &a = { @as.push($_); $_ }; my &w = { @with.push("$^a $^b"); $^a + 1 == $^b }; my $s = $as ?? @a.squish(:as(&a), :with(&w)) !! @a.squish(:with(&w)); my $got = read($s, @as, @with); ($got, @as, @with) }
+law 'squish asks :as once for each element and :with once for each two neighbours, in order', pairs-of(lists-of((0 .. 4).list, :n(80)), (True, False).list, :n(120)), -> @a, $as { my ($got, $keys, $pairs) = watched(@a, $as, -> $s, | { $s.List });
+    ('result' => alike($got, by-hand('squish', @a, { $_ }, { $^a + 1 == $^b })), 'with' => alike($pairs.Bag, @a.rotor(2 => -1).map(*.Str).Bag), 'as' => !$as || ($keys.Bag eqv @a.Bag) || (@a < 2 && $keys <= @a)) };
+law 'squish read by pull-one asks no more than it must by then', pairs-of(lists-of((0 .. 4).list, :n(80)).grep(*.elems > 1).list, (True, False).list, :n(120)), -> @a, $as { my @at = (^@a).grep({ !$_ || @a[$_ - 1] + 1 != @a[$_] }); my @seen;
+    my ($got, $keys, $pairs) = watched(@a, $as, -> $s, @k, @w { my $i := $s.iterator; my @l = $i.pull-one; @seen.push: (+@k, +@w); if @at > 1 { @l.push($i.pull-one); @seen.push: (+@k, +@w) }; $i.push-all(@l); @l.List });
+    ('result' => alike($got, @a[@at].List), 'first' => @seen[0][1] == 0 && @seen[0][0] <= 1, 'second' => @at < 2 || (equal(@seen[1][1], @at[1]) && (!$as || equal(@seen[1][0], @at[1] + 1))), 'all' => alike($pairs.Bag, @a.rotor(2 => -1).map(*.Str).Bag) && (!$as || $keys.Bag eqv @a.Bag)) };
+
 done-laws;

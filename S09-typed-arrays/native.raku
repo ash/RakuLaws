@@ -11,7 +11,7 @@ my @types = %make.keys.sort.List;
 my %new   = @types.map({ $_ => EVAL('-> *@v { my ' ~ $_ ~ ' @a = @v; @a }') });
 my %type  = @types.map({ $_ => EVAL($_) });
 my %hole  = @types.map({ $_ => ($_ eq 'str' ?? '' !! .starts-with('num') ?? 0e0 !! 0) });
-my @lists = (^280).map({ my $t = @types[$_ % @types]; ($t, (^rnd(8)).map({ %make{$t}(rnd(11)) }).List) }).List;
+my @lists = (^280).map({ my $t = @types[$_ % @types]; ($t, (^rnd(8)).map({ %make{$t}(rnd(11)) }).eager.List) }).List;
 sub arr($t, $l) { %new{$t}(|$l) }
 
 law 'the type: array[T], Positional of T, and of is T', @types, -> $t { my @a := arr($t, ()); my \T = %type{$t};
@@ -23,7 +23,7 @@ law 'writing past the end fills the gap with zeros, also after a clear', pairs-o
     my @want = $l.list; @want.push(%hole{$t}) while @want.elems <= $i; @want[$i] = $v; ('grown' => alike(@a.List, @want.List), 'cleared first' => alike(@b.List, (|(%hole{$t} xx $i), $v).List)) };
 
 # A run of operations against a plain array.
-my @ops = (^200).map({ my $t = @types[$_ % @types]; my &m = %make{$t}; ($t, (^rnd(8)).map({ m(rnd(11)) }).List, (^(1 + rnd(8))).map({ (one-of(<push unshift append prepend pop shift store splice slice>), rnd(9), m(rnd(11)), m(rnd(11))) }).List) }).List;
+my @ops = (^200).map({ my $t = @types[$_ % @types]; my &m = %make{$t}; ($t, (^rnd(8)).map({ m(rnd(11)) }).eager.List, (^(1 + rnd(8))).map({ (one-of(<push unshift append prepend pop shift store splice slice>), rnd(9), m(rnd(11)), m(rnd(11))) }).eager.List) }).List;
 sub play(@a, $ops) { my @out; for $ops.list -> ($op, $i, $v, $w) { given $op {
     when 'push' { @a.push($v) }; when 'unshift' { @a.unshift($v, $w) }; when 'append' { @a.append($v, $w) }; when 'prepend' { @a.prepend($v, $w) }
     when 'pop' { @out.push(@a.pop) if @a }; when 'shift' { @out.push(@a.shift) if @a }; when 'store' { @a[$i min @a.elems] = $v }; when 'slice' { @a[0, 1] = $v, $w }
@@ -35,7 +35,7 @@ law 'list methods give what they give on the list', @lists, -> $t, $l { my @a :=
      'unique' => alike(@a.unique.List, $l.unique.List), 'repeated' => alike(@a.repeated.List, $l.repeated.List), 'squish' => alike(@a.squish.List, $l.squish.List), 'join' => same-str(@a.join(':'), $l.join(':')), 'min' => alike(@a.min, $l.min), 'max' => alike(@a.max, $l.max)) };
 law 'keys, values, kv, pairs, antipairs and pairup', @lists, -> $t, $l { my @a := arr($t, $l);
     ('keys' => alike(@a.keys.List, $l.keys.List), 'values' => alike(@a.values.List, $l.values.List), 'kv' => alike(@a.kv.List, $l.kv.List), 'pairs' => alike(@a.pairs.List, $l.pairs.List), 'antipairs' => alike(@a.antipairs.List, $l.antipairs.List),
-     'pairup' => $l.elems % 2 || alike(@a.pairup.List, $l.pairup.List), 'flat' => @a.flat ~~ Seq && alike(@a.flat.List, $l), 'eager' => @a.eager === @a) };
+     'pairup' => !($l.elems %% 2) || alike(@a.pairup.List, $l.pairup.List), 'flat' => @a.flat ~~ Seq && alike(@a.flat.List, $l), 'eager' => @a.eager === @a) };
 law 'sum and [+] of the numeric ones', @lists.grep({ $_[0] ne 'str' }).List, -> $t, $l { my @a := arr($t, $l); my $want = $l.sum; ('sum' => equal(@a.sum, $want), ':wrap' => equal(@a.sum(:wrap), $want), '[+]' => equal(([+] @a), $want)) };
 law 'a loop and a map can change the elements', @lists.grep({ $_[0] ne 'str' }).List, -> $t, $l { my @a := arr($t, $l); $_++ for @a; my $one = @a.map(* + 0).eager.List; @a.map({ $_ += 1 }).sink; alike($one, $l.map(* + 1).List) && alike(@a.List, $l.map(* + 2).List) };
 law 'head, tail and first give places that can be assigned to', (<int num str> X (1 .. 5)).map(*.List).List, -> $t, $n { my &m = %make{$t}; my @a := arr($t, (^$n).map(&m).List); my ($x, $y, $z) = m(7), m(8), m(9); my $f = (@a.first = $x); my $a = @a[0]; my $h = (@a.head = $y); my $b = @a[0]; my $l = (@a.tail = $z);
@@ -66,5 +66,22 @@ law 'an element cannot be bound or deleted', @types, -> $t { my @a := arr($t, (%
 law 'a lazy list is refused, by assignment and by splice', ('int' => '1 .. 100', 'int' => '2, 4, 8 ... *', 'num' => '1e0 .. 100e0', 'str' => '"a" ... *'), -> $p { my $t = $p.key; my $e = $p.value;
     ('store' => throws-a({ EVAL "my $t \@a = lazy ($e); \@a[1]" }, X::Cannot::Lazy), 'splice' => throws-a({ EVAL "my $t \@a; \@a.splice(0, 0, (lazy ($e)))" }, X::Cannot::Lazy)) };
 law 'array without a type cannot be made', [(), (1,), (1, 2)], -> $l { throws-a({ array.new(|$l) }) };
+
+# What the methods give back, and the adverbs of grep and first.
+sub other-type($t) { $t eq 'str' ?? 42 !! 'C-C-C-C-Combo Breaker!' }
+my @eight = @types.map(-> $t { ($t, (^8).map({ %make{$t}($_) }).List) }).List;
+law 'grep and first with each adverb name the places and the values that are equal', @lists, -> $t, $l { my @a := arr($t, $l); my $x = $l ?? $l[* div 2] !! %make{$t}(6); my @at = (^$l.elems).grep({ $l[$_] eqv $x }); my $f = @at[0];
+    ('grep' => alike(@a.grep($x).List, ($x xx @at).List), 'grep :k' => alike(@a.grep($x, :k).List, @at.List), 'grep :kv' => alike(@a.grep($x, :kv).List, @at.map({ |($_, $x) }).List), 'grep :p' => alike(@a.grep($x, :p).List, @at.map({ $_ => $x }).List), 'grep :v' => alike(@a.grep($x, :v).List, ($x xx @at).List),
+     (!@at ?? ('none' => !@a.first($x).defined) !! ('first' => alike(@a.first($x), $x), 'first :k' => alike(@a.first($x, :k), $f), 'first :kv' => alike(@a.first($x, :kv).List, ($f, $x)), 'first :p' => alike(@a.first($x, :p), $f => $x), 'first :v' => alike(@a.first($x, :v), $x)))).flat.List };
+law 'pick and roll give its elements', @lists.grep({ $_[1].elems }).List, -> $t, $l { my @a := arr($t, $l); my @some = @a.pick, @a.roll, |@a.roll(5), |@a.pick(2); ('each is there' => so(@some.map(-> $x { $l.first({ $_ eqv $x }).defined }).all), 'pick(*) is all of them' => alike(@a.pick(*).sort.List, $l.sort.List)) };
+law 'push, append, unshift and prepend give back the array itself', @lists, -> $t, $l { my $x = %make{$t}(6); my $y = %make{$t}(7); my sub does($name, @with, $want) { my @a := arr($t, $l); my $r := @a."$name"(|@with); "$name of { +@with }" => $r === @a && alike(@a.List, $want.List) }
+    (does('push', [$x], (|$l, $x)), does('push', [$x, $y], (|$l, $x, $y)), does('append', [$x], (|$l, $x)), does('append', [$x, $y], (|$l, $x, $y)), does('unshift', [$x], ($x, |$l)), does('unshift', [$x, $y], ($x, $y, |$l)), does('prepend', [$x], ($x, |$l)), does('prepend', [$x, $y], ($x, $y, |$l))) };
+law 'an assignment gives back what was assigned: a list, nothing, a range, a slice', @lists, -> $t, $l { my @a := arr($t, (%make{$t}(6),)); my $n = $l.elems + 1; my $x = %make{$t}(8); my $y = %make{$t}(9); my $r = $t eq 'str' ?? ('a' .. 'h') !! $t.starts-with('num') ?? (1e0 .. 5e0) !! (1 .. 50);
+    ('a list' => alike((@a = $l.list).List, $l), 'nothing' => alike((@a = ()).List, ()) && equal(@a.elems, 0), 'a range' => alike((@a = $r<>).List, $r.List) && alike(@a.List, $r.List), 'a slice' => alike((@a[1, 2] = $x, $y).List, ($x, $y)) && alike(@a.head(4).List, ($r[0], $x, $y, $r[3]))) };
+law 'a range in a scalar is one index, the number of its elements', pairs-of(@eight, (0 .. 7).list), -> $tl, $k { my ($t, $l) = $tl.list; my @a := arr($t, $l); my $r = ^$k; my $s = 11 .. 10 + $k; ('$r' => alike(@a[$r], $l[$k]), 'my $ =' => alike(@a[my $ = ^$k], $l[$k]), 'from 11' => alike(@a[$s], $l[$k])) };
+law 'a plain array with one value of another type is refused, wherever it stands', @lists, -> $t, $l { my @p = |$l, other-type($t); my @q = other-type($t), |$l; my @a := arr($t, ()); ('last' => throws-a({ @a = @p; 1 }), 'first' => throws-a({ @a = @q; 1 }), 'by itself' => do { my @r = $l.list; alike((@a = @r).List, $l) }) };
+law 'a hole in a plain array becomes zero or the empty string in each type', pairs-of(@types, (0 .. 4).list), -> $t, $i { my $v = %make{$t}(7); my @p; @p[$i] = $v; my @a := arr($t, ()); @a = @p; alike(@a.List, (|(%hole{$t} xx $i), $v).List) };
+law 'NaN and the infinities are held as given', pairs-of(<num num32 num64>.list, ((NaN, -Inf, Inf), (Inf, NaN), (-Inf,), (NaN, NaN, 0e0)), :n(12)), -> $t, $l { my @a := arr($t, $l); my @b := arr($t, ()); my $r = (@b[^$l.elems] = $l.list).List; alike(@a.List, $l) && alike(@b.List, $l) && alike($r, $l) };
+law '[~] joins the elements', @lists, -> $t, $l { my @a := arr($t, $l); same-str(([~] @a), $l.join) };
 
 done-laws;

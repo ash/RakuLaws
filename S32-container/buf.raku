@@ -93,4 +93,7 @@ law 'hyper over a Blob sees each byte',    @bytes, -> @l { ('method' => Buf.new(
 table 'Blob.new', (0, 255, 256, -1, 300, 2 ** 64 + 5, -(2 ** 70) - 3, 1.5, '12', 3e0), -> $v { Blob.new($v).list.join(' ') };
 table 'Blob type object', <elems encoding gist raku Str>, -> $m { Blob."$m"() };
 
+law 'the type objects Blob and Buf have one element and no encoding, and neither has a Blob made of bytes', (Blob, Buf, blob8, buf8, blob16).list, -> \T { ('elems' => equal(T.elems, 1), 'encoding' => !T.encoding.defined, 'of bytes' => !T.new(1, 2).encoding.defined && T.new(1, 2).elems == 2) };
+law 'what an operation on a native int gives is a byte modulo 256', pairs-of((0, 1, 3, 127, 128, 255, 256, 300, -1, -128, 70000).list, (0, 1, 6, 255, 1000, -5).list), -> $m, $n { my int $i = $m; my int $j = $n; ('+&' => alike(Buf.new($i +& $n), Buf.new(($m +& $n) mod 256)), '+' => alike(Buf.new($i + $j), Buf.new(($m + $n) mod 256)), '*' => alike(Blob.new($i * $j, $i), Blob.new(($m * $n) mod 256, $m mod 256)), 'at once' => equal(Buf.new((my int $k = $m) +& $n)[0], ($m +& $n) mod 256)) };
+
 done-laws;

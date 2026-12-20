@@ -33,4 +33,7 @@ law 'push-all and push-exactly of an iterator fill a buffer', pairs-of(@lists, (
     ('push-all' => alike($all.List, $l.List), 'ended' => $end =:= IterationEnd, 'push-exactly' => alike($some.List, $l.head($n).List),
      'result' => ($n <= $l.elems ?? ($r =:= IterationEnd || equal($r, $n)) !! $r =:= IterationEnd)) };
 
+law 'clearing a buffer leaves the one that was appended or prepended to it', @two, -> $x, $y { my $a = buffer($x); my $b = buffer($y); $a.append($b); $a.clear; my $c = buffer($x); my $d = buffer($y); $c.prepend($d); $c.clear;
+    ('cleared' => equal($a.elems, 0) && equal($c.elems, 0), 'appended' => alike($b.List, $y.List), 'prepended' => alike($d.List, $y.List)) };
+
 done-laws;

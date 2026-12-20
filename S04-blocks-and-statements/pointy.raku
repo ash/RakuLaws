@@ -92,4 +92,7 @@ law 'placeholders are not allowed in a pointy block', [1], -> $x {
     my $r = try EVAL '{ -> { $^a, $^b } }; 1';
     !$r.defined && is-error($!, X::Signature::Placeholder) };
 
+law 'a pointy block with a return type gives a value of that type, and refuses another', (1, 'a', 2.5, Nil, Int, (1, 2, 3), slip(1, 2, 3)).list, -> $v { my &b = -> --> Int { $v }; my &q = -> $x --> Int { $x };
+    $v ~~ Int || $v === Nil ?? b() === $v && ($v === Nil || q($v) === $v) !! throws-a({ b() }, X::TypeCheck::Return) && throws-a({ q($v) }, X::TypeCheck::Return) };
+
 done-laws;

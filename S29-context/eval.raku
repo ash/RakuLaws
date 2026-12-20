@@ -52,6 +52,17 @@ law 'EVALFILE of a file is EVAL of its text, given a path or a string', @express
 law 'EVALFILE sees the variables around it',       (1 .. 10), -> $n { my $outer = $n; my $got; my $file = $dir.add('v.raku'); $file.spurt('$outer * 2'); $got = EVALFILE($file); $file.unlink; equal($got, $n * 2) };
 law '$?FILE and a backtrace name the file',        ('$?FILE', 'Backtrace.new.list.map(*.file).join(" ")'), -> $t { in-file($t, -> $f { EVALFILE($f).contains('some file.raku') }) };
 law 'EVALFILE of no file is an error',             <nowhere no/where>, -> $n { throws-a({ EVALFILE($dir.add($n)) }) };
+
+law 'the file in a backtrace is named exactly as it was given', ('plain.raku', 'with space.raku', 'é.raku'), -> $n { my $file = $dir.add($n); $file.spurt("\n\nBacktrace.new"); my $abs = EVALFILE($file.Str).list.map(*.file).grep($file.Str).elems; my $rel = indir($dir, { EVALFILE($n).list.map(*.file).grep($n).elems }); $file.unlink; ('whole path' => $abs > 0, 'relative' => $rel > 0) };
+
 $dir.rmdir;
+
+# More of the scopes.
+my $top = 5; my @top = 1, 2; my constant TOP = 11;
+class Reader { method e($s) { EVAL $s } }
+law 'EVAL in a method of a class or of an instance sees the variables around the class', ('$top' => 5, '1 + $top' => 6, '@top[1]' => 2, 'TOP' => 11, '$s.chars' => 8), -> $p { ('class' => equal(Reader.e($p.key), $p.value), 'instance' => equal(Reader.new.e($p.key), $p.value)) };
+law 'the method EVAL sees the variables around it',  @ints.head(20).List, -> $n { my $x = $n; my @l = $n, 1; my \s = $n; my int $i = 3; ('$' => equal('$x'.EVAL, $n), '@' => equal('@l[0] + @l[1]'.EVAL, $n + 1), 'sigilless' => equal('s'.EVAL, $n), 'native' => equal('$i'.EVAL, 3), 'changed' => do { '$x = 7'.EVAL; equal($x, 7) }) };
+law 'EVAL of a text with nothing in it gives nothing, and natives around it stay', ('', ' ', "\n\n", '# a comment', ';'), -> $t { my int $a = 4; my num $b = 2e0; my str $c = 'c'; my $lives = False; my $v; try { $v = EVAL($t); $lives = True }; ('lives' => $lives, 'value' => !$v.defined, 'around' => $a == 4 && $b == 2e0 && $c eq 'c') };
+law 'what is EVALed has the language version of the program', <c d>, -> $v { my $p = run $*EXECUTABLE, '-e', "use v6.$v; use MONKEY-SEE-NO-EVAL; EVAL 'print \$*RAKU.version'", :out, :err; my $out = $p.out.slurp(:close); my $err = $p.err.slurp(:close); ('version' => same-str($out, "6.$v"), 'errors' => same-str($err, ''), 'exit' => equal($p.exitcode, 0)) };
 
 done-laws;

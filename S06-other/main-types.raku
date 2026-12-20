@@ -1,0 +1,17 @@
+# Laws behind roast/S06-other/main.t, main-usage.t and main-semicolon.t: types of the arguments, and $*USAGE. Every case is a process.
+use lib $*PROGRAM.parent(2).add('lib').Str;
+use Test::Laws;
+
+sub ran($code, *@args) { my $p = run $*EXECUTABLE, '-e', $code, |@args, :out, :err; my $out = $p.out.slurp(:close); my $err = $p.err.slurp(:close); %( :$out, :$err, code => $p.exitcode ) }
+
+my %programs = hand => 'enum Hand <Rock Paper Scissors>; sub MAIN(Hand $hand, Hand :$other) { print "pass $hand", $other.defined ?? " $other" !! "" }', enum => 'module M { enum E is export <F G> }; import M; sub MAIN(E $f, E :$g) { print "pass $f", $g.defined ?? " $g" !! "" }', subset => 'module M { subset S is export where / "ok" / }; import M; sub MAIN(S $s, S :$named = "ok") { print "pass $s $named" }';
+my @typed = ('hand', ('Rock',), 'pass Rock'), ('hand', ('--other=Scissors', 'Rock'), 'pass Rock Scissors'), ('enum', ('F',), 'pass F'), ('enum', ('--g=G', 'F'), 'pass F G'), ('subset', ('ok',), 'pass ok ok'), ('subset', ('--named=okay', 'ok'), 'pass ok okay');
+law 'an argument may have the type of an enum or a subset, also of one from a module', @typed, -> $program, @args, $want { my %r = ran(%programs{$program}, |@args); same-str(%r<out>, $want) && same-str(%r<err>, '') };
+law 'the name of the type itself is no value of it, and the usage shows that type', (('hand', 'Hand', '=<Hand>'), ('enum', 'E', '=<E>'), ('subset', 'S', '[=S]')), -> $program, $arg, $shown { my %r = ran(%programs{$program}, $arg); ('not run' => same-str(%r<out>, ''), 'usage' => %r<err>.contains($shown) || Mismatch.new(got => %r<err>, want => "... $shown ...")) };
+law 'the names of the values of core enums are those values', [1], -> $ { same-str(ran('sub MAIN(*@a) { print @a.map(*.raku).join(" ") }', <True False Less More BigEndian Same LittleEndian>)<out>, 'Bool::True Bool::False Order::Less Order::More Endian::BigEndian Order::Same Endian::LittleEndian') };
+law 'sub MAIN with a semicolon may have a where clause, which is asked', (('', 2), ('unit ', 2), ('unit ', 1)), -> $unit, $x { my %r = ran($unit ~ 'sub MAIN($x where { $x > 1 }); print "pass"', $x); $x > 1 ?? same-str(%r<out>, 'pass') && same-str(%r<err>, '') && equal(%r<code>, 0) !! same-str(%r<out>, '') && equal(%r<code>, 2) };
+law 'the usage names every parameter, with or without a sigil', [1], -> $ { my $err = ran('sub MAIN(\bar, $foo, :$opt, *@rest) { }')<err>; so($err ~~ /<<bar>>/ && $err ~~ /<<foo>>/ && $err ~~ /'--opt'/ && $err ~~ /<<rest>>/) || Mismatch.new(got => $err, want => 'bar, foo, --opt and rest') };
+law '$*USAGE is the usage text, in MAIN and in GENERATE-USAGE, and cannot be assigned to', [1], -> $ { my %refused = ran('sub MAIN($meow, :$moo) { }; sub GENERATE-USAGE(|) { $*USAGE.uc }'); my %inside = ran('sub MAIN($meow, :$moo) { print $*USAGE.uc, " $meow $moo" }', '--moo=31337', '42'); my %assigned = ran('sub MAIN { try $*USAGE = "meow"; print "PASS" if $!; print $*USAGE.contains("meow") }'); my %there = ran('sub MAIN($foo) { }; sub GENERATE-USAGE(|) { try $*USAGE = "meow"; $! and "PASS" }');
+    ('GENERATE-USAGE' => %refused<err>.contains('MEOW') && %refused<err>.contains('MOO') && equal(%refused<code>, 2) && same-str(%refused<out>, ''), 'MAIN' => %inside<out>.contains('MEOW') && %inside<out>.contains('MOO') && %inside<out>.ends-with(' 42 31337') && same-str(%inside<err>, ''), 'assigned in MAIN' => same-str(%assigned<out>, 'PASSFalse'), 'in GENERATE-USAGE' => same-str(%there<err>, "PASS\n") && equal(%there<code>, 2)) };
+
+done-laws;

@@ -90,4 +90,57 @@ law 'a method of the class hides the one of the role, callsame does not reach it
 law 'several roles mixed in later are all reached by name', @ints, -> $x { my role F1 { method f { 'F1' } }; my role F2 { method f { 'F2' } }; my class C { method f { 'C' } }; my $o = (C.new but F1) but F2; $o.f eq 'F2' && $o.F1::f eq 'F1' && $o.F2::f eq 'F2' && $o.C::f eq 'C' };
 law 'calls of a mixin go to the mixin, then on with callsame', @values, -> $x { my class C { method f($v) { "C$v" } }; my role M { method f($v) { "M" ~ callsame } }; my role N { method f($v) { "N" ~ callsame } }; same-str((C.new but M).f($x), "MC$x") && same-str(((C.new but M) but N).f($x), "NMC$x") };
 
+# Multis: which candidates are called, and when there is none.
+class N1 { multi method f() { 'n1' }; multi method f(Int $x) { 'n1int' }; multi method f($x) { 'n1any' } }
+class N2 is N1 { multi method f() { 'n2' }; multi method f(Int $x) { 'n2int' }; multi method f($x, $y, $z) { 'n2three' } }
+law '.?, .* and .+ throw when the method is there but no candidate takes the arguments', ((1, 2), ('a', 'b'), (1, 2, 3, 4), (Mu,)), -> $args { my \o = N2.new; my \p = N1.new;
+    ('.' => throws-a({ o.f(|$args) }, X::Multi::NoMatch), '.?' => throws-a({ o.?f(|$args) }, X::Multi::NoMatch), '.*' => throws-a({ o.*f(|$args) }, X::Multi::NoMatch), '.+' => throws-a({ o.+f(|$args) }, X::Multi::NoMatch), 'parent' => throws-a({ p.*f(|$args) }, X::Multi::NoMatch), 'not there' => o.?nosuch(|$args) === Nil && o.*nosuch(|$args).elems == 0) };
+law '.* and .+ throw when one class of the chain has no candidate for the arguments', (1,), -> $ { my \o = N2.new; o.f(1, 2, 3) eq 'n2three' && throws-a({ o.*f(1, 2, 3) }, X::Multi::NoMatch) && throws-a({ o.+f(1, 2, 3) }, X::Multi::NoMatch) };
+role RA { multi method mm { $.cnt += 1 }; multi method sm { $.cnt += 2 }; method plain { $.cnt += 5 } }
+role RB { multi method mm { $.cnt += 3 } }
+class CA does RA { has $.cnt is rw = 0 }
+class CB is CA does RB { }
+law '.?, .+ and .* find the methods that roles bring, once for each class', (('sm', 2, 2), ('plain', 5, 5), ('mm', 3, 4)), -> $t { my ($name, $first, $all) = $t.list; my @o = CB.new xx 4; @o = (^4).map({ CB.new }); @o[0]."$name"(); @o[1].?"$name"(); @o[2].+"$name"(); @o[3].*"$name"();
+    ('.' => equal(@o[0].cnt, $first), '.?' => equal(@o[1].cnt, $first), '.+' => equal(@o[2].cnt, $all), '.*' => equal(@o[3].cnt, $all)) };
+role RM1 { multi method k() { @.order.push('empty') }; multi method k(Str $a) { @.order.push('Str') } }
+role RM2 { multi method k(Numeric $a) { @.order.push('Numeric') } }
+law 'the multis of roles mixed in are one set: .* calls the fitting one once', flat(@ints[^12], 'text', 2.5, '', 1e0, Nil).List, -> $x { my class C { has @.order }; my $o = C.new; $o does (RM1, RM2); my $p = C.new; $p does (RM1, RM2); $o.*k($x) if $x.defined; $o.*k unless $x.defined; $p.k($x) if $x.defined;
+    alike($o.order.List, (!$x.defined ?? 'empty' !! $x ~~ Str ?? 'Str' !! 'Numeric',)) && (!$x.defined || alike($p.order, $o.order)) };
+law 'the candidates of a multi method are Methods, one for each declaration', (1 .. 6).list, -> $n { my @types = <Int Str Rat Num Bool Pair>; my \c = EVAL "my class C \{ {(^$n).map({ "multi method m({@types[$_]} \$x) \{ $_ \}" }).join('; ')} \}"; my $m = c.^methods(:local).first(*.name eq 'm'); my @c = $m.candidates;
+    ('a Routine' => $m ~~ Routine, 'count' => equal(@c.elems, $n), 'Methods' => so(@c.all ~~ Method), 'in order' => alike(@c.map(*.signature.params[1].type.^name).List, @types[^$n].List)) };
+law 'is default decides between two equal multi subs', @ints, -> $x { my multi tie(Int $a) { 2 * $a }; my multi tie(Int $b) is default { 3 * $b }; my multi none(Int $a) { 1 }; my multi none(Int $b) { 2 }; equal(tie($x), 3 * $x) && throws-a({ none($x) }, X::Multi::Ambiguous) };
+law 'lastcall cuts the chain below, and what is above it goes on', @ints, -> $x { my class P { has @.log; multi method d($v) { @.log.push('parent') } }; my class C is P { multi method d($v) { @.log.push('any'); lastcall; callsame; @.log.push('any back') }; multi method d(Int $v) { @.log.push('int'); callsame; @.log.push('int back') } };
+    my $o = C.new; $o.d($x); my $p = C.new; $p.d(~$x); alike($o.log.List, ('int', 'any', 'any back', 'int back')) && alike($p.log.List, ('any', 'any back')) };
+
+# FALLBACK next to other ways to answer.
+law 'a method, then handles *, then FALLBACK; CALL-ME answers ( )', pairs-of(words-domain(:n(20)), @values), -> $w, $x { my class D { method inner($v) { ('inner', $v) } }; my class C { has $!d handles * = D.new; method own($v) { ('own', $v) }; method FALLBACK($n, |c) { ($n, |c) }; method CALL-ME(|c) { ('called', |c) } }; my $o = C.new; my $n = "z-$w";
+    ('own' => same-str($o.own($x)[0], 'own'), 'delegated' => same-str($o.inner($x)[0], 'inner') && same($o.inner($x)[1], $x), 'FALLBACK' => same-str($o."$n"($x)[0], $n) && same($o."$n"($x)[1], $x), '( )' => same-str($o($x)[0], 'called') && same($o($x)[1], $x)) };
+
+# Names that only look like the other calls, and code that is called.
+law '?, + or * at the start of a quoted name is part of the name', (<? + * ! .> X <own nosuch>).List, -> ($c, $n) { my class C { method own { 1 } }; my $name = $c ~ $n; throws-a({ C.new."$name"() }, X::Method::NotFound) && equal(C.new."own"(), 1) };
+law 'a method with a type on its invocant takes only that type', @values, -> $x { my class C { method x(Int $a:) { $a + 1 } }; my $m = C.^lookup('x'); ('an object of the class' => throws-a({ C.new.x }, X::TypeCheck::Binding), 'as a sub' => $x ~~ Int ?? equal($m($x), $x + 1) !! throws-a({ $m($x) }, X::TypeCheck::Binding)) };
+law 'assigning to $.b inside a method of a read-only attribute is refused', pairs-of(@values, @values), -> $a, $b { my class C { has $.b; method set($v) { $.b = $v } }; my $o = C.new(b => $a); throws-a({ $o.set($b) }) && same($o.b, $a) };
+law '%_ in a method holds the named arguments, declared or not', pairs-of(words-domain(:n(30)), @values), -> $k, $x { my class C { method implicit { %_ }; method declared(*%_) { %_ }; method passed { self.declared(|%_) }; method some(:$known) { %_ } }; my %a = $k => $x, other => 1;
+    ('implicit' => alike(C.implicit(|%a).Hash, %a), 'declared' => alike(C.declared(|%a).Hash, %a), 'passed on' => alike(C.passed(|%a).Hash, %a), 'not the known' => alike(C.some(|%a, known => 2).Hash, %a)) };
+
+# Roles with parameters, by their base name.
+role Q[::T] { method of-type { "Q[{T.^name}]" } }
+role Q { method of-type { 'Q' } }
+role QQ does Q[Bool] { method inside { self.Q::of-type } }
+class QI does Q[Int] { method of-type { 'class ' ~ self.Q::of-type } }
+class QC is QI { method up { self.Q::of-type }; method of-type { 'child ' ~ callsame } }
+class QP does Q { method of-type { 'class ' ~ self.Q::of-type } }
+class QB does QQ { method of-type { 'class ' ~ self.Q::of-type } }
+law 'a qualified call by the name of a role with parameters reaches the one that is done', (1,), -> $ {
+    ('with a type' => same-str(QI.new.of-type, 'class Q[Int]'), 'without' => same-str(QP.new.of-type, 'class Q'), 'of the parent' => same-str(QC.new.up, 'Q[Int]') && same-str(QC.new.of-type, 'child class Q[Int]'), 'through another role' => same-str(QB.new.of-type, 'class Q[Bool]') && same-str(QB.new.inside, 'Q[Bool]')) };
+role Bar::R[::T] { method of-type { T.^name }; method back { 'role ' ~ self.name } }
+law 'the same for a role with a long name, and for a class the role calls back', (Int, Str, Rat, Array), -> \t { my \c = EVAL "my class C does Bar::R[{t.^name}] \{ method foo \{ self.Bar::R::of-type \}; method name \{ 'class' \}; method both \{ self.Bar::R::back \} \}"; same-str(c.new.foo, t.^name) && same-str(c.new.both, 'role class') };
+
+# BUILD of a role mixed in, and submethods that the language itself asks.
+law 'the BUILD of each role runs once, when it is mixed into the object', (1 .. 4).list, -> $n { my @ran; my role R1 { submethod BUILD { @ran.push('R1') } }; my role R2 { submethod BUILD { @ran.push('R2') } }; my class C { }; my @o = (^$n).map({ C.new }); my $before = @ran.elems; for @o { $_ does R1; $_ does R2 }
+    ('not before' => equal($before, 0), 'each once' => alike(@ran.sort.List, (|('R1' xx $n), |('R2' xx $n)).List)) };
+law 'a method or a submethod Bool decides the truth of its class and objects', (True, False), -> $b { my class M { method Bool { $b } }; my class S { submethod Bool { $b } }; my class MK is M { };
+    ('method' => ((M || 42) === ($b ?? M !! 42)), 'submethod' => ((S || 42) === ($b ?? S !! 42)), 'instances' => ?M.new === $b && ?S.new === $b, 'inherited' => ?MK === $b) };
+law 'a submethod Bool is not inherited',            (True, False), -> $b { my class S { submethod Bool { $b } }; my class K is S { }; ?K === False && ?K.new === True };
+
 done-laws;

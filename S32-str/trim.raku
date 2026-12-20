@@ -20,9 +20,9 @@ law 'the trims are idempotent',              @s, -> $x {
 law 'what a trim gives has no white space at that end', @s, -> $x {
     ('trim' => $x.trim !~~ /^\s | \s$/, 'leading' => $x.trim-leading !~~ /^\s/, 'trailing' => $x.trim-trailing !~~ /\s$/) };
 law 'what a trim takes off is white space only', @s, -> $x { my ($l, $t) = $x.trim-leading, $x.trim-trailing;
-    ('leading' => $x.ends-with($l) && $x.substr(0, $x.chars - $l.chars) ~~ /^\s*$/,
-     'trailing' => $x.starts-with($t) && $x.substr($t.chars) ~~ /^\s*$/,
-     'chars' => equal($x.trim.chars, $l.chars + $t.chars - $x.chars) || $x ~~ /^\s*$/) };
+    ('leading' => $x.ends-with($l) && so($x.substr(0, $x.chars - $l.chars) ~~ /^\s*$/),
+     'trailing' => $x.starts-with($t) && so($x.substr($t.chars) ~~ /^\s*$/),
+     'chars' => equal($x.trim.chars, $l.chars + $t.chars - $x.chars) || so($x ~~ /^\s*$/)) };
 law 'trim is what a regex for the ends would take', @s, -> $x {
     ('trim' => same-str($x.trim, $x.subst(/^\s+/, '').subst(/\s+$/, '')), 'leading' => same-str($x.trim-leading, $x.subst(/^\s+/, '')),
      'trailing' => same-str($x.trim-trailing, $x.subst(/\s+$/, ''))) };

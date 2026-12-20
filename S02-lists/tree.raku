@@ -4,8 +4,8 @@ use Test::Laws;
 
 # Lists of lists of small integers, and lists nested up to three deep.
 my @flat   = int-lists(:n(60));
-my @rows   = (^100).map({ (^(1 + rnd(4))).map({ (^(1 + rnd(4))).map({ rnd(10) }).List }).List.item }).list;
-sub nested(Int $d) { (^(1 + rnd(3))).map({ $d > 0 && rnd(2) ?? nested($d - 1) !! rnd(10) }).List }
+my @rows   = (^100).map({ (^(1 + rnd(4))).map({ (^(1 + rnd(4))).map({ rnd(10) }).eager.List }).eager.List.item }).list;
+sub nested(Int $d) { (^(1 + rnd(3))).map({ $d > 0 && rnd(2) ?? nested($d - 1) !! rnd(10) }).eager.List }
 my @deep   = (^100).map({ nested(3).item }).list;
 my @scalars = flat ints(:n(30)), strings(:n(30)), 1.5, 2e0, True, 'x' => 1;
 
@@ -25,5 +25,10 @@ law '.tree with a third closure for the third level', pairs-of(@rows, @rows, :n(
     same-str($l.tree(*.join('-'), *.join('+'), *.join('|')), $l.map({ .map(*.join('|')).join('+') }).join('-')) };
 law '.tree([&first]) calls first with the list and gives its result', @flat, -> $l { my @a = $l.list; my $seen;
     @a.tree([{ $seen := $^arg; 42 }]) == 42 && $seen === @a };
+sub nest($k, $d) { $k == $d ?? ($k, $k + 1) !! ($k, nest($k + 1, $d)) }
+# (1, (2, (3, ...))), $d levels deep: at each level two elements, the number of the level and the rest.
+law '.tree(n) is a list of its own length on each of n levels, and all that is below is still there', pairs-of((2 .. 7).list, (1 .. 6).list, :n(60)), -> $d, $n { my $x = nest(1, $d).tree($n); my $ok = True;
+    for 1 .. ($n min $d) -> $k { $ok &&= $x.elems == 2 && $x[0] == $k; $x = $x[1] }; $ok && ($n >= $d ?? $x == $d + 1 !! $x.flat.elems == $d - $n + 1) };
+law '.tree([&first, *@rest]) on something that is not a list is the thing itself', @scalars, -> $x { my $called = 0; $x.tree([{ $called++ }]) === $x && $x.tree([{ $called++ }, 1, 2, 3]) === $x && $x.tree([*.Str, *.Str]) === $x && $called == 0 };
 
 done-laws;

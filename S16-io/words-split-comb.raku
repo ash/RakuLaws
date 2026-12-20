@@ -21,7 +21,7 @@ law 'words leaves the handle open, and with :close shuts it once they are read',
     ('open' => $open, 'closed' => $shut, 'same' => alike(@a.List, @b.List)) };
 
 # split and comb
-my @texts = (|strings(:n(80)), |(^80).map({ (^rnd(14)).map({ one-of(<a a b x x : :>) }).join }));
+my @texts = (|strings(:n(80)), |(^80).map({ (^rnd(14)).map({ one-of(<a a b x x : :>) }).join }).eager);
 my @seps = 'a', 'x', 'aa', '::', ':', 'ab', 'zz', 'é';
 sub every-way($method, $want, |c) { my $fh = $file.open; my @for; @for.push($_) for $fh."$method"(|c, :close);
     ('handle' => alike($file.open."$method"(|c, :close).List, $want.List), 'for' => alike(@for.List, $want.List), 'closed' => !$fh.opened, 'elems' => equal($file.open."$method"(|c, :close).elems, +$want), 'path' => alike($file."$method"(|c).List, $want.List)) }

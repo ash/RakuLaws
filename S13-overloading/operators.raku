@@ -63,4 +63,9 @@ law 'AT-KEY is called once for each key of a slice, in order', lists-of(@words, 
 law 'AT-POS and elems give a class its [ ]', (1 .. 12).list, -> $n { my class Squares does Positional { has $.n; method AT-POS($i) { $i ** 2 }; method elems { $!n }; method EXISTS-POS($i) { 0 <= $i < $!n } }; my $s = Squares.new(:$n);
     ('[i]' => equal($s[$n - 1], ($n - 1) ** 2), 'from the end' => equal($s[*-1], ($n - 1) ** 2), 'slice' => alike($s[0, 1, 2].List, (0, 1, 4)), ':exists' => ($s[$n]:exists) === False && ($s[$n - 1]:exists) === True) };
 
+# An object as the code of an operator.
+class Signer does Callable { has Str $.mark; has $.calls is rw = 0; method CALL-ME($msg) { $!calls++; "$msg $!mark" } }
+my constant &prefix:<signed> = Signer.new(mark => '-- me');
+law 'a Callable object can be the code of an operator', @words, -> $w { my $was = &prefix:<signed>.calls; my $once = signed $w; same-str($once, "$w -- me") && same-str((signed (signed $w)), "$w -- me -- me") && &prefix:<signed>.calls == $was + 3 };
+
 done-laws;

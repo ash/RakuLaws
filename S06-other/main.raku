@@ -16,7 +16,7 @@ sub ran($code, @args) {
 my @words = <a b 42 2.5 hello>;
 my @argument-lists = (^10).map({
     my @o = (^rnd(4)).map({ one-of(('--x', '--/y', '--z=v1', '--n=7', '-k', '--w=', '--z=v2')) });
-    [|@o, |(rnd(4) ?? Empty !! '--'), |(^rnd(4)).map({ one-of(@words) })].item }).eager.List;
+    [|@o, |(rnd(4) ?? Empty !! '--'), |(^rnd(4)).map({ one-of(@words) }).eager].item }).eager.List;
 sub model(@args) {
     my (@pos, %named);
     my $ended = False;

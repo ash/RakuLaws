@@ -22,11 +22,12 @@ sub plain($e) { EVAL $e.join(' ') }
 my @spaces = 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x20, 0x85, 0xA0, 0x1680, 0x2000, 0x2001, 0x2002, 0x2003, 0x2004, 0x2005, 0x2006, 0x2007, 0x2008, 0x2009, 0x200A,
              0x2028, 0x2029, 0x202F, 0x205F, 0x3000;
 my @horizontal = @spaces.grep({ $_ != any(0x0A, 0x0B, 0x0C, 0x0D, 0x85, 0x2028, 0x2029) }).list;
+my @expr-gaps  = @exprs.map(-> $e { ($e, $e.map({ (^(1 + rnd(4))).map({ chr one-of(@spaces) }).join }).eager.List) }).List;      # some white space for after each token
 my @expr-space = pairs-of(@exprs, @spaces, :n(250));
 
 # ---- white space between tokens ----
 law 'any Unicode white space separates tokens as a space does', @expr-space, -> $e, $sp { equal(EVAL($e.join(chr $sp)), plain($e)) };
-law 'any amount and mixture of white space is one separator',   @exprs, -> $e { equal(EVAL($e.map({ $_ ~ (^(1 + rnd(4))).map({ chr one-of(@spaces) }).join }).join), plain($e)) };
+law 'any amount and mixture of white space is one separator',   @expr-gaps, -> $e, $gaps { equal(EVAL($e.kv.map(-> $i, $t { $t ~ $gaps[$i] }).join), plain($e)) };
 law 'white space before and after the program',                 @expr-space, -> $e, $sp { equal(EVAL(chr($sp) x 2 ~ $e.join(' ') ~ chr($sp) x 2), plain($e)) };
 law 'a declaration, a call and a block separated by any white space', @spaces, -> $sp { my $s = chr $sp;
     str-is(EVAL("my{$s}\@x{$s}={$s}<a b c>;{$s}sub{$s}y{$s}(\@z){$s}\{{$s}\@z[1]{$s}\};{$s}y(\@x)"), 'b') };

@@ -142,4 +142,9 @@ law 'an unknown will is an error, and its block does not run', <foo bar sometime
     my $r = try EVAL "my \$a will $what \{ \$ran = True \}; 'lived'";
     !$r.defined && !$ran };
 
+law 'will begin fires as a BEGIN and will check as a CHECK, in their order among them', (^20).map({ (^(1 + rnd(6))).map({ rnd(4) }).eager.List.item }).list, -> $l { my @order = $l.list; our $law-trace = '';
+    my @code = ('BEGIN $OUR::law-trace ~= "%d,";', 'CHECK $OUR::law-trace ~= "%d,";', 'my $v%d will begin { $OUR::law-trace ~= "%d," };', 'my $v%d will check { $OUR::law-trace ~= "%d," };');
+    EVAL @order.kv.map(-> $i, $k { @code[$k].subst('%d', $i, :g) }).join(' ') ~ ' 1';
+    same-str($law-trace, (|@order.keys.grep({ @order[$_] %% 2 }), |@order.keys.grep({ @order[$_] % 2 }).reverse).map({ "$_," }).join) };
+
 done-laws;

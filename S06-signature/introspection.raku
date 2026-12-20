@@ -25,8 +25,8 @@ law 'prefix and suffix of a parameter', (('$a', '', ''), ('$a?', '', '?'), (':$a
 my @alone  = '$a', 'Int $b', '@c', 'Str %d', '&e', 'Int:D $f', '$', '\g', 'Int() $k', '$m is rw', '$n is copy', '@p is raw';
 my @then   = '$q?', '$r = 2', 'Int $s?';
 my @names  = ':$t', ':$u!', ':x(:$v)', 'Int :$w = 3', ':y($z)';
-my @texts  = (^70).map({ (|(^rnd(4)).map({ one-of(@alone) }).unique, |(rnd(2) ?? one-of(@then) !! Empty), |(rnd(3) ?? Empty !! one-of(('*@aa', '**@aa', '+@aa'))),
-    |(^rnd(3)).map({ one-of(@names) }).unique, |(rnd(3) ?? Empty !! '*%bb')).join(', ') }).eager.List;
+my @texts  = (^70).map({ (|(^rnd(4)).map({ one-of(@alone) }).unique.eager, |(rnd(2) ?? one-of(@then) !! Empty), |(rnd(3) ?? Empty !! one-of(('*@aa', '**@aa', '+@aa'))),
+    |(^rnd(3)).map({ one-of(@names) }).unique.eager, |(rnd(3) ?? Empty !! '*%bb')).join(', ') }).eager.List;
 law 'a signature written by .raku and read back is the same signature', @texts, -> $text {
     my $s = EVAL ":($text)";
     my $back = EVAL $s.raku.subst('= { ... }', { '= ' ~ ($/.prematch.ends-with('$w ') ?? 3 !! 2) }, :g);

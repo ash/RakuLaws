@@ -37,4 +37,11 @@ law 'a list of an even number of elements is a Map of them two by two, of an odd
     $l %% 2 ?? alike($l.Map, Map.new($l.rotor(2).map({ ~.[0] => .[1] }))) !! ($e ~~ X::Hash::Store::OddNumber) };
 law 'nl-out is a line end for any value',          @one, -> $x { same-str($x.nl-out, "\n") };
 
+# Mixed and Setty ones.
+my @mixed = <a b c>, 4e0, '5', 6.0, -1, 'zoo', 2.5;
+law 'in a list of mixed values each is compared as it is, by cmp', (@mixed[^4], |(^40).map({ (^(1 + rnd(6))).map({ one-of(@mixed) }).eager.List })).List, -> $l { my $min = $l[0]; my $max = $l[0]; for $l.list { $min = $_ if ($_ cmp $min) == Less; $max = $_ if ($_ cmp $max) == More };
+    ('min' => alike($l.minpairs.List, (^$l).grep({ ($l[$_] cmp $min) == Same }).map({ $_ => $l[$_] }).List), 'max' => alike($l.maxpairs.List, (^$l).grep({ ($l[$_] cmp $max) == Same }).map({ $_ => $l[$_] }).List)) };
+class Odd does Setty { multi method pairs { 42 } }
+law 'all the pairs of a Setty are its least and its greatest', (set(1, 2), set(), set('a'), SetHash.new(3, 4, 5), Odd.new), -> $s { my &in = { $_ ~~ Int ?? $_ !! .sort(*.key.Str).List }; ('min' => alike(in($s.minpairs), in($s.pairs)), 'max' => alike(in($s.maxpairs), in($s.pairs))) };
+
 done-laws;

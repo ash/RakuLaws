@@ -1,0 +1,68 @@
+# Laws behind roast/S06-advanced/dispatching.t, wrap.t, callframe.t, lexical-subs.t, return.t, return_function.t
+# and return-prioritization.t. Not covered: caller.t (Raku has no caller), return_function.t from line 6 (binding to a list of variables), wrap.t lines 157 and 161 (temp on a wrap).
+use lib $*PROGRAM.parent(2).add('lib').Str;
+use Test::Laws;
+use MONKEY-SEE-NO-EVAL;
+
+my @ints  = small-ints(:max(9));
+my @words = words-domain(:n(20));
+my @mixed = (|@ints, 'a', '', 2.5, 1e0, 2i, True, False, Int, Str, (1, 2), [1, 2], { a => 1 }, 1 .. 5, :pair(1), /x/, Order::Less).map(*.item).eager.List;
+
+# ---- chains of methods, multi methods and wrappers ----
+
+my @order;
+my class C1 { method foo(|) { @order.push: 'C1' } }
+my class C2 is C1 { proto method foo(|) {*}; multi method foo(Str $s) { @order.push: 'C2(Str)'; nextsame }; multi method foo(Int $s) { @order.push: 'C2(Int)'; nextsame }; multi method foo(Num $s) { @order.push: 'C2(Num)'; nextsame } }
+my class C3 is C2 { method foo(|) { @order.push: 'C3'; nextsame } }
+my class C4 is C3 { proto method foo(|) {*}; multi method foo(Int:D $v) { @order.push: 'C4(Int:D)'; nextwith ~$v }; multi method foo(Any $v) { @order.push: 'C4(Any)'; callsame } }
+sub order-of(&call) { @order = (); call(); @order.List }
+my @chains = (C2, 'a', <C2(Str) C1>), (C2, 5, <C2(Int) C1>), (C3, 'bar', <C3 C2(Str) C1>), (C3, 42, <C3 C2(Int) C1>), (C3, 1e0, <C3 C2(Num) C1>), (C4, 'baz', <C4(Any) C3 C2(Str) C1>), (C4, 13, <C4(Int:D) C4(Any) C3 C2(Str) C1>), (C4, pi, <C4(Any) C3 C2(Num) C1>);
+law 'nextsame and nextwith go through the candidates of a class, then up to its parents', @chains, -> $class, $x, $want { alike(order-of({ $class.foo($x) }), $want.List) && alike(order-of({ $class.new.foo($x) }), $want.List) };
+my class D1 { multi method foo { @order.push: 'D1::foo'; $.bar }; proto method bar(|) {*}; multi method bar { @order.push: 'D1::bar'; nextsame } }
+my class D2 is D1 { proto method bar(|) {*}; multi method bar { @order.push: 'D2::bar'; nextsame }; method foo { @order.push: 'D2::foo'; nextsame } }
+my class E1 { multi method m(Int $x) { @order.push: 'E1(Int)' }; multi method m(Str $x) { @order.push: 'E1(Str)' } }
+my class E2 is E1 { multi method m(Str:D $s) { @order.push: 'E2(Str:D)'; callsame }; multi method m(Int $i) { @order.push: 'E2(Int)'; callsame } }
+law 'a method called from the middle of a chain begins a chain of its own', [1], -> $ { alike(order-of({ D2.new.bar }), <D2::bar D1::bar>.List) && alike(order-of({ D2.new.foo }), <D2::foo D1::foo D2::bar D1::bar>.List) && alike(order-of({ E2.new.m(1) }), <E2(Int) E1(Int)>.List) && alike(order-of({ E2.new.m('a') }), <E2(Str:D) E1(Str)>.List) };
+# Two classes, the wrapper and the candidates saying what they were called with; step is what callwith in the Int candidate adds.
+my $step = 0;
+my class S1 { method m($x) { "S1: $x" } }
+my class S2 is S1 { multi method m(Any $x) { "S2/Any: $x " ~ callsame() }; multi method m(Int $x) { "S2/Int: $x " ~ callwith($x + $step) } }
+S2.^lookup('m').candidates[1].wrap: -> \s, $x { "Wrapper: $x " ~ callwith(s, $x + 1) };
+law 'an argument that callwith changed, in a wrapper or in a candidate, is what the rest of the chain sees', ((1 .. 5).list X (0, 1, 3)).map(*.List.item).List, -> $t { (my $x, $step) = $t.list; my $want = "Wrapper: $x S2/Int: {$x + 1} S2/Any: {$x + 1 + $step} S1: {$x + 1 + $step}"; same-str(S2.m($x), $want) && same-str(S2.m($x), $want) };
+law 'a wrapped candidate keeps its place in the chain, and the chain is whole again without the wrapper', <Int Any>, -> $which { my class P { method foo(|) { @order.push: 'P' } }; my class Q is P { proto method foo(|) {*}; multi method foo(Int $x) { @order.push: 'Q(Int)'; nextsame }; multi method foo(Any $x) { @order.push: 'Q(Any)'; nextsame } }; my class R is Q { method foo(|) { @order.push: 'R'; nextsame } }; my $plain = order-of({ R.new.foo(42) }); my $handle = Q.^lookup('foo').candidates[$which eq 'Int' ?? 0 !! 1].wrap(-> | { @order.push: 'wrapper'; callsame }); my $wrapped = order-of({ R.new.foo(42) }); $handle.restore; my $after = order-of({ R.new.foo(42) });
+    my @want = <R Q(Int) Q(Any) P>; ('before' => alike($plain, @want.List), 'wrapped' => alike($wrapped, ($which eq 'Int' ?? <R wrapper Q(Int) Q(Any) P> !! <R Q(Int) wrapper Q(Any) P>).List), 'after' => alike($after, @want.List)) };
+law 'a wrapped proto: the wrapper comes before the candidates, is-wrapped says so, and unwrap takes it off', [1], -> $ { my class P { method foo(|) { @order.push: 'P' } }; my class Q is P { proto method foo(|) {*}; multi method foo(Str $x) { @order.push: 'Q(Str)'; nextsame } }; my \proto-of = Q.^find_method('foo', :local, :no_fallback); my $before = ?proto-of.is-wrapped; my $handle = proto-of.wrap(my method w(|) { @order.push: 'wrapper'; nextsame }); my $on = ?proto-of.is-wrapped; my $wrapped = order-of({ Q.new.foo('') }); proto-of.unwrap($handle); my $off = ?proto-of.is-wrapped; my $after = order-of({ Q.new.foo('') });
+    ('is-wrapped' => alike(($before, $on, $off), (False, True, False)), 'wrapped' => alike($wrapped, <wrapper Q(Str) P>.List), 'unwrapped' => alike($after, <Q(Str) P>.List)) };
+law 'a multi is a wrapper with all its candidates, which may be wrapped themselves', [1], -> $ { my class P { method foo(|) { @order.push: 'P' } }; my class Q is P { proto method foo(|) {*}; multi method foo(Num $x) { @order.push: 'Q(Num)'; nextsame } }; my \cand = Q.^find_method('foo', :local, :no_fallback).candidates[0]; my $first = cand.wrap(-> *@ { @order.push: 'first'; callsame }); my proto over(|) {*}; my multi over(\SELF, Num $) { @order.push: 'over(Num)'; nextsame }; my multi over(\SELF, Any $) { @order.push: 'over(Any)'; nextsame }; my $second = cand.wrap(&over); my @got; @got.push: order-of({ Q.new.foo(pi) }).join(' '); cand.unwrap($first); @got.push: order-of({ Q.new.foo(pi) }).join(' '); &over.candidates[1].wrap(sub (|) { @order.push: 'inner'; nextsame }); @got.push: order-of({ Q.new.foo(pi) }).join(' '); cand.unwrap($second); @got.push: order-of({ Q.new.foo(pi) }).join(' ');
+    alike(@got, ['over(Num) over(Any) first Q(Num) P', 'over(Num) over(Any) Q(Num) P', 'over(Num) inner over(Any) Q(Num) P', 'Q(Num) P']) };
+law 'a wrapper that goes on by nextcallee leaves the chain as it was', [1], -> $ { my class P { method foo(|) { @order.push: 'P' } }; my class Q is P { method foo(|args) { @order.push: 'Q'; my &callee = nextcallee; self.&callee(|args) } }; my class R is Q { method foo(|args) { @order.push: 'R'; nextsame } }; Q.^find_method('foo', :no_fallback, :local).wrap(sub (|args) { @order.push: 'wrapper'; my &callee = nextcallee; &callee(|args) }); alike(order-of({ R.new.foo }), <R wrapper Q P>.List) };
+
+# ---- wrap ----
+
+law 'wrap gives a true handle, for which unwrap works; a sub that was never wrapped cannot be unwrapped', @ints, -> $x { my sub f { $x }; my sub never { $x }; my $h = &f.wrap({ callsame() + 1 }); my $on = f(); &f.unwrap($h); ('true' => ?$h && $h.defined, 'wrapped' => equal($on, $x + 1), 'unwrapped' => equal(f(), $x), 'never wrapped' => throws-a({ &never.unwrap() }), 'nor with a handle of another' => throws-a({ &never.unwrap($h) })) };
+law 'a wrapper does its work at the call, not when it is put on', @words, -> $w { my $seen; my sub greet($p) { "greet $p" }; my sub meet($p) { "meet $p" }; for &greet, &meet -> $wrap { my $name = $wrap.name; $wrap.wrap({ $seen = $name; callsame }) }; my $before = $seen.defined; my $g = greet($w); my $one = $seen; $seen = Nil; my $again = $seen.defined; my $m = meet($w); ('before' => $before === False && $again === False, 'calls' => same-str("$g $m", "greet $w meet $w"), 'seen' => same-str("$one $seen", 'greet meet')) };
+my class Wrapped { has $.a is rw = 16; has $.b is rw = 16; has $.c is rw = 16; has $.d is rw = 16; has $.plain = 16 }
+Wrapped.^find_method('a').wrap(sub ($obj, |args) is rw { my \c := callsame; c }); Wrapped.^find_method('b').wrap(sub ($obj, |args) is rw { return-rw callsame }); Wrapped.^find_method('c').wrap(sub ($obj, |args) is rw { callsame }); Wrapped.^find_method('d').wrap(sub ($obj, |args) is rw { nextsame }); Wrapped.^find_method('plain').wrap(sub ($obj, |args) { callsame });
+law 'a wrapped accessor reads the default, what new was given and what was assigned, however the wrapper hands it on', @ints, -> $x { my $default = Wrapped.new; my $given = Wrapped.new(a => $x, b => $x, c => $x, d => $x, plain => $x); my @before = $given.a, $given.b, $given.c, $given.d, $given.plain; $given.a = $x + 1; $given.b = $x + 2; $given.c = $x + 3; $given.d = $x + 4; ('default' => alike(($default.a, $default.b, $default.c, $default.d, $default.plain), (16, 16, 16, 16, 16)), 'given' => alike(@before, [$x xx 5]), 'assigned' => alike(($given.a, $given.b, $given.c, $given.d), ($x + 1, $x + 2, $x + 3, $x + 4))) };
+
+# ---- frames ----
+
+law 'the frames end: asking for one after another comes to the last, one further for each call', (0 .. 6).list, -> $n { my sub frames { my $n = 0; for ^Inf { my $c = callframe($_); last without $c; last unless $c; $n++ }; $n }; my sub deeper($k) { $k ?? deeper($k - 1) !! frames() }; my ($one, $more) = deeper(0), deeper($n); $one > 0 && $more >= $one + $n };
+law 'callframe(1).my is the caller each time, also when a multi asks many times', ((1, 40, 300) X ('callframe(1)', 'CallFrame.new(1)')).map(*.List.item).List, -> $t { my ($n, $frame) = $t.list; my ($seen, $missing) = EVAL "my \$seen; my \$missing = 0; multi sub a() \{ {$frame}.my.EXISTS-KEY('\$seen') ?? ++\$seen !! ++\$missing \}; {'a;' x $n} (\$seen, \$missing)"; equal($seen, $n) && equal($missing, 0) };
+
+# ---- scopes ----
+
+law 'a lexical sub is seen by the other lexical subs of its block, and by nobody outside', @ints, -> $x { my sub f { my sub g { $x }; my sub h { g() }; my sub k { h() + g() }; (h(), k()) }; alike(f(), ($x, 2 * $x)) && throws-a({ EVAL 'sub f1 { my sub g1 { 1 }; g1() }; f1(); g1()' }, X::Undeclared::Symbols) };
+law 'a sub of a package is reached by its full name only when it is our', [1], -> $ { my $program = 'package Scope { sub plain { 1 }; my sub lexical { 2 }; our sub ours { 3 } }; '; ('our' => equal(EVAL($program ~ 'Scope::ours()'), 3), 'plain' => throws-a({ EVAL $program ~ 'Scope::plain()' }), 'my' => throws-a({ EVAL $program ~ 'Scope::lexical()' })) };
+law 'the topic of a block in a sub that calls itself belongs to its own call', (0 .. 6).list, -> $n { my ($given, $block, $for) = '', '', ''; my sub a($k) { a($k - 1) if $k; given $k { $given ~= "$k$_ " } }; my sub b($k) { b($k - 1) if $k; { $_ = $k; $block ~= "$k$_ " } }; my sub c($k) { for $k -> $v { c($k - 1) if $k; $for ~= "$k$v " } }; a($n); b($n); c($n); my $want = (0 .. $n).map({ "$_$_ " }).join; same-str($given, $want) && same-str($block, $want) && same-str($for, $want) };
+
+# ---- what a sub gives back ----
+
+law 'a sub gives back any value as it is: returned or last, from a variable or written there', (^@mixed).list, -> $i { my $v = @mixed[$i]; my sub a { my $x = $v; return $x }; my sub b { my $x = $v; $x }; my sub c { return @mixed[$i] }; my sub d { @mixed[$i] }; my sub e { return $v if True; 'no' }; so(a() === $v && b() === $v && c() === $v && d() === $v && e() === $v) || Mismatch.new(got => (a(), b(), c(), d(), e()).raku, want => $v.raku) };
+law 'a returned hash has its keys and values, as a hash, in a scalar and subscripted on the spot', int-lists(:n(40)), -> $l { my %want = $l.map({ "k$_" => $_ }); my sub h { my %h = $l.map({ "k$_" => $_ }); return %h }; my sub item { my %h = $l.map({ "k$_" => $_ }); my $h = { %h }; return $h }; my sub last-one { my %h = $l.map({ "k$_" => $_ }); %h }; my %a = h(); my $b = item(); my %c = last-one(); my $key = "k{$l.head // 'none'}"; ('hash' => %a ~~ Hash && alike(%a, %want), 'in a scalar' => $b ~~ Hash && alike(%($b), %want), 'last' => alike(%c, %want), 'keys' => equal(+h().keys, %want.elems) && equal(+item().keys, %want.elems), 'subscript' => h(){$key} eqv %want{$key} && item(){$key} eqv %want{$key}) };
+law 'Empty, an empty Slip and an empty list are false and 0; Nil assigned to a variable leaves it undefined', @ints, -> $x { my sub empty { return Empty }; my sub slipped { return slip }; my sub list { return () }; my sub bare { return }; my $s = $x; $s = bare(); my Int $typed = $x; $typed = bare(); ('false' => !empty() && !slipped() && !list() && !bare(), 'zero' => equal(+empty(), 0) && equal(+slipped(), 0) && equal(+list(), 0), 'scalar' => $s === Any && !$s.defined, 'typed' => $typed === Int) };
+law 'a method of a class may be declared with a return type in front, which refuses other values', (('has Int method foo() { return "hi" }', False), ('has Int method foo() { "hi" }', False), ('has Int method foo() { return 5 }', True), ('has Str method foo() { "hi" }', True)), -> $method, $fits { my $e = exception-of({ EVAL 'my class A { ' ~ $method ~ ' }; A.foo' }); $fits ?? !$e.defined !! $e ~~ X::TypeCheck::Return };
+law 'Pairs that a sub returns in a list stay Pairs, in a list and in variables', pairs-of(@ints, @ints), -> $a, $b { my sub two { return( (:x($a)), (:y($b)) ) }; my ($p, $q) = two(); my @l = two(); alike(($p, $q), (:x($a), :y($b))) && so(@l.map(* ~~ Pair).all) && equal(@l.elems, 2) };
+law 'a return in the LEAVE of an inner call does not stop the return of the outer one, unless it is of the same sub', pairs-of(@ints, @ints), -> $x, $y { my $kept; my sub plain { return $y }; my sub runs(&code) { code(); LEAVE { $kept = plain() } }; my sub outer { runs({ return $x }); return 'after' }; my sub late(&code) { return 0; LEAVE { code() } }; my sub caller { late({ return $x }); return 'after' }; ('passing through' => $x === outer(), 'the LEAVE ran' => $kept === $y, 'the block of the caller' => $x === caller()) };
+
+done-laws;

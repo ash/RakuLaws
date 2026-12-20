@@ -31,4 +31,8 @@ law 'a write on the type makes a new buffer',  pairs-of(@f, @offs), -> $x, $o { 
 law 'reading past the end or before the start fails', (1 .. 8).list, -> $k { my $buf = buf8.new(0 xx 8); fails({ $buf.read-num64($k) }) && fails({ $buf.read-num32(4 + $k) }) && fails({ $buf.read-num64(-$k) }) && fails({ buf8.new(0 xx 8).write-num64(-$k, 1e0) })
     && fails({ blob8.new(0 xx 8).write-num64(0, 1e0) }) };
 
+my @orders = ((), (NativeEndian,), (LittleEndian,), (BigEndian,));
+law 'the type object has nothing to read, and no write starts before the beginning', triples-of(<num32 num64>, @orders, (-1, -4, -8)), -> $m, $e, $o { my ($r, $w) = "read-$m", "write-$m"; my $empty = buf8.new; my $full = buf8.new(255);
+    ('read' => fails({ buf8."$r"(0, |$e) }) && fails({ blob8."$r"(0, |$e) }), 'type' => fails({ buf8."$w"($o, 42e0, |$e) }), 'empty' => fails({ $empty."$w"($o, 42e0, |$e) }), 'one byte' => fails({ $full."$w"($o, 42e0, |$e) }), 'unchanged' => alike(($empty.list.List, $full.list.List), ((), (255,)))) };
+
 done-laws;

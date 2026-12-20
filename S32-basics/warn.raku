@@ -44,4 +44,14 @@ law 'Any used as a number warns and is 0', small-ints, -> $n {
     my ($seen, $) = warnings({ @r = (Any) + $n, $n * (Any) });
     @r eqv [$n, 0] && $seen.elems == 2 && so $seen.map(*.contains('numeric context')).all };
 
+# ---- warnings nobody catches, as a program of its own sees them ----
+
+# Programs of some lines; the line that warns, and the text that should be on standard error.
+my @programs = (('warn("OH NOEZ")', 'OH NOEZ'), ('warn "a", "b", 42', 'ab42'), ('try { warn("OH NOEZ") }', 'OH NOEZ'), ('warn', 'Warning'), ('warn "x" x 5', 'xxxxx')).map(-> ($code, $text) { my $n = rnd(4); my $m = rnd(3); (('say "before";' xx $n).join("\n") ~ ("\n" if $n) ~ $code ~ ";\n" ~ ('say "alive";' xx 1 + $m).join("\n"), $text, $n + 1, $n, 1 + $m) }).List;
+law 'a warning nobody catches is written to standard error with its line, and the program goes on', @programs, -> $program, $text, $line, $before, $after { my $p = run $*EXECUTABLE, '-e', $program, :out, :err; my $out = $p.out.slurp(:close); my $err = $p.err.slurp(:close);
+    ('output' => same-str($out, "before\n" x $before ~ "alive\n" x $after), 'text' => $err.lc.contains($text.lc), 'line' => so $err ~~ / <!after \d> $line <!before \d> /, 'exit' => $p.exitcode == 0) };
+law 'warn with no arguments warns once and goes on', (1 .. 4).list, -> $n { my ($seen, $finished) = warnings({ warn for ^$n }); $seen.elems == $n && $finished };
+law 'warn of a Junction names each of its values', lists-of(<foo-1 foo-2 foo-3 bar x>, :max(5)).grep(*.elems).list, -> @l { my $ok = True; for @l.any, @l.all, (@l.any, 'last').all -> $j { my Mu $v := $j; my ($seen, $finished) = warnings({ warn $v }); $ok = False unless $finished && !@l.grep({ !$seen.join(' ').contains($_) }) }; $ok };
+law 'a type object matched against a list is no warning', (List, Array, Int, Any, Str, Hash).map({ [$_] }).List, -> $box { my \T := $box[0]; my ($seen, $finished) = warnings({ T ~~ List.new; T ~~ (1, 2); T ~~ [] }); ('silent' => alike($seen, ()), 'went on' => $finished, 'no match' => !(T ~~ List.new)) };
+
 done-laws;

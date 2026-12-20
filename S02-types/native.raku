@@ -81,7 +81,7 @@ law 'multi dispatch tells native from boxed',   (-50 .. 50).list, -> $k { my mul
 law 'native arguments are boxed and unboxed at a call', @fit64, -> $v { my sub boxed(Int $x) { $x * 2 }; my sub unboxed(int $x) { $x + 0 }; my int $i = $v; my Int $I = $v;
     equal(boxed($i), 2 * $v) && equal(unboxed($I), $v) };
 law 'a native array holds what a list holds',   int-lists(:n(80)), -> $l { my int @a = $l.list; my num @n = $l.map(*.Num); my str @s = $l.map(~*);
-    ('elems' => equal(@a.elems, $l.elems), 'values' => alike(@a.List, $l.List), 'sum' => equal(@a.sum, $l.sum), 'push/pop' => (@a.push(7); @a.pop == 7 && @a.elems == $l.elems),
+    ('elems' => equal(@a.elems, $l.elems), 'values' => alike(@a.List, $l.List), 'sum' => equal(@a.sum, $l.sum), 'push/pop' => do { @a.push(7); @a.pop == 7 && @a.elems == $l.elems },
      'reverse' => alike(@a.reverse.List, $l.reverse.List), 'sort' => alike(@a.sort.List, $l.sort.List), 'num' => alike(@n.List, $l.map(*.Num).List), 'str' => alike(@s.join(','), $l.join(',')),
      'type' => @a ~~ array[int] && @a.of === int, 'refuses' => !(try { @a.push('x'); 1 }), 'holes are 0' => do { my int @h; @h[3] = 1; @h[1] == 0 && @h.elems == 4 }) };
 law 'a native array has no undefined elements: growing fills with zero', (1 .. 20).list, -> $n { my int @a; @a[$n] = 5; my num @b; @b[$n] = 1e0;

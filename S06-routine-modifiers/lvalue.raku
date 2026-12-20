@@ -71,4 +71,9 @@ law 'a my sub is seen in its block, an our sub through our &name elsewhere', <fi
 law 'anon sub has a name and declares nothing', <foo bar-baz>, -> $name {
     ('name' => same-str(EVAL("(anon sub $name \{ 1 \}).name"), $name), 'twice' => equal(EVAL("sub $name \{ 1 \}; anon sub $name \{ 2 \}; $name\()"), 1), 'undeclared' => throws-a({ EVAL "anon sub $name \{ 1 \}; $name\()" }, X::Undeclared::Symbols)) };
 
+law 'a sub with the return type List gives any list, the empty one too', int-lists(:n(40)), -> @l {
+    my List sub f($l) { return $l.List }
+    my List sub none { return () }
+    ('list' => alike(f(@l), @l.List), 'empty' => alike(none(), ()) && alike((none(), 'a'), ((), 'a')), 'another type' => throws-a({ my List sub g { return 5 }; g() })) };
+
 done-laws;

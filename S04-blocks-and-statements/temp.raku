@@ -94,4 +94,10 @@ law 'temp on an attribute through its accessor restores it', @two, -> $a, $b {
     { temp $box.v = $b; $inside = $box.v }
     ('inside' => $inside === $b, 'after' => $box.v === $a) };
 
+law 'temp on a hash with object keys restores it', @lists, -> @l { my %h{Pair}; %h{(a => +$_)} = 2 for @l; my %was{Pair}; %was{(a => +$_)} = 2 for @l; my $inside; { temp %h; %h{(a => 1)} = 42; %h{(b => 7)} = 1; $inside = %h{(a => 1)} }
+    equal($inside, 42) && alike(%h, %was) };
+law 'temp on an element deep in a structure restores it, and leaves the rest alone', @two, -> $a, $b { my $s = ['x', { key => ['y', $a], other => 1 }]; my $inside; { temp $s[1]<key>[1] = $b; $inside = $s[1]<key>[1]; $s[1]<other>++ }
+    ('inside' => $inside === $b, 'after' => $s[1]<key>[1] === $a, 'the rest' => alike($s, ['x', { key => ['y', $a], other => 2 }])) };
+law 'several temps of one variable in one block go back to what it was before them all', pairs-of(@ints, @counts), -> $x, $n { my $v = $x; { temp $v = $x + 1; temp $v = $x + 2; temp $v = $x + $n }; $v === $x };
+
 done-laws;

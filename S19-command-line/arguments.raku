@@ -16,7 +16,7 @@ my $echo = 'print @*ARGS.map({ .NFC.list.join(q[ ]) }).join(q[,])';
 sub points(@a) { @a.map({ .NFC.list.join(' ') }).join(',') }
 
 my @texts = flat strings(:n(60)), '“Hello”', 'yağmur', '*', '$HOME', '`ls`', '\\', "'", '"', '--x=1', '-e', '--', '-', '!', '%d', '~';
-my @lists = (^4).map({ ('first', |(^12).map({ one-of(@texts) })).List.item }).List;
+my @lists = (^4).map({ ('first', |(^12).map({ one-of(@texts) })).eager.List.item }).List;
 law '@*ARGS has the arguments exactly as they were given', @lists, -> $l { same-str(ran('-e', $echo, |$l)[0], points($l)) };
 law 'what follows the program is for it, also when it looks like an option', ('-e=foo', '-e', '--help', '-n', '-I', '--'), -> $a { my $r = ran('-e', $echo, $a, 'x'); same-str($r[0], points(($a, 'x'))) && equal($r[2], 0) };
 

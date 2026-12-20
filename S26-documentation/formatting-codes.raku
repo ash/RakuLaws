@@ -19,7 +19,7 @@ law 'the text around a code stays, with its spaces', triples-of(@words, @nesting
     ('parts' => equal($p.elems, 3), 'before' => same-str(~$p[0], "$a "), 'after' => same-str(~$p[2], " $a, x"), 'code' => same-str(tree($p[1]), "{$c}($b)")) };
 
 # Codes in codes, to any depth: a list of strings and (code, list).
-sub inline($depth) { (^(1 + rnd(3))).map({ $depth && rnd(2) ?? (one-of(@nesting), inline($depth - 1)).List !! word() ~ ' ' }).List }
+sub inline($depth) { (^(1 + rnd(3))).map({ $depth && rnd(2) ?? (one-of(@nesting), inline($depth - 1)).List !! word() ~ ' ' }).eager.List }
 sub source($l, $open = '<', $close = '>') { $l.map({ $_ ~~ Str ?? $_ !! .[0] ~ $open ~ source(.[1], $open, $close) ~ $close }).join }
 sub model($l) { $l.map({ $_ ~~ Str ?? $_ !! "{.[0]}({model(.[1])})" }).join }
 sub plain($l) { $l.map({ $_ ~~ Str ?? $_ !! plain(.[1]) }).join }
@@ -55,7 +55,7 @@ law 'L<text|target> has the text as contents and the target as meta', pairs-of(@
 law 'the text of a link may hold codes',            pairs-of(@inline, ('a', 'http://raku.org'), :n(50)), -> $l, $u { my $p = parts("L\<{source($l)}|$u>")[0]; same-str($p.contents.map(&tree).join, model($l)) && same-str($p.meta.join, $u) };
 law 'L<target> alone has it as contents and no meta', ('http://raku.org', '#a', 'x'), -> $u { my $p = parts("L\<$u>")[0]; same-str($p.contents.join, $u) && equal($p.meta.elems, 0) };
 law 'D<term|synonym;synonym> has the synonyms as meta', pairs-of(@words, lists-of(@words, :n(40), :max(3)).grep(*.elems), :n(50)), -> $w, $l { my $p = parts("D\<$w|{$l.join(';')}>")[0]; same-str($p.contents.join, $w) && alike($p.meta.map(*.Str).List, $l.List) };
-law 'X<text|a,b;c> has a list of entries as meta, each a list of levels', pairs-of(@words, lists-of(lists-of((^20).map({ word }), :n(30), :max(3)).grep(*.elems).List, :n(30), :max(3)).grep(*.elems), :n(60)), -> $w, $l {
+law 'X<text|a,b;c> has a list of entries as meta, each a list of levels', pairs-of(@words, lists-of(lists-of((^20).map({ word }), :n(30), :max(3)).grep(*.elems).eager.List, :n(30), :max(3)).grep(*.elems), :n(60)), -> $w, $l {
     my $p = parts("X\<$w|{$l.map(*.join(',')).join(';')}>")[0]; same-str($p.contents.join, $w) && alike($p.meta.map({ .map(*.Str).List }).List, $l.map(*.List).List) };
 law 'X<|entry> has no contents',                    @words.head(20), -> $w { my $p = parts("X\<|$w>")[0]; same-str($p.contents.join, '') && same-str($p.meta.map(*.list.Slip).join, $w) };
 

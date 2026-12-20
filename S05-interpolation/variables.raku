@@ -56,4 +56,8 @@ my @code = '{ 1 }', '<{ 1 }>', '<?{ 1 }>', '<!{ 1 }>', '"{ 1 }"', '"$_"', '$(1)'
 law 'code in a text used as a pattern is refused', @code, -> $c { throws-a({ 'a' ~~ / <$c> / }, X::SecurityPolicy) };
 law 'a pattern in a text is not looked into again', @ab, -> $s { my $i = 'a+'; my $v = '"a+"'; alike(so("{$s}a+" ~~ / <$v> /), True) && alike(so($s ~~ / <$v> /), False) };
 
+law 'and so is what reads a dynamic variable, calls a routine, or takes an alias of code', ('"foo @*ARGS[] bar"', '"foo %*ENV{} bar"', '"foo &infix:<+>() "', '<foo=!{ 1 }>', '<foo=?{ 1 }>', '<foo={ 1 }>', '"$x:(1)"', '<::(1)>'), -> $c { throws-a({ 'a' ~~ / <$c> / }, X::SecurityPolicy) };
+law 'and a name looked up when the pattern runs', ('<IO::(1)>', '<::IO::(1)>', '<::(1)::File>', '<::("alpha")>', '<::IO::("File")>'), -> $c { throws-a({ 'a' ~~ / <$c> / }) };
+law 'a hash in a pattern is refused', ('my %var; /%var/', 'my %var; m/%var/', 'my %h = a => 1; rx/ %h /', 'my $x = { a => 1 }; "a" ~~ m/$x/', 'my $x := { a => 1 }; "a" ~~ m/$x/', 'my %h = a => 1; my $x = %h; "a" ~~ m/ b $x | a $x /'), -> $code { use MONKEY-SEE-NO-EVAL; throws-a({ EVAL $code }, X::Syntax::Reserved) };
+
 done-laws;

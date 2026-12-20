@@ -29,7 +29,7 @@ law ':key(a, b) and :key[a, b] are lists of those values', @lists, -> $l { my $w
     ('()' => alike(config(":key($s)")<key>.List, $want), '[]' => alike(config(":key[$s]")<key>.List, $want)) };
 
 # Several options, on one line or more.
-my @options = (^60).map({ my @k = @keys; (^(1 + rnd(5))).map({ (@k.splice(rnd(+@k), 1)[0], one-of(@values)).List }).List.item }).List;
+my @options = (^60).map({ my @k = @keys; (^(1 + rnd(5))).map({ (@k.splice(rnd(+@k), 1)[0], one-of(@values)).List }).eager.List.item }).List;
 sub written($o) { $o.map({ ":{.[0]}({.[1][1]})" }) }
 sub holds($c, $o) { my @wrong = $o.grep({ !($c{.[0]} eqv .[1][0]) }); ('elems' => equal($c.elems, $o.elems), 'values' => alike($c{$o.map(*[0])}.List, $o.map(*[1][0]).List)) }
 law 'a block has all its options',                  @options, -> $o { holds(config(written($o).join(' ')), $o) };

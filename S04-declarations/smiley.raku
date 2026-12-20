@@ -61,4 +61,17 @@ law 'an array of Int:D holds defined Ints only', @values, -> $v {
     my $lived = (try { @a[1] = $v; True }) // False;
     ('lives' => $lived === $v.defined, 'kept' => (@a[1] === ($v.defined ?? $v !! 2))) };
 
+# What a smiley means, written down once: which of no value, the type object and 42 it lets a variable start with.
+my %starts = ':_' => (True, True, True), ':U' => (True, True, False), ':D' => (False, False, True);
+law 'in a block with use variables, a declaration has its own smiley, or else that of the pragma', (('', ':_', ':U', ':D') X ('', ':_', ':U', ':D')).map(*.List.item).list, -> $t {
+    my ($pragma, $own) = $t.list; my @can = %starts{$own || $pragma || ':_'}.list; my $use = $pragma ?? "use variables $pragma;" !! '';
+    my @inits = @can[0] ?? ('', ' = Int', ' = 42') !! (' = Int', ' = 42');
+    my @got = EVAL "my (\@r, \$v, \$e); \{ $use " ~ @inits.map({ "\$v = Nil; \$v = try \{ my Int$own \$a$_; \$a \}; \$e = \$!; \@r.push: (\$e ?? \$e !! \$v);" }).join(' ') ~ ' }; @r';
+    my @want = (Int, Int, 42).tail(@inits); my @may = @can.tail(@inits);
+    my $alone = @can[0] ?? Nil !! exception-of({ EVAL "$use my Int$own \$a" });
+    ('each start' => so((^@inits).map({ @may[$_] ?? @got[$_] === @want[$_] !! @got[$_] ~~ X::TypeCheck::Assignment && @got[$_].symbol eq '$a' }).all),
+     'a value is needed' => @can[0] || ($alone ~~ X::Syntax::Variable::MissingInitializer && $alone.type eq 'Int:D' && ($own ne '' || $alone.implicit eq ':D by pragma'))) };
+law 'a variable, array or hash of a :D type refuses Nil, as it refuses the type object', (<Int:D Str:D Any:D> X ('$x = V', '@x = V', '%x = foo => V') X <Nil T>).map(*.List.item).list, -> $t { my ($type, $decl, $value) = $t.list;
+    throws-a({ EVAL "my $type $decl".subst('V', $value eq 'T' ?? $type.substr(0, *-2) !! 'Nil') }, X::TypeCheck::Assignment) };
+
 done-laws;
