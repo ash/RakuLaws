@@ -5,6 +5,7 @@
 # A gate should always give one.
 # -v prints every law, not only the broken ones, what a broken law got and what it expected,
 # and up to 20 differing rows of a table.
+# On a terminal, a line at the bottom tells which file is running and for how long.
 #
 # A law file states properties of the numbers ("abs(-x) == abs(x)") and tries each
 # on a few hundred generated values. With --reference, the files also print tables
@@ -37,6 +38,23 @@ sub run-file(Str $engine, IO::Path $file, Int $seed, Bool $tables) {
        lost => $plan ?? $plan.substr(3).Int - ($next - 1) !! 0 )
 }
 
+# Runs the code and gives its result. Meanwhile the last line of the terminal shows the text
+# and the seconds gone by; it is wiped before anything else is printed. Nothing is shown when
+# standard error is not a terminal, so logs and pipes hold the results only.
+sub showing(Str $text, &code) {
+    return code() unless $*ERR.t;
+    my $lock = Lock.new;
+    my $over = False;
+    my $start = now;
+    my sub show { $lock.protect: { $*ERR.print("\r\e[K$text, {(now - $start).Int} s") unless $over } }
+    show;
+    my $clock = Supply.interval(1, 1).tap({ show });
+    my $result = code();
+    $lock.protect: { $over = True; $*ERR.print("\r\e[K") };
+    $clock.close;
+    $result
+}
+
 sub MAIN(*@what, Str :$engine = $*EXECUTABLE.Str, Str :$reference, Int :$seed = (^4294967296).pick, Str :$only, Bool :$v) {
     my @files = $*PROGRAM.parent.dir.grep({ .d && .basename ~~ /^ S \d\d / }).sort.map({ .dir(test => /'.raku' $/).sort.Slip });
     @files .= grep(*.Str.contains($only)) if $only;
@@ -51,9 +69,10 @@ sub MAIN(*@what, Str :$engine = $*EXECUTABLE.Str, Str :$reference, Int :$seed = 
     my ($broken, $held, $died, $lost, $differing, $rows) = 0 xx 6;
     say "# seed $seed";
 
-    for @files -> $file {
+    for @files.kv -> $n, $file {
         my $name = $file.parent.basename ~ '/' ~ $file.basename.subst('.raku', '');
-        my %ours = run-file($engine, $file, $seed, ?$reference);
+        my $progress = "[{$n + 1} of {+@files}] $name: $held hold, $broken broken";
+        my %ours = showing($progress, { run-file($engine, $file, $seed, ?$reference) });
         my @bad = %ours<lines>.grep(*.starts-with('not ok'));
         $held   += %ours<lines>.grep(*.starts-with('ok')).elems;
         $broken += @bad.elems;
@@ -73,7 +92,7 @@ sub MAIN(*@what, Str :$engine = $*EXECUTABLE.Str, Str :$reference, Int :$seed = 
         }
 
         next unless $reference;
-        my %theirs = run-file($reference, $file, $seed, True);
+        my %theirs = showing("$progress, on the reference", { run-file($reference, $file, $seed, True) });
         my @a = %ours<lines>.grep(*.starts-with("T\t"));
         my @b = %theirs<lines>.grep(*.starts-with("T\t"));
         $rows += +@a;
